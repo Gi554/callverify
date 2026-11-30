@@ -46,6 +46,13 @@ def call_session(request):
         raise PermissionDenied('Session d’appels réservée aux setters et administrateurs.')
     row, _ = CallSessionProgress.objects.get_or_create(portal_user_id=request.user.pk)
     if request.method == 'GET':
+        if row.active and row.current_prospect_id is not None:
+            # A lot may have moved since begin. Guard the cursor against a concurrent advance.
+            owned = visible(request.user).filter(assigned_setter_id=request.user.pk)
+            CallSessionProgress.objects.filter(
+                pk=row.pk, active=True, current_prospect_id=row.current_prospect_id
+            ).exclude(current_prospect_id__in=owned.values('pk')).update(current_prospect_id=None)
+            row.refresh_from_db()
         return Response(state(row))
 
     data = request.data

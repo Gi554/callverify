@@ -46,6 +46,15 @@ class IsolationQueueTests(TestCase):
         self.assertEqual(completed.status_code, 200, completed.data)
         self.assertEqual(completed.data['visited_ids'], [prospect.pk])
         self.assertIsNone(completed.data['current_id'])
+        began = client.post(
+            '/api/call-session/', {'action': 'begin', 'prospect_id': second.pk}, format='json'
+        )
+        self.assertEqual(began.status_code, 200, began.data)
+        Prospect.objects.filter(pk=second.pk).update(assigned_setter_id=22)
+        resumed = client.get('/api/call-session/').data
+        self.assertTrue(resumed['active'])
+        self.assertIsNone(resumed['current_id'])
+        self.assertEqual(resumed['visited_ids'], [prospect.pk])
         second.commercial_status = 'not_interested'
         second.save()
         blocked = client.post(

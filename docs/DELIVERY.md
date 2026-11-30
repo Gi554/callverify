@@ -1,5 +1,9 @@
 # Suivi des livraisons CRM AMX
 
+## Reprise Isolation après redistribution
+
+La lecture de la progression libère la fiche courante si elle a quitté le lot du setter. La session conserve les fiches parcourues. Si la fiche disparaît entre la sélection et son ouverture, le navigateur relit la progression avant de chercher le prochain prospect. Une erreur de lecture permet de reprendre la session. Une session déjà terminée nécessite un nouveau démarrage.
+
 ## Libellés des résultats Isolation dans les listes et fiches
 
 Les filtres de résultat d’appel affichent une seule liste portant le nom du résultat choisi, notamment « Numéro non attribué » et « Appel coupé », au lieu de présenter les fiches sous l’ancien statut commercial « À contacter ». Les cartes et l’en-tête de la fiche affichent le dernier résultat enregistré, fourni par l’API de liste et de détail. Sans résultat, le libellé commercial reste affiché. Les filtres de période, de responsable, de recherche et de statut commercial sont conservés, y compris la file Rappels ; la pagination et l’export gardent le même périmètre. Les valeurs métier enregistrées et l’éligibilité aux sessions d’appels ne sont pas modifiées. Tests API et interface pour les deux résultats, les titres, badges, fiches, filtres combinés et la pagination.
