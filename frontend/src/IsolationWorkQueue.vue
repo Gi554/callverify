@@ -422,6 +422,7 @@ async function openSessionProspect(row: any, id: number) {
     activity.value = prospect;
   } catch (e: any) {
     if (!isCurrentSession(id)) return;
+    let message = e.message;
     if (e.status === 404) {
       try {
         const saved = await loadSessionState();
@@ -432,14 +433,14 @@ async function openSessionProspect(row: any, id: number) {
           await prepareNext(true);
           return;
         }
-      } catch (reloadError) {
-        e = reloadError;
+      } catch (reloadError: any) {
+        message = reloadError.message;
       }
     }
     if (!isCurrentSession(id)) return;
     session.value = false;
     resumeAvailable.value = true;
-    sessionNote.value = e.message || 'Impossible de charger la fiche. Reprenez la session.';
+    sessionNote.value = message || 'Impossible de charger la fiche. Reprenez la session.';
   }
 }
 async function activityClosed() {
