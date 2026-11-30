@@ -325,11 +325,7 @@ async function advance() {
     resumeAvailable.value = true;
     return;
   }
-  await openActivity(row, 'call', id);
-  if (isCurrentSession(id) && !activity.value) {
-    session.value = false;
-    sessionNote.value = error.value || 'Session interrompue.';
-  }
+  await openSessionProspect(row, id);
 }
 async function startSession() {
   if (session.value || busy.value || activity.value) return;
@@ -343,7 +339,7 @@ async function startSession() {
       resumeAvailable.value = false;
       sessionNote.value =
         'Fiche interrompue : vérifiez son historique avant toute nouvelle tentative d’appel.';
-      await openActivity({ id: Number(saved.current_id) }, 'call', sessionId);
+      await openSessionProspect({ id: Number(saved.current_id) }, sessionId);
       return;
     }
     if (!saved.active) {
@@ -417,6 +413,35 @@ async function openActivity(row: any, mode: 'edit' | 'call' = 'edit', id?: numbe
     workflow.value = mode;
     activity.value = prospect;
   });
+}
+async function openSessionProspect(row: any, id: number) {
+  try {
+    const prospect = await props.request(`work-queue/${row.id}/`);
+    if (!isCurrentSession(id)) return;
+    workflow.value = 'call';
+    activity.value = prospect;
+  } catch (e: any) {
+    if (!isCurrentSession(id)) return;
+    let message = e.message;
+    if (e.status === 404) {
+      try {
+        const saved = await loadSessionState();
+        if (!isCurrentSession(id)) return;
+        if (saved.active && saved.current_id == null) {
+          sessionSkipped.add(Number(row.id));
+          recovering.value = false;
+          await prepareNext(true);
+          return;
+        }
+      } catch (reloadError: any) {
+        message = reloadError.message;
+      }
+    }
+    if (!isCurrentSession(id)) return;
+    session.value = false;
+    resumeAvailable.value = true;
+    sessionNote.value = message || 'Impossible de charger la fiche. Reprenez la session.';
+  }
 }
 async function activityClosed() {
   if (callPending.value) return;
