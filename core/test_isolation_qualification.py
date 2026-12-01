@@ -87,6 +87,34 @@ class IsolationQualificationTests(TestCase):
         self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + issue(42, 'isolation', 'setter'))
         self.assertEqual(self.client.get('/api/qualification/').status_code, 403)
 
+    def test_clear_mixed_list_preserves_work_and_is_idempotent(self):
+        from .models import AuditEvent, CallSessionProgress, ImportBatch
+
+        campaign = Campaign.objects.create(
+            owner=AdminUser.objects.create_user('mixed'), portal_workspace='isolation'
+        )
+        untouched, called, draft, active, declined = [
+            Prospect.objects.create(campaign=campaign, assigned_setter_id=21) for _ in range(5)
+        ]
+        for prospect, action in [(called, 'call_intent'), (draft, 'c2_saved')]:
+            AuditEvent.objects.create(
+                action='isolation.prospect.' + action, object_id=str(prospect.pk)
+            )
+        CallSessionProgress.objects.create(
+            portal_user_id=21, active=True, current_prospect_id=active.pk
+        )
+        declined.commercial_status = 'not_interested'
+        declined.save()
+        batch = ImportBatch.objects.create(campaign=campaign)
+        for expected in (1, 0):
+            response = self.client.post(
+                f'/api/qualification/{campaign.pk}/clear/', {}, format='json'
+            )
+            self.assertEqual(response.status_code, 200, response.data)
+            self.assertEqual((response.data['deleted'], response.data['retained']), (expected, 4))
+        self.assertFalse(Prospect.objects.filter(pk=untouched.pk).exists())
+        self.assertTrue(ImportBatch.objects.filter(pk=batch.pk).exists())
+
     def test_entire_qualification_process_requires_an_isolation_administrator_ticket(self):
         endpoints = [
             ('get', '/api/qualification/'),

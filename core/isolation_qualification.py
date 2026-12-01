@@ -4,6 +4,8 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import CharField
+from django.db.models.functions import Cast
 from django.http import FileResponse
 from django.utils import timezone
 from rest_framework import serializers, viewsets
@@ -15,7 +17,16 @@ from rest_framework.response import Response
 from .delivery import enqueue
 from .import_columns import ISOLATION_COLUMNS, suggested_columns
 from .isolation_work import Pager, WorkAuthentication
-from .models import AdminUser, AuditEvent, Campaign, ExportJob, ImportBatch, LookupCheck, Prospect
+from .models import (
+    AdminUser,
+    AuditEvent,
+    CallSessionProgress,
+    Campaign,
+    ExportJob,
+    ImportBatch,
+    LookupCheck,
+    Prospect,
+)
 from .serializers import ExportSerializer, ImportSerializer, ProspectSerializer
 from .services import EXPORT_COLUMNS, FILTERS, read_table, schedule_lookup
 
@@ -147,21 +158,52 @@ class QualificationViewSet(viewsets.GenericViewSet):
     def clear(self, request, pk=None):
         campaign = self.campaign(pk)
         with transaction.atomic():
-            for batch in campaign.imports.all():
-                if batch.original:
-                    batch.original.delete(save=False)
-            for job in campaign.exportjob_set.all():
-                if job.file:
-                    job.file.delete(save=False)
-            deleted, _ = campaign.prospects.all().delete()
-            campaign.imports.all().delete()
-            campaign.exportjob_set.all().delete()
-        audit(
-            request,
-            'isolation.qualification.campaign_cleared',
-            metadata={'campaign_id': campaign.pk, 'deleted_rows': deleted},
-        )
-        return Response(campaign_output(campaign))
+            campaign = self.campaigns().select_for_update().get(pk=campaign.pk)
+            list(campaign.prospects.select_for_update().order_by('pk').values_list('pk', flat=True))
+            work = AuditEvent.objects.filter(
+                action__in=(
+                    'isolation.prospect.c2_saved',
+                    'isolation.prospect.call_intent',
+                    'isolation.prospect.quick_call_created',
+                )
+            )
+            current = CallSessionProgress.objects.filter(
+                active=True, current_prospect_id__isnull=False
+            )
+            untouched = (
+                campaign.prospects.filter(
+                    commercial_status='to_contact',
+                    callback_at__isnull=True,
+                    activities__isnull=True,
+                    follow_ups__isnull=True,
+                    visits__isnull=True,
+                    unqualified_entries__isnull=True,
+                    callattempt__isnull=True,
+                    consents__isnull=True,
+                )
+                .exclude(pk__in=current.values('current_prospect_id'))
+                .alias(text_id=Cast('pk', CharField()))
+                .exclude(text_id__in=work.values('object_id'))
+            )
+            _, counts = untouched.delete()
+            deleted = counts.get(Prospect._meta.label, 0)
+            kept = campaign.prospects.count()
+            if not kept:
+                for field in [b.original for b in campaign.imports.all()] + [
+                    j.file for j in campaign.exportjob_set.all()
+                ]:
+                    if field:
+                        transaction.on_commit(lambda f=field: f.delete(save=False))
+                campaign.imports.all().delete()
+                campaign.exportjob_set.all().delete()
+            audit(
+                request,
+                'isolation.qualification.campaign_cleared',
+                campaign_id=campaign.pk,
+                deleted_rows=deleted,
+                retained_rows=kept,
+            )
+        return Response({**campaign_output(campaign), 'deleted': deleted, 'retained': kept})
 
     @action(detail=True, methods=['post'])
     def lookup(self, request, pk=None):

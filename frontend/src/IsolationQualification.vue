@@ -7,7 +7,8 @@ const props = defineProps<{
 }>();
 const tab = ref<'lists' | 'import' | 'results' | 'exports'>('lists'),
   loading = ref(false),
-  error = ref('');
+  error = ref(''),
+  clearResult = ref('');
 const campaigns = ref<any[]>([]),
   imports = ref<any[]>([]),
   results = ref<any[]>([]),
@@ -137,12 +138,14 @@ async function deleteCampaign(campaign: any) {
 async function clearCampaign(campaign: any) {
   if (
     !window.confirm(
-      `Vider la liste « ${campaign.name} » ? Les prospects importés seront supprimés.`,
+      `Vider la liste « ${campaign.name} » ? Seules les fiches non traitées seront supprimées. Les fiches traitées ou en cours seront conservées.`,
     )
   )
     return;
   await run(async () => {
-    await props.request(`qualification/${campaign.id}/clear/`, {}, 'POST');
+    clearResult.value = '';
+    const result = await props.request(`qualification/${campaign.id}/clear/`, {}, 'POST');
+    clearResult.value = `« ${campaign.name} » : ${result.deleted} fiche(s) supprimée(s), ${result.retained} conservée(s).`;
     await load();
   });
 }
@@ -200,6 +203,7 @@ onMounted(load);
       exploitez ou exportez les résultats. Aucun appel n’est lancé depuis cet écran.
     </p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
+    <p v-if="clearResult" role="status">{{ clearResult }}</p>
     <div class="qualification-toolbar">
       <label class="search"
         ><Search :size="16" /><input v-model="search" placeholder="Rechercher une liste…" /></label

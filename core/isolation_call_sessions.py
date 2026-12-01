@@ -81,6 +81,7 @@ def call_session(request):
                 raise Conflict('Cette fiche est déjà terminée dans la session.')
             prospect = (
                 visible(request.user)
+                .select_for_update(of=('self',))
                 .filter(assigned_setter_id=request.user.pk, pk=prospect_id)
                 .first()
             )

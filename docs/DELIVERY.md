@@ -1,5 +1,9 @@
 # Suivi des livraisons CRM AMX
 
+## Vidage sélectif des listes Isolation
+
+« Vider » retire les prospects à contacter sans travail enregistré, y compris ceux simplement affectés. Les résultats, notes, rappels, visites, brouillons enregistrés, commandes d’appel, consentements et fiches courantes restent protégés. Le retour indique les nombres supprimé et conservé. Les imports et exports restent attachés aux listes partiellement vidées.
+
 ## Reprise Isolation après redistribution
 
 La lecture de la progression libère la fiche courante si elle a quitté le lot du setter. La session conserve les fiches parcourues. Si la fiche disparaît entre la sélection et son ouverture, le navigateur relit la progression avant de chercher le prochain prospect. Une erreur de lecture permet de reprendre la session. Une session déjà terminée nécessite un nouveau démarrage.
