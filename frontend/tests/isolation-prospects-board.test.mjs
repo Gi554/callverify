@@ -131,7 +131,9 @@ function fixture(role = 'setter', ownLot = false, serverState = null, focus = nu
     request: async (path, body, method) => {
       requests.push({ path, body })
       if (path === 'work-queue/session-next/') {
-        const id = [1, 2].find(id => !state.visited_ids.includes(id) && !body.skipped.includes(id))
+        const id = [1, 2].find(
+          (id) => !state.visited_ids.includes(id) && !body.skipped.includes(id),
+        )
         return { prospect: id && (role === 'setter' || ownLot) ? row(id, 'to_contact') : null }
       }
       if (path === 'call-session/') {
