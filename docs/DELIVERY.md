@@ -3517,3 +3517,9 @@ Vérifications : CI réussie sur les PR #432 et #433 ; déploiement production r
 ## Tolérance aux lignes vides dans la réponse NEWT 245 (en cours)
 Le parseur ignore uniquement les lignes CSV entièrement vides ou composées d’espaces avant de valider le résultat unique. Plusieurs enregistrements non vides restent indéterminés. Les logs d’une réponse ambiguë ajoutent le nombre de lignes CSV et la largeur des cinq premières lignes, sans valeur de cellule.
 
+
+## Lot préparé des sessions d’appels Isolation
+
+Le lancement enregistre la liste ordonnée des fiches admissibles du setter. Les affectations ultérieures entrent dans une prochaine session. Pendant le décompte de cinq secondes, le navigateur prépare le détail du prospect suivant. Le serveur vérifie encore son affectation et son admissibilité avant l’appel. La reprise conserve les fiches terminées et ouvre une fiche interrompue sans recomposer automatiquement. Une session antérieure à la migration prépare son lot lors de sa prochaine reprise.
+
+Les tests de la file Isolation couvrent la stabilité du lot, la réattribution et la progression. Le test du tableau vérifie qu’un seul chargement du lot suffit pour deux fiches. Le délai réel jusqu’à la sonnerie dépend également de la sauvegarde, du réseau et de NEWT. Il reste à le mesurer en usage réel.

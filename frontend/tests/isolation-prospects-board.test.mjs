@@ -130,11 +130,12 @@ function fixture(role = 'setter', ownLot = false, serverState = null, focus = nu
     focus,
     request: async (path, body, method) => {
       requests.push({ path, body })
-      if (path === 'work-queue/session-next/') {
-        const id = [1, 2].find(
-          (id) => !state.visited_ids.includes(id) && !body.skipped.includes(id),
-        )
-        return { prospect: id && (role === 'setter' || ownLot) ? row(id, 'to_contact') : null }
+      if (path === 'work-queue/session-plan/') {
+        return {
+          prospects: (role === 'setter' || ownLot ? [1, 2] : [])
+            .filter((id) => !state.visited_ids.includes(id) && id !== state.current_id)
+            .map((id) => row(id, 'to_contact')),
+        }
       }
       if (path === 'call-session/') {
         if (method !== 'POST') return structuredClone(state)
@@ -497,7 +498,7 @@ test('setter calls from the paginated active lot even when the reminders filter 
     assert.equal(component_(f, 'CallAction').props['data-auto-send'], true)
     assert.ok(component_(f, 'IsolationProspectActivity'))
     assert.equal(f.requests.filter((r) => r.path === 'work-queue/2/').length > 0, true)
-    assert.equal(f.requests.filter((r) => r.path === 'work-queue/session-next/').length, 2)
+    assert.equal(f.requests.filter((r) => r.path === 'work-queue/session-plan/').length, 1)
     assert.match(text(f.root), /0 prospect\(s\)/)
   } finally {
     f.app.unmount()
@@ -557,7 +558,7 @@ test('administrator calls the prospects of their own lot', async () => {
     await flush()
     labelled(f, 'Lancer une session d’appels').props.onClick()
     await flush()
-    assert.ok(f.requests.some((r) => r.path === 'work-queue/session-next/'))
+    assert.ok(f.requests.some((r) => r.path === 'work-queue/session-plan/'))
     const first = component_(f, 'IsolationProspectActivity')
     assert.equal(first.props['data-session'], true)
     first.props.onClose()

@@ -39,6 +39,49 @@ class IsolationQueueTests(TestCase):
         candidate.save()
         self.assertIsNone(client.post(path, {}, format='json').data['prospect'])
 
+    def test_session_plan_survives_resume_and_excludes_later_assignments(self):
+        first = fixture()
+        first.assigned_setter_id = 21
+        first.save()
+        second = Prospect.objects.create(
+            campaign=first.campaign,
+            phone=PhoneNumber.objects.create(e164='+14165550124'),
+            assigned_setter_id=21,
+        )
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION='Bearer ' + issue(21, 'isolation', 'setter'))
+
+        def action(name, prospect=None):
+            body = {'action': name}
+            if prospect:
+                body['prospect_id'] = prospect.pk
+            return client.post('/api/call-session/', body, format='json')
+
+        def plan():
+            response = client.post('/api/work-queue/session-plan/', {}, format='json')
+            self.assertEqual(response.status_code, 200, response.data)
+            return [row['id'] for row in response.data['prospects']]
+
+        self.assertEqual(action('start').status_code, 200)
+        self.assertEqual(plan(), [second.pk, first.pk])
+        late = Prospect.objects.create(
+            campaign=first.campaign,
+            phone=PhoneNumber.objects.create(e164='+14165550125'),
+            assigned_setter_id=21,
+        )
+        self.assertEqual(action('begin', late).status_code, 400)
+        self.assertEqual(action('begin', second).status_code, 200)
+        self.assertEqual(action('start').data['current_id'], second.pk)
+        self.assertEqual(action('complete', second).status_code, 200)
+        self.assertEqual(plan(), [first.pk])
+        first.assigned_setter_id = 22
+        first.save()
+        self.assertEqual(action('begin', first).status_code, 400)
+        self.assertEqual(plan(), [])
+        self.assertEqual(action('finish').status_code, 200)
+        self.assertEqual(action('start').status_code, 200)
+        self.assertIn(late.pk, plan())
+
     def test_call_session_progress_survives_reload_and_is_scoped_to_account(self):
         prospect = fixture()
         prospect.assigned_setter_id = 21
