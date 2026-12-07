@@ -10,6 +10,35 @@ from .models import IsolationVisit, IsolationVisitResult, PhoneNumber, Prospect,
 
 @override_settings(DEBUG=True, SECURE_SSL_REDIRECT=False)
 class IsolationQueueTests(TestCase):
+    def test_session_next_skips_previously_visited_and_other_setters(self):
+        from .models import CallSessionProgress
+
+        candidate = fixture()
+        candidate.assigned_setter_id = 21
+        candidate.save()
+        processed = []
+        for index in range(52):
+            processed.append(
+                Prospect.objects.create(
+                    campaign=candidate.campaign,
+                    assigned_setter_id=21,
+                    phone=PhoneNumber.objects.create(e164=f'+14165552{index:03d}'),
+                ).pk
+            )
+        CallSessionProgress.objects.create(
+            portal_user_id=21, active=True, visited_prospect_ids=processed
+        )
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION='Bearer ' + issue(21, 'isolation', 'setter'))
+        path = '/api/work-queue/session-next/'
+        self.assertEqual(client.post(path, {}, format='json').data['prospect']['id'], candidate.pk)
+        self.assertIsNone(
+            client.post(path, {'skipped': [candidate.pk]}, format='json').data['prospect']
+        )
+        candidate.assigned_setter_id = 22
+        candidate.save()
+        self.assertIsNone(client.post(path, {}, format='json').data['prospect'])
+
     def test_call_session_progress_survives_reload_and_is_scoped_to_account(self):
         prospect = fixture()
         prospect.assigned_setter_id = 21

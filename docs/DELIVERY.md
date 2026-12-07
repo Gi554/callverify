@@ -1,5 +1,9 @@
 # Suivi des livraisons CRM AMX
 
+## Passage à la prochaine fiche Isolation
+
+La session demande un seul candidat dans le lot actif. Le serveur exclut la progression enregistrée avant la sélection. Le tableau est actualisé à la sortie de session et les contrôles de début d’appel restent appliqués. La mesure de transition va de la fermeture de la fiche à l’affichage de la suivante et inclut le décompte de cinq secondes. Les gains réels sont à mesurer avec les sessions de production.
+
 ## Vidage sélectif des listes Isolation
 
 « Vider » retire les prospects à contacter sans travail enregistré, y compris ceux simplement affectés. Les résultats, notes, rappels, visites, brouillons enregistrés, commandes d’appel, consentements et fiches courantes restent protégés. Le retour indique les nombres supprimé et conservé. Les imports et exports restent attachés aux listes partiellement vidées.

@@ -29,6 +29,7 @@ const emit = defineEmits<{
 }>();
 const operations: Record<string, string> = {
   open: 'Du clic à la fiche affichée',
+  session_next: 'De la fermeture à la fiche suivante (décompte inclus)',
   first: 'Du clic aux premières fiches affichées',
   board: 'Tableau Prospects complet',
   send: 'Envoi complet du rendez-vous',
