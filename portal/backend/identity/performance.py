@@ -16,7 +16,17 @@ from .models import Membership, PerformanceSample
 class Sample(serializers.Serializer):
     area = serializers.ChoiceField(choices=('assurance', 'isolation'))
     operation = serializers.ChoiceField(
-        choices=('column', 'contact', 'qualification', 'booking', 'board', 'send', 'first', 'open')
+        choices=(
+            'column',
+            'contact',
+            'qualification',
+            'booking',
+            'board',
+            'send',
+            'first',
+            'open',
+            'session_next',
+        )
     )
     elapsed_ms = serializers.IntegerField(min_value=0, max_value=600000)
     server_ms = serializers.IntegerField(min_value=0, max_value=600000, allow_null=True)

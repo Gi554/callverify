@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { isDialableNumber } from './phone-number';
-import { watch, ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { watch, ref, computed, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import {
   CalendarDays,
   UserRoundCog,
@@ -87,6 +87,7 @@ const props = defineProps<{
   sessionOwner?: string;
   navigationStart?: number;
   observeNavigation?: (operation: string, started: number) => void;
+  observeTransition?: (started: number) => void;
   observeBoard?: (started: number, failed: boolean) => void;
   preview?: { revision: number; read: () => Column[]; store: (columns: Column[]) => void };
   portal: (path: string, body?: any) => Promise<any>;
@@ -253,7 +254,7 @@ const session = ref(false),
   resumeAvailable = ref(false),
   recovering = ref(false),
   currentSessionProspect = ref<number | null>(null);
-const visited = new Set<number>();
+let transitionStart: number | null = null;
 // A contact can become non-callable between loading the queue and starting it. Keep it out of
 // this in-memory session so a stale/invalid first row cannot trap the setter on every resume.
 const sessionSkipped = new Set<number>();
@@ -266,8 +267,6 @@ async function sessionAction(action: string, prospectId?: number) {
 }
 async function loadSessionState() {
   const saved = await props.request('call-session/');
-  visited.clear();
-  for (const id of saved.visited_ids || []) visited.add(Number(id));
   currentSessionProspect.value = saved.current_id == null ? null : Number(saved.current_id);
   resumeAvailable.value = !!saved.active;
   return saved;
@@ -278,21 +277,13 @@ function isCurrentSession(id: number) {
   return session.value && id === sessionId && !disposed;
 }
 async function nextProspect(id: number) {
-  // The session reads the active lot independently of the board's filters and loaded pages.
-  for (let page = 1; isCurrentSession(id); page++) {
-    const data = await props.request(`work-queue/?owner=me&queue=active&page=${page}`);
-    const candidate = data.results.find(
-      (row: any) =>
-        !visited.has(row.id) &&
-        !sessionSkipped.has(row.id) &&
-        row.queue_reason !== 'appointment_booked' &&
-        row.commercial_status !== 'not_interested' &&
-        String(row.phone || row.raw_phone || '').trim(),
-    );
-    if (candidate) return candidate;
-    if (!data.next) break;
-  }
-  return null;
+  if (!isCurrentSession(id)) return null;
+  const result = await props.request(
+    'work-queue/session-next/',
+    { skipped: [...sessionSkipped] },
+    'POST',
+  );
+  return result.prospect;
 }
 function stopTimer() {
   if (timer) clearInterval(timer);
@@ -329,6 +320,7 @@ async function advance() {
 }
 async function startSession() {
   if (session.value || busy.value || activity.value) return;
+  transitionStart = null;
   sessionNote.value = '';
   sessionId++;
   try {
@@ -343,7 +335,6 @@ async function startSession() {
       return;
     }
     if (!saved.active) {
-      visited.clear();
       sessionSkipped.clear();
       await sessionAction('start');
     }
@@ -357,6 +348,7 @@ async function startSession() {
   await prepareNext(true);
 }
 function stopSession() {
+  void load();
   stopTimer();
   nextInSession.value = null;
   session.value = false;
@@ -383,7 +375,7 @@ async function prepareNext(first = false) {
       : `Session terminée : plus aucun prospect admissible à appeler.${skippedNote}`;
     try {
       await sessionAction('finish');
-      visited.clear();
+      void load();
       currentSessionProspect.value = null;
     } catch (e: any) {
       sessionNote.value = `Session terminée, mais progression non clôturée : ${e.message}`;
@@ -420,6 +412,12 @@ async function openSessionProspect(row: any, id: number) {
     if (!isCurrentSession(id)) return;
     workflow.value = 'call';
     activity.value = prospect;
+    if (transitionStart !== null) {
+      const started = transitionStart;
+      transitionStart = null;
+      await nextTick();
+      props.observeTransition?.(started);
+    }
   } catch (e: any) {
     if (!isCurrentSession(id)) return;
     let message = e.message;
@@ -445,6 +443,7 @@ async function openSessionProspect(row: any, id: number) {
 }
 async function activityClosed() {
   if (callPending.value) return;
+  transitionStart = session.value ? performance.now() : null;
   const closedId = activity.value?.id;
   if (
     Number.isSafeInteger(Number(closedId)) &&
@@ -454,7 +453,6 @@ async function activityClosed() {
     activityBusy.value = true;
     try {
       await sessionAction('complete', Number(closedId));
-      visited.add(Number(closedId));
       currentSessionProspect.value = null;
       recovering.value = false;
     } catch (e: any) {
@@ -466,8 +464,8 @@ async function activityClosed() {
   activity.value = null;
   activityBusy.value = false;
   callPending.value = false;
-  void load();
   if (session.value && !disposed) void prepareNext();
+  else void load();
 }
 async function directory(step = 0) {
   peoplePage.value = step ? peoplePage.value + step : 1;

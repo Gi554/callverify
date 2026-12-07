@@ -1370,6 +1370,9 @@ onMounted(async () => {
                       :session-owner="user.username"
                       :navigation-start="prospectNavigationStart"
                       :observe-navigation="recordNavigation"
+                      :observe-transition="
+                        (started) => recordSample(workspace, 'session_next', started, false)
+                      "
                       :observe-board="
                         (started, failed) => recordSample(workspace, 'board', started, failed)
                       "

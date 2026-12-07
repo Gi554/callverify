@@ -22,7 +22,7 @@ from packages.access.tickets import verify
 from packages.access.phone_history import lookup_number
 from .workspace_access import audit_support
 from packages.access.isolation import verify_owner
-from .models import Prospect, AuditEvent
+from .models import Prospect, AuditEvent, CallSessionProgress, Suppression
 from .isolation_activity import ActivityMixin, STATUSES
 from .isolation_bulk import BulkAssignmentMixin
 from .isolation_lots import LotMixin
@@ -177,6 +177,8 @@ class WorkViewSet(
                 .order_by('callback_at', 'pk')
             )
         mode = self.request.query_params.get('queue', '')
+        if self.action == 'next_in_session':
+            mode = 'active'
         if mode:
             if mode not in ('active', 'all', 'callbacks'):
                 raise ValidationError('File de prospection invalide.')
@@ -317,6 +319,35 @@ class WorkViewSet(
         return self.get_paginated_response(
             [output(row) for row in self.paginate_queryset(self.get_queryset())]
         )
+
+    @action(detail=False, methods=['post'], url_path='session-next')
+    def next_in_session(self, request):
+        if request.query_params:
+            raise ValidationError('La session utilise le lot actif du compte.')
+        skipped = request.data.get('skipped', [])
+        if not isinstance(skipped, list) or any(
+            type(pk) is not int or pk <= 0 or pk > 2**63 - 1 for pk in skipped
+        ):
+            raise ValidationError('Identifiants de session invalides.')
+        session = CallSessionProgress.objects.filter(
+            portal_user_id=request.user.pk, active=True
+        ).first()
+        if not session or session.current_prospect_id is not None:
+            return Response({'detail': 'La session a changé. Reprenez-la.'}, status=409)
+        candidate = (
+            self.get_queryset()
+            .filter(
+                assigned_setter_id=request.user.pk,
+                compliance__in=('allowed', 'review'),
+                phone__e164__regex=r'^\+1[2-9][0-9]{2}[2-9][0-9]{6}$',
+            )
+            .exclude(validity='invalid')
+            .exclude(phone__e164__in=Suppression.objects.values('e164'))
+            .exclude(pk__in=set(session.visited_prospect_ids).union(skipped))
+            .values('id', 'name')
+            .first()
+        )
+        return Response({'prospect': candidate})
 
     def retrieve(self, request, pk=None):
         return Response(output(self.get_object()))
