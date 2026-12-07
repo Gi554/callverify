@@ -276,15 +276,10 @@ let timer: ReturnType<typeof setInterval> | null = null;
 function isCurrentSession(id: number) {
   return session.value && id === sessionId && !disposed;
 }
-async function nextProspect(id: number) {
-  if (!isCurrentSession(id)) return null;
-  const result = await props.request(
-    'work-queue/session-next/',
-    { skipped: [...sessionSkipped] },
-    'POST',
-  );
-  return result.prospect;
-}
+let plan: { id: number; name: string }[] = [];
+let planIndex = 0;
+let starting = false;
+let prepared: Promise<any> | null = null;
 function stopTimer() {
   if (timer) clearInterval(timer);
   timer = null;
@@ -292,6 +287,8 @@ function stopTimer() {
 }
 async function advance() {
   stopTimer();
+  const pendingDetail = prepared;
+  prepared = null;
   const id = sessionId;
   const row = nextInSession.value;
   nextInSession.value = null;
@@ -316,15 +313,23 @@ async function advance() {
     resumeAvailable.value = true;
     return;
   }
-  await openSessionProspect(row, id);
+  if (isCurrentSession(id)) await openSessionProspect(row, id, pendingDetail);
 }
 async function startSession() {
-  if (session.value || busy.value || activity.value) return;
+  if (session.value || busy.value || activity.value || starting) return;
+  starting = true;
   transitionStart = null;
   sessionNote.value = '';
   sessionId++;
   try {
-    const saved = await loadSessionState();
+    let saved = await loadSessionState();
+    if (!saved.active) {
+      sessionSkipped.clear();
+      saved = await sessionAction('start');
+    }
+    const result = await props.request('work-queue/session-plan/', {}, 'POST');
+    plan = result.prospects;
+    planIndex = 0;
     if (saved.active && saved.current_id) {
       session.value = true;
       recovering.value = true;
@@ -334,20 +339,19 @@ async function startSession() {
       await openSessionProspect({ id: Number(saved.current_id) }, sessionId);
       return;
     }
-    if (!saved.active) {
-      sessionSkipped.clear();
-      await sessionAction('start');
-    }
     resumeAvailable.value = false;
   } catch (e: any) {
     sessionNote.value = e.message || 'Impossible de charger la progression de la session.';
     resumeAvailable.value = true;
     return;
+  } finally {
+    starting = false;
   }
   session.value = true;
   await prepareNext(true);
 }
 function stopSession() {
+  prepared = null;
   void load();
   stopTimer();
   nextInSession.value = null;
@@ -358,12 +362,15 @@ function stopSession() {
 async function prepareNext(first = false) {
   const id = sessionId;
   try {
-    const row = await nextProspect(id);
+    const row = plan[planIndex++];
     if (!isCurrentSession(id)) return;
     if (row) {
       nextInSession.value = row;
       if (first) await advance();
-      else startCountdown();
+      else {
+        prepared = props.request(`work-queue/${row.id}/`).catch(() => null);
+        startCountdown();
+      }
       return;
     }
     session.value = false;
@@ -406,9 +413,9 @@ async function openActivity(row: any, mode: 'edit' | 'call' = 'edit', id?: numbe
     activity.value = prospect;
   });
 }
-async function openSessionProspect(row: any, id: number) {
+async function openSessionProspect(row: any, id: number, pending: Promise<any> | null = null) {
   try {
-    const prospect = await props.request(`work-queue/${row.id}/`);
+    const prospect = (await pending) ?? (await props.request(`work-queue/${row.id}/`));
     if (!isCurrentSession(id)) return;
     workflow.value = 'call';
     activity.value = prospect;

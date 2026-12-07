@@ -177,7 +177,7 @@ class WorkViewSet(
                 .order_by('callback_at', 'pk')
             )
         mode = self.request.query_params.get('queue', '')
-        if self.action == 'next_in_session':
+        if self.action in ('next_in_session', 'session_plan'):
             mode = 'active'
         if mode:
             if mode not in ('active', 'all', 'callbacks'):
@@ -334,20 +334,53 @@ class WorkViewSet(
         ).first()
         if not session or session.current_prospect_id is not None:
             return Response({'detail': 'La session a changé. Reprenez-la.'}, status=409)
+        candidates = self.session_candidates(request)
+        if session.planned_ids is not None:
+            candidates = candidates.filter(pk__in=session.planned_ids)
         candidate = (
+            candidates.exclude(pk__in=set(session.visited_prospect_ids).union(skipped))
+            .values('id', 'name')
+            .first()
+        )
+        return Response({'prospect': candidate})
+
+    def session_candidates(self, request):
+        return (
             self.get_queryset()
             .filter(
                 assigned_setter_id=request.user.pk,
+                _queue_setter_followup=False,
                 compliance__in=('allowed', 'review'),
                 phone__e164__regex=r'^\+1[2-9][0-9]{2}[2-9][0-9]{6}$',
             )
             .exclude(validity='invalid')
             .exclude(phone__e164__in=Suppression.objects.values('e164'))
-            .exclude(pk__in=set(session.visited_prospect_ids).union(skipped))
-            .values('id', 'name')
-            .first()
         )
-        return Response({'prospect': candidate})
+
+    @action(detail=False, methods=['post'], url_path='session-plan')
+    def session_plan(self, request):
+        if request.query_params:
+            raise ValidationError('La session utilise le lot actif du compte.')
+        with transaction.atomic():
+            session = (
+                CallSessionProgress.objects.select_for_update()
+                .filter(portal_user_id=request.user.pk, active=True)
+                .first()
+            )
+            if not session:
+                return Response({'detail': 'Reprenez la session.'}, status=409)
+            candidates = (
+                self.session_candidates(request)
+                .exclude(pk__in=session.visited_prospect_ids)
+                .exclude(pk=session.current_prospect_id)
+            )
+            if session.planned_ids is not None:
+                candidates = candidates.filter(pk__in=session.planned_ids)
+            rows = list(candidates.values('id', 'name'))
+            if session.planned_ids is None:
+                session.planned_ids = [row['id'] for row in rows]
+                session.save(update_fields=['planned_ids'])
+        return Response({'prospects': rows})
 
     def retrieve(self, request, pk=None):
         return Response(output(self.get_object()))

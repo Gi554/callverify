@@ -86,6 +86,7 @@ class CallSessionProgress(models.Model):
 
     portal_user_id = models.PositiveBigIntegerField(unique=True)
     active = models.BooleanField(default=False)
+    planned_ids = models.JSONField(null=True, blank=True)
     visited_prospect_ids = models.JSONField(default=list)
     current_prospect_id = models.PositiveBigIntegerField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)

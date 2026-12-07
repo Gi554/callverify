@@ -16,6 +16,7 @@ from .isolation_work import WorkAuthentication
 from .models import (
     CallSessionProgress,
     IsolationClientFollowUp,
+    IsolationFollowUp,
     IsolationUnqualified,
     IsolationVisit,
     IsolationVisitResult,
@@ -65,6 +66,9 @@ def call_session(request):
     with transaction.atomic():
         row = CallSessionProgress.objects.select_for_update().get(pk=row.pk)
         if action == 'start':
+            if row.active:
+                return Response(state(row))
+            row.planned_ids = None
             row.active = True
             row.visited_prospect_ids = []
             row.current_prospect_id = None
@@ -77,6 +81,8 @@ def call_session(request):
                 raise Conflict('La session n’est pas active.')
             if row.current_prospect_id is not None:
                 raise Conflict('Une fiche est déjà en cours. Reprenez-la avant de continuer.')
+            if row.planned_ids is not None and prospect_id not in row.planned_ids:
+                raise ValidationError('Fiche hors de la session préparée.')
             if prospect_id in row.visited_prospect_ids:
                 raise Conflict('Cette fiche est déjà terminée dans la session.')
             prospect = (
@@ -116,7 +122,10 @@ def call_session(request):
                 created_at__lt=day_end,
             ).count()
             blocked = (
-                prospect.commercial_status == 'not_interested'
+                IsolationFollowUp.objects.filter(
+                    prospect_id=prospect_id, closed_at__isnull=True
+                ).exists()
+                or prospect.commercial_status == 'not_interested'
                 or ProspectActivity.objects.filter(
                     prospect_id=prospect_id,
                     kind='call_result',
@@ -156,8 +165,14 @@ def call_session(request):
             row.visited_prospect_ids = list(dict.fromkeys([*row.visited_prospect_ids, prospect_id]))
             row.current_prospect_id = None
         else:  # finish
+            row.planned_ids = None
             row.active = False
             row.current_prospect_id = None
             row.visited_prospect_ids = []
-        row.save()
+        fields = ['current_prospect_id', 'updated_at']
+        if action != 'begin':
+            fields.append('visited_prospect_ids')
+        if action in ('start', 'finish'):
+            fields.extend(['planned_ids', 'active'])
+        row.save(update_fields=fields)
     return Response(state(row))
