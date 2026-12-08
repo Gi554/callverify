@@ -109,7 +109,13 @@ async function flush() {
   }
 }
 const text = (n) => (n.text || '') + (n.children || []).map(text).join('')
-function fixture(role = 'setter', ownLot = false, serverState = null, focus = null) {
+function fixture(
+  role = 'setter',
+  ownLot = false,
+  serverState = null,
+  focus = null,
+  boardGate = null,
+) {
   const root = { children: [] },
     requests = [],
     portalCalls = [],
@@ -130,6 +136,7 @@ function fixture(role = 'setter', ownLot = false, serverState = null, focus = nu
     focus,
     request: async (path, body, method) => {
       requests.push({ path, body })
+      if (boardGate && path.startsWith('work-queue/?')) await boardGate
       if (path === 'work-queue/session-plan/') {
         return {
           prospects: (role === 'setter' || ownLot ? [1, 2] : [])
@@ -522,6 +529,27 @@ test('setter can stop the countdown and the session ends after the last prospect
   }
 })
 
+test('a setter opens the first session prospect while board columns are still pending', async () => {
+  let release
+  const gate = new Promise((resolve) => {
+    release = resolve
+  })
+  const f = fixture('setter', false, null, null, gate)
+  try {
+    await flush()
+    const button = labelled(f, 'Lancer une session d’appels')
+    assert.equal(button.props.disabled, false)
+    await button.props.onClick()
+    await flush()
+    assert.ok(component_(f, 'IsolationProspectActivity'))
+    assert.equal(f.requests.filter((r) => r.body?.action === 'begin').length, 1)
+  } finally {
+    release()
+    f.app.unmount()
+    await flush()
+  }
+})
+
 test('Isolation resumes an interrupted prospect without automatically redialing', async () => {
   const state = { active: true, visited_ids: [9], current_id: 5 }
   const f = fixture('setter', false, state)
@@ -529,6 +557,10 @@ test('Isolation resumes an interrupted prospect without automatically redialing'
     await flush()
     await click(f, 'Reprendre la session')
     const activity = component_(f, 'IsolationProspectActivity')
+    assert.equal(
+      f.requests.some((r) => r.path === 'work-queue/session-plan/'),
+      false,
+    )
     assert.equal(activity.props['data-auto-call'], false)
     assert.equal(component_(f, 'CallAction').props['data-auto-send'], false)
     assert.match(text(f.root), /vérifiez son historique/)

@@ -3523,3 +3523,9 @@ Le parseur ignore uniquement les lignes CSV entièrement vides ou composées d�
 Le lancement enregistre la liste ordonnée des fiches admissibles du setter. Les affectations ultérieures entrent dans une prochaine session. Pendant le décompte de cinq secondes, le navigateur prépare le détail du prospect suivant. Le serveur vérifie encore son affectation et son admissibilité avant l’appel. La reprise conserve les fiches terminées et ouvre une fiche interrompue sans recomposer automatiquement. Une session antérieure à la migration prépare son lot lors de sa prochaine reprise.
 
 Les tests de la file Isolation couvrent la stabilité du lot, la réattribution et la progression. Le test du tableau vérifie qu’un seul chargement du lot suffit pour deux fiches. Le délai réel jusqu’à la sonnerie dépend également de la sauvegarde, du réseau et de NEWT. Il reste à le mesurer en usage réel.
+
+## Ouverture de la première fiche Isolation
+
+Le setter peut lancer sa session pendant le chargement des colonnes du tableau. En reprise, la fiche interrompue s’ouvre avant la lecture du reste du lot et conserve le contrôle manuel du rappel. L’interface indique si elle prépare le lot, vérifie la fiche ou charge son détail. Les états de session reçus avant un nouveau lancement sont ignorés lorsqu’ils arrivent en retard.
+
+Vérifications locales : tests du tableau Isolation avec colonnes bloquées et reprise sans recomposition. La durée réelle de la préparation initiale du lot et du premier appel reste à mesurer chez les setters.

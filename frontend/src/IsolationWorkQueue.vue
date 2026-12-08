@@ -108,7 +108,9 @@ const activity = ref<any>(null),
 const rows = computed(() => columns.value.flatMap((c) => c.rows)),
   search = ref(''),
   owner = ref(''),
-  busy = ref(false),
+  boardLoading = ref(false),
+  actionBusy = ref(false),
+  busy = computed(() => boardLoading.value || actionBusy.value),
   error = ref(''),
   selected = ref<any>(null),
   reason = ref('');
@@ -122,14 +124,14 @@ const people = ref<any[]>([]),
   historyCount = ref(0),
   historyRows = ref<any[]>([]);
 async function run(action: () => Promise<void>) {
-  busy.value = true;
+  actionBusy.value = true;
   error.value = '';
   try {
     await action();
   } catch (e: any) {
     error.value = e.message;
   } finally {
-    busy.value = false;
+    actionBusy.value = false;
   }
 }
 async function loadColumn(column: Column, version: number, append = false) {
@@ -180,7 +182,7 @@ async function load(restorePreview: unknown = false) {
   if (preview.length)
     columns.value = preview.map((column) => ({ ...column, rows: [...column.rows] }));
   const version = ++generation;
-  busy.value = true;
+  boardLoading.value = true;
   error.value = '';
   const term = search.value.trim();
   if (term !== applied.value.search && isDialableNumber(term)) includeProcessed.value = true;
@@ -236,7 +238,7 @@ async function load(restorePreview: unknown = false) {
     props.preview.store(columns.value.map((column) => ({ ...column, rows: [...column.rows] })));
   }
   if (version === generation) {
-    busy.value = false;
+    boardLoading.value = false;
     if (!disposed)
       props.observeBoard?.(
         started,
@@ -251,6 +253,7 @@ const session = ref(false),
   countdown = ref<number | null>(null),
   nextInSession = ref<any>(null),
   sessionNote = ref(''),
+  loadingStep = ref(''),
   resumeAvailable = ref(false),
   recovering = ref(false),
   currentSessionProspect = ref<number | null>(null);
@@ -265,8 +268,9 @@ async function sessionAction(action: string, prospectId?: number) {
     'POST',
   );
 }
-async function loadSessionState() {
+async function loadSessionState(version = sessionId) {
   const saved = await props.request('call-session/');
+  if (disposed || version !== sessionId) return saved;
   currentSessionProspect.value = saved.current_id == null ? null : Number(saved.current_id);
   resumeAvailable.value = !!saved.active;
   return saved;
@@ -276,9 +280,9 @@ let timer: ReturnType<typeof setInterval> | null = null;
 function isCurrentSession(id: number) {
   return session.value && id === sessionId && !disposed;
 }
-let plan: { id: number; name: string }[] = [];
+let plan: { id: number; name: string }[] | null = null;
 let planIndex = 0;
-let starting = false;
+const starting = ref(false);
 let prepared: Promise<any> | null = null;
 function stopTimer() {
   if (timer) clearInterval(timer);
@@ -294,6 +298,7 @@ async function advance() {
   nextInSession.value = null;
   if (!row || !isCurrentSession(id)) return;
   try {
+    loadingStep.value = 'Vérification de la fiche avant appel…';
     await sessionAction('begin', Number(row.id));
     currentSessionProspect.value = Number(row.id);
     recovering.value = false;
@@ -316,20 +321,21 @@ async function advance() {
   if (isCurrentSession(id)) await openSessionProspect(row, id, pendingDetail);
 }
 async function startSession() {
-  if (session.value || busy.value || activity.value || starting) return;
-  starting = true;
+  if (session.value || actionBusy.value || activity.value || starting.value) return;
+  starting.value = true;
+  plan = null;
+  planIndex = 0;
   transitionStart = null;
   sessionNote.value = '';
   sessionId++;
   try {
     let saved = await loadSessionState();
+    if (disposed) return;
     if (!saved.active) {
       sessionSkipped.clear();
       saved = await sessionAction('start');
     }
-    const result = await props.request('work-queue/session-plan/', {}, 'POST');
-    plan = result.prospects;
-    planIndex = 0;
+    if (disposed) return;
     if (saved.active && saved.current_id) {
       session.value = true;
       recovering.value = true;
@@ -345,7 +351,7 @@ async function startSession() {
     resumeAvailable.value = true;
     return;
   } finally {
-    starting = false;
+    starting.value = false;
   }
   session.value = true;
   await prepareNext(true);
@@ -362,8 +368,14 @@ function stopSession() {
 async function prepareNext(first = false) {
   const id = sessionId;
   try {
-    const row = plan[planIndex++];
     if (!isCurrentSession(id)) return;
+    if (plan === null) {
+      loadingStep.value = 'Préparation du lot de prospects…';
+      const result = await props.request('work-queue/session-plan/', {}, 'POST');
+      if (!isCurrentSession(id)) return;
+      plan = result.prospects as { id: number; name: string }[];
+    }
+    const row = plan[planIndex++];
     if (row) {
       nextInSession.value = row;
       if (first) await advance();
@@ -405,7 +417,7 @@ function startCountdown() {
   }, 1000);
 }
 async function openActivity(row: any, mode: 'edit' | 'call' = 'edit', id?: number) {
-  if (activity.value || (session.value && id === undefined)) return;
+  if (starting.value || activity.value || (session.value && id === undefined)) return;
   await run(async () => {
     const prospect = await props.request(`work-queue/${row.id}/`);
     if (disposed || (id !== undefined && !isCurrentSession(id))) return;
@@ -415,6 +427,7 @@ async function openActivity(row: any, mode: 'edit' | 'call' = 'edit', id?: numbe
 }
 async function openSessionProspect(row: any, id: number, pending: Promise<any> | null = null) {
   try {
+    loadingStep.value = 'Ouverture de la fiche…';
     const prospect = (await pending) ?? (await props.request(`work-queue/${row.id}/`));
     if (!isCurrentSession(id)) return;
     workflow.value = 'call';
@@ -532,11 +545,12 @@ watch(
   { flush: 'post' },
 );
 onMounted(async () => {
-  if (!props.focus) await load(true);
+  if (!props.focus) void load(true);
   try {
     await loadSessionState();
   } catch {
-    sessionNote.value = 'La progression de session ne peut pas être chargée pour le moment.';
+    if (sessionId === 0)
+      sessionNote.value = 'La progression de session ne peut pas être chargée pour le moment.';
   }
   if (disposed) return;
   if (props.focus) {
@@ -577,11 +591,15 @@ onBeforeUnmount(() => {
         <button
           v-if="['setter', 'administrator'].includes(role) && !session"
           class="primary"
-          :disabled="busy || !!activity"
+          :disabled="actionBusy || starting || !!activity"
           @click="startSession"
         >
           <PhoneForwarded :size="16" />{{
-            resumeAvailable ? 'Reprendre la session' : 'Lancer une session d’appels'
+            starting
+              ? 'Ouverture de la session…'
+              : resumeAvailable
+                ? 'Reprendre la session'
+                : 'Lancer une session d’appels'
           }}
         </button>
         <button
@@ -719,7 +737,7 @@ onBeforeUnmount(() => {
         <button class="secondary" @click="stopSession">Mettre en pause</button>
       </CallCountdownModal>
       <p v-else-if="session && !activity" class="call-session" role="status">
-        Chargement du prochain prospect…
+        {{ loadingStep || 'Chargement du prochain prospect…' }}
       </p>
       <p v-else-if="sessionNote" class="call-session" role="status">{{ sessionNote }}</p>
       <IsolationLots
