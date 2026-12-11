@@ -117,6 +117,148 @@ from .isolation_followups import FollowUpMixin, RESULTS
 from .isolation_export import ExportMixin, with_latest_call_result, filter_call_result_period
 
 
+def filter_work_queue(qs, mode):
+    if mode not in ('active', 'all', 'callbacks'):
+        raise ValidationError('File de prospection invalide.')
+    from django.db.models import Exists, OuterRef, Subquery, Case, When, Value, CharField
+    from django.db.models.fields.json import KeyTextTransform
+    from .models import (
+        IsolationVisit,
+        IsolationUnqualified,
+        IsolationClientFollowUp,
+        IsolationFollowUp,
+        ProspectActivity,
+        IsolationVisitResult,
+    )
+
+    now = timezone.now()
+    quebec_now = now.astimezone(ZoneInfo('America/Toronto'))
+    today_start = quebec_now.replace(hour=0, minute=0, second=0, microsecond=0)
+    tomorrow_start = today_start + timedelta(days=1)
+    retryable = Q(activities__changes__result__in=('voicemail', 'unreachable'))
+
+    qs = qs.annotate(
+        _queue_client_followup=Exists(
+            IsolationClientFollowUp.objects.filter(
+                visit__prospect_id=OuterRef('pk'),
+                closed_at__isnull=True,
+            )
+        ),
+        _queue_unqualified=Exists(
+            IsolationUnqualified.objects.filter(prospect_id=OuterRef('pk'), active=True)
+        ),
+        _queue_declined=Exists(
+            ProspectActivity.objects.filter(
+                prospect_id=OuterRef('pk'),
+                kind='call_result',
+                changes__result='not_interested',
+            )
+        ),
+        _queue_attended=Exists(
+            IsolationVisitResult.objects.filter(visit__prospect_id=OuterRef('pk'), performed=True)
+        ),
+        _queue_setter_followup=Exists(
+            IsolationFollowUp.objects.filter(prospect_id=OuterRef('pk'), closed_at__isnull=True)
+        ),
+        _queue_booking=Exists(
+            IsolationVisit.objects.filter(prospect_id=OuterRef('pk'), status='scheduled').filter(
+                Q(result__isnull=True)
+                | Q(result__performed=True)
+                | ~Q(result__outcome='unqualified')
+            )
+        ),
+        _queue_call_result=Subquery(
+            ProspectActivity.objects.filter(prospect_id=OuterRef('pk'), kind='call_result')
+            .order_by('-created_at', '-pk')
+            .annotate(_result=KeyTextTransform('result', 'changes'))
+            .values('_result')[:1]
+        ),
+        _queue_callback_due=Subquery(
+            IsolationFollowUp.objects.filter(prospect_id=OuterRef('pk'))
+            .order_by('-created_at', '-pk')
+            .values('due_at')[:1]
+        ),
+        _queue_retry_total=Count(
+            'activities',
+            filter=Q(activities__kind='call_result') & retryable,
+            distinct=True,
+        ),
+        _queue_retry_today=Count(
+            'activities',
+            filter=(
+                Q(activities__kind='call_result')
+                & retryable
+                & Q(activities__created_at__gte=today_start)
+                & Q(activities__created_at__lt=tomorrow_start)
+            ),
+            distinct=True,
+        ),
+    )
+    qs = qs.annotate(
+        _queue_reason=Case(
+            When(_queue_client_followup=True, then=Value('client_followup')),
+            When(_queue_unqualified=True, then=Value('unqualified')),
+            When(_queue_declined=True, then=Value('not_interested')),
+            When(_queue_attended=True, then=Value('appointment_attended')),
+            When(_queue_booking=True, then=Value('appointment_booked')),
+            When(commercial_status='non_eligible', then=Value('non_eligible')),
+            When(commercial_status='not_interested', then=Value('not_interested')),
+            When(
+                _queue_call_result='callback',
+                _queue_callback_due__gt=now,
+                then=Value('callback_pending'),
+            ),
+            # A setter callback belongs in the dedicated Rappels
+            # queue, even when its due time has arrived.
+            When(_queue_call_result='callback', then=Value('callback')),
+            When(_queue_setter_followup=True, then=Value('')),
+            When(
+                _queue_call_result__in=('voicemail', 'unreachable'),
+                _queue_retry_total__gte=6,
+                then=Value('retry_exhausted'),
+            ),
+            When(
+                _queue_call_result__in=('voicemail', 'unreachable'),
+                _queue_retry_today__gte=2,
+                then=Value('retry_wait'),
+            ),
+            When(
+                _queue_call_result__in=('voicemail', 'unreachable'),
+                then=Value(''),
+            ),
+            When(_queue_call_result__isnull=False, then=F('_queue_call_result')),
+            default=Value(''),
+            output_field=CharField(),
+        )
+    )
+    if mode == 'active':
+        qs = qs.filter(_queue_reason='')
+    elif mode == 'callbacks':
+        # The dedicated callback queue is driven by the open follow-up
+        # task itself.  A missed appointment creates this task without
+        # a setter call-result activity, so filtering on the latest
+        # call result would silently hide it.
+        qs = qs.filter(_queue_setter_followup=True).exclude(
+            Q(commercial_status__in=('not_interested', 'non_eligible'))
+            | Q(_queue_declined=True)
+            | Q(_queue_attended=True)
+        )
+    return qs
+
+
+def session_candidates(qs):
+    return (
+        filter_work_queue(qs, 'active')
+        .filter(
+            _queue_setter_followup=False,
+            compliance__in=('allowed', 'review'),
+            phone__e164__regex=r'^\+1[2-9][0-9]{2}[2-9][0-9]{6}$',
+        )
+        .exclude(validity='invalid')
+        .exclude(phone__e164__in=Suppression.objects.values('e164'))
+    )
+
+
 class WorkViewSet(
     ExportMixin,
     FollowUpMixin,
@@ -177,140 +319,8 @@ class WorkViewSet(
                 .order_by('callback_at', 'pk')
             )
         mode = self.request.query_params.get('queue', '')
-        if self.action in ('next_in_session', 'session_plan'):
-            mode = 'active'
         if mode:
-            if mode not in ('active', 'all', 'callbacks'):
-                raise ValidationError('File de prospection invalide.')
-            from django.db.models import Exists, OuterRef, Subquery, Case, When, Value, CharField
-            from django.db.models.fields.json import KeyTextTransform
-            from .models import (
-                IsolationVisit,
-                IsolationUnqualified,
-                IsolationClientFollowUp,
-                IsolationFollowUp,
-                ProspectActivity,
-                IsolationVisitResult,
-            )
-
-            now = timezone.now()
-            quebec_now = now.astimezone(ZoneInfo('America/Toronto'))
-            today_start = quebec_now.replace(hour=0, minute=0, second=0, microsecond=0)
-            tomorrow_start = today_start + timedelta(days=1)
-            retryable = Q(activities__changes__result__in=('voicemail', 'unreachable'))
-
-            qs = qs.annotate(
-                _queue_client_followup=Exists(
-                    IsolationClientFollowUp.objects.filter(
-                        visit__prospect_id=OuterRef('pk'),
-                        closed_at__isnull=True,
-                    )
-                ),
-                _queue_unqualified=Exists(
-                    IsolationUnqualified.objects.filter(prospect_id=OuterRef('pk'), active=True)
-                ),
-                _queue_declined=Exists(
-                    ProspectActivity.objects.filter(
-                        prospect_id=OuterRef('pk'),
-                        kind='call_result',
-                        changes__result='not_interested',
-                    )
-                ),
-                _queue_attended=Exists(
-                    IsolationVisitResult.objects.filter(
-                        visit__prospect_id=OuterRef('pk'), performed=True
-                    )
-                ),
-                _queue_setter_followup=Exists(
-                    IsolationFollowUp.objects.filter(
-                        prospect_id=OuterRef('pk'), closed_at__isnull=True
-                    )
-                ),
-                _queue_booking=Exists(
-                    IsolationVisit.objects.filter(
-                        prospect_id=OuterRef('pk'), status='scheduled'
-                    ).filter(
-                        Q(result__isnull=True)
-                        | Q(result__performed=True)
-                        | ~Q(result__outcome='unqualified')
-                    )
-                ),
-                _queue_call_result=Subquery(
-                    ProspectActivity.objects.filter(prospect_id=OuterRef('pk'), kind='call_result')
-                    .order_by('-created_at', '-pk')
-                    .annotate(_result=KeyTextTransform('result', 'changes'))
-                    .values('_result')[:1]
-                ),
-                _queue_callback_due=Subquery(
-                    IsolationFollowUp.objects.filter(prospect_id=OuterRef('pk'))
-                    .order_by('-created_at', '-pk')
-                    .values('due_at')[:1]
-                ),
-                _queue_retry_total=Count(
-                    'activities',
-                    filter=Q(activities__kind='call_result') & retryable,
-                    distinct=True,
-                ),
-                _queue_retry_today=Count(
-                    'activities',
-                    filter=(
-                        Q(activities__kind='call_result')
-                        & retryable
-                        & Q(activities__created_at__gte=today_start)
-                        & Q(activities__created_at__lt=tomorrow_start)
-                    ),
-                    distinct=True,
-                ),
-            )
-            qs = qs.annotate(
-                _queue_reason=Case(
-                    When(_queue_client_followup=True, then=Value('client_followup')),
-                    When(_queue_unqualified=True, then=Value('unqualified')),
-                    When(_queue_declined=True, then=Value('not_interested')),
-                    When(_queue_attended=True, then=Value('appointment_attended')),
-                    When(_queue_booking=True, then=Value('appointment_booked')),
-                    When(commercial_status='non_eligible', then=Value('non_eligible')),
-                    When(commercial_status='not_interested', then=Value('not_interested')),
-                    When(
-                        _queue_call_result='callback',
-                        _queue_callback_due__gt=now,
-                        then=Value('callback_pending'),
-                    ),
-                    # A setter callback belongs in the dedicated Rappels
-                    # queue, even when its due time has arrived.
-                    When(_queue_call_result='callback', then=Value('callback')),
-                    When(_queue_setter_followup=True, then=Value('')),
-                    When(
-                        _queue_call_result__in=('voicemail', 'unreachable'),
-                        _queue_retry_total__gte=6,
-                        then=Value('retry_exhausted'),
-                    ),
-                    When(
-                        _queue_call_result__in=('voicemail', 'unreachable'),
-                        _queue_retry_today__gte=2,
-                        then=Value('retry_wait'),
-                    ),
-                    When(
-                        _queue_call_result__in=('voicemail', 'unreachable'),
-                        then=Value(''),
-                    ),
-                    When(_queue_call_result__isnull=False, then=F('_queue_call_result')),
-                    default=Value(''),
-                    output_field=CharField(),
-                )
-            )
-            if mode == 'active':
-                qs = qs.filter(_queue_reason='')
-            elif mode == 'callbacks':
-                # The dedicated callback queue is driven by the open follow-up
-                # task itself.  A missed appointment creates this task without
-                # a setter call-result activity, so filtering on the latest
-                # call result would silently hide it.
-                qs = qs.filter(_queue_setter_followup=True).exclude(
-                    Q(commercial_status__in=('not_interested', 'non_eligible'))
-                    | Q(_queue_declined=True)
-                    | Q(_queue_attended=True)
-                )
+            qs = filter_work_queue(qs, mode)
         # Cards and the prospect drawer must display the recorded outcome, not just
         # the legacy commercial status, which may still be "to_contact".
         return with_latest_call_result(qs) if self.action in ('list', 'retrieve') else qs
@@ -334,7 +344,9 @@ class WorkViewSet(
         ).first()
         if not session or session.current_prospect_id is not None:
             return Response({'detail': 'La session a changé. Reprenez-la.'}, status=409)
-        candidates = self.session_candidates(request)
+        candidates = session_candidates(
+            visible(request.user).filter(assigned_setter_id=request.user.pk).order_by('-pk')
+        )
         if session.planned_ids is not None:
             candidates = candidates.filter(pk__in=session.planned_ids)
         candidate = (
@@ -343,19 +355,6 @@ class WorkViewSet(
             .first()
         )
         return Response({'prospect': candidate})
-
-    def session_candidates(self, request):
-        return (
-            self.get_queryset()
-            .filter(
-                assigned_setter_id=request.user.pk,
-                _queue_setter_followup=False,
-                compliance__in=('allowed', 'review'),
-                phone__e164__regex=r'^\+1[2-9][0-9]{2}[2-9][0-9]{6}$',
-            )
-            .exclude(validity='invalid')
-            .exclude(phone__e164__in=Suppression.objects.values('e164'))
-        )
 
     @action(detail=False, methods=['post'], url_path='session-plan')
     def session_plan(self, request):
@@ -370,7 +369,9 @@ class WorkViewSet(
             if not session:
                 return Response({'detail': 'Reprenez la session.'}, status=409)
             candidates = (
-                self.session_candidates(request)
+                session_candidates(
+                    visible(request.user).filter(assigned_setter_id=request.user.pk).order_by('-pk')
+                )
                 .exclude(pk__in=session.visited_prospect_ids)
                 .exclude(pk=session.current_prospect_id)
             )

@@ -76,6 +76,39 @@ class IsolationLotTests(TestCase):
         self.assertEqual(data['available'], 3)
         self.assertEqual([(row['id'], row['assigned']) for row in data['setters']], [(21, 2)])
 
+    def test_admin_counts_match_the_setters_remaining_plan(self):
+        from .models import CallSessionProgress, PhoneNumber
+
+        current, visited, next_row, callback, invalid = self.rows
+        for row in self.rows:
+            row.assigned_setter_id = 21
+            row.phone = PhoneNumber.objects.create(e164='+' + '1' + row.raw_phone)
+            row.save()
+        invalid.validity = 'invalid'
+        invalid.save()
+        IsolationFollowUp.objects.create(
+            prospect=callback,
+            request_id=uuid4(),
+            fingerprint='callback',
+            due_at=timezone.now() + timedelta(days=1),
+        )
+        CallSessionProgress.objects.create(
+            portal_user_id=21,
+            active=True,
+            planned_ids=[row.pk for row in self.rows],
+            visited_prospect_ids=[visited.pk],
+            current_prospect_id=current.pk,
+        )
+        self.auth(21, 'setter')
+        plan = self.client.post('/api/work-queue/session-plan/', {}, format='json')
+        self.assertEqual([row['id'] for row in plan.data['prospects']], [next_row.pk])
+        self.auth(91, 'administrator')
+        row = self.client.get(self.base).data['setters'][0]
+        self.assertEqual((row['assigned'], row['callable'], row['remaining']), (5, 3, 1))
+        Prospect.objects.filter(assigned_setter_id=21).update(commercial_status='non_eligible')
+        row = self.client.get(self.base).data['setters'][0]
+        self.assertEqual((row['assigned'], row['callable'], row['remaining']), (5, 0, 0))
+
     def test_summary_counts_a_renamed_setter_once_with_the_whole_lot(self):
         self.assign(3)
         # Same account, older name snapshot and no lot week (individual assignment).

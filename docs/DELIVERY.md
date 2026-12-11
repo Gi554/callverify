@@ -3529,3 +3529,9 @@ Les tests de la file Isolation couvrent la stabilité du lot, la réattribution 
 Le setter peut lancer sa session pendant le chargement des colonnes du tableau. En reprise, la fiche interrompue s’ouvre avant la lecture du reste du lot et conserve le contrôle manuel du rappel. L’interface indique si elle prépare le lot, vérifie la fiche ou charge son détail. Les états de session reçus avant un nouveau lancement sont ignorés lorsqu’ils arrivent en retard.
 
 Vérifications locales : tests du tableau Isolation avec colonnes bloquées et reprise sans recomposition. La durée réelle de la préparation initiale du lot et du premier appel reste à mesurer chez les setters.
+
+## Compteurs administrateur des lots Isolation
+
+Prospects → Lot de la semaine affiche pour chaque setter les fiches attribuées, les fiches admissibles pour une nouvelle session et, pour une session active, les prochaines fiches de son plan encore admissibles. La fiche ouverte et les fiches déjà visitées sont exclues du restant. Le calcul partage les règles du démarrage de session. La lecture est horodatée et le bouton Actualiser les compteurs permet de renouveler les chiffres. Les compteurs décrivent le dernier chargement.
+
+Le test de régression compare le compteur à la liste réellement retournée au setter et couvre les rappels, les numéros invalides, la fiche en cours, les fiches visitées et le lot entièrement exclu.
