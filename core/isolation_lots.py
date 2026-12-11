@@ -1,5 +1,6 @@
 """Weekly lots: an administrator hands a number of unassigned prospects to one setter."""
 
+from collections import Counter
 import hashlib
 import json
 from datetime import timedelta
@@ -14,6 +15,7 @@ from rest_framework.response import Response
 from packages.access.isolation import verify_lot
 from .models import (
     AuditEvent,
+    CallSessionProgress,
     IsolationAssignmentBatch,
     IsolationFollowUp,
     IsolationVisit,
@@ -81,11 +83,13 @@ class LotMixin:
     @action(detail=False, methods=['get'], url_path='lots')
     def lots(self, request):
         admin(request.user)
+        from .isolation_work import session_candidates
+
         free = active(Prospect.objects.filter(assigned_setter_id__isnull=True))
         # One row per setter account: the stored name is a snapshot that differs after a
         # rename, so grouping on it would split a setter's lot into several partial rows.
         rows = list(
-            active(Prospect.objects.filter(assigned_setter_id__isnull=False))
+            Prospect.objects.filter(assigned_setter_id__isnull=False)
             .order_by()
             .values('assigned_setter_id')
             .annotate(n=Count('pk'), week=Max('lot_week'), last=Max('pk'))
@@ -95,11 +99,32 @@ class LotMixin:
                 'assigned_setter_id', 'assigned_setter_name'
             )
         )
+        sessions = {
+            user_id: (None if plan is None else set(plan), set(visited), current)
+            for user_id, plan, visited, current in CallSessionProgress.objects.filter(
+                active=True
+            ).values_list(
+                'portal_user_id', 'planned_ids', 'visited_prospect_ids', 'current_prospect_id'
+            )
+        }
+        callable_counts = Counter()
+        remaining = Counter()
+        candidates = session_candidates(Prospect.objects.filter(assigned_setter_id__isnull=False))
+        for owner, pk in candidates.values_list('assigned_setter_id', 'pk').iterator():
+            callable_counts[owner] += 1
+            if owner in sessions:
+                plan, visited, current = sessions[owner]
+                if (plan is None or pk in plan) and pk not in visited and pk != current:
+                    remaining[owner] += 1
         setters = [
             {
                 'id': row['assigned_setter_id'],
                 'name': names.get(row['assigned_setter_id'], ''),
                 'assigned': row['n'],
+                'callable': callable_counts[row['assigned_setter_id']],
+                'remaining': remaining[row['assigned_setter_id']]
+                if row['assigned_setter_id'] in sessions
+                else None,
                 'week': row['week'],
             }
             for row in rows

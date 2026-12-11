@@ -6,10 +6,19 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ changed: [] }>();
 type Person = { id: number; name: string };
-type Lot = { id: number; name: string; assigned: number; week: string | null };
+type Lot = {
+  id: number;
+  name: string;
+  assigned: number;
+  callable: number;
+  remaining: number | null;
+  week: string | null;
+};
 const available = ref(0),
   week = ref(''),
   lots = ref<Lot[]>([]),
+  reading = ref(false),
+  checkedAt = ref(''),
   people = ref<Person[]>([]),
   setterId = ref(''),
   count = ref(50),
@@ -18,7 +27,8 @@ const available = ref(0),
   notice = ref('');
 let requestId = crypto.randomUUID();
 const canGive = computed(
-  () => !busy.value && !!setterId.value && count.value >= 1 && available.value > 0,
+  () =>
+    !busy.value && !reading.value && !!setterId.value && count.value >= 1 && available.value > 0,
 );
 function day(value: string | null) {
   return value ? value.split('-').reverse().join('/') : '';
@@ -29,11 +39,13 @@ const orphans = computed(() =>
   lots.value.filter((lot) => !people.value.some((person) => person.id === lot.id)),
 );
 async function load() {
+  if (reading.value) return;
+  reading.value = true;
   error.value = '';
   try {
     const data = await props.request('work-queue/lots/');
     const found: Person[] = [];
-    for (let page = 1; page <= 8; page++) {
+    for (let page = 1; ; page++) {
       const part = await props.portal(`isolation/setters/?with_admins=1&page=${page}`);
       found.push(...part.results);
       if (!part.next) break;
@@ -41,11 +53,14 @@ async function load() {
     // Published together so a lot is never shown as orphaned while accounts are loading.
     available.value = data.available;
     week.value = data.week;
+    checkedAt.value = new Date().toLocaleTimeString('fr-FR');
     lots.value = data.setters;
     people.value = found;
     if (!setterId.value && found.length) setterId.value = String(found[0].id);
   } catch (e: any) {
     error.value = e.message || 'Impossible de charger les lots.';
+  } finally {
+    reading.value = false;
   }
 }
 async function give() {
@@ -72,7 +87,7 @@ async function give() {
   }
 }
 async function takeBack(person: Person, former = false) {
-  if (busy.value) return;
+  if (busy.value || reading.value) return;
   const label = (person.name || 'Compte #' + person.id) + (former ? ' (compte inactif)' : '');
   if (!confirm('Reprendre les prospects non travaillés de ' + label + ' ?')) return;
   busy.value = true;
@@ -96,24 +111,33 @@ onMounted(load);
 <template>
   <section class="lots-panel" aria-label="Lot de la semaine">
     <h2>Lot de la semaine</h2>
-    <p class="lots-help">
+    <button class="secondary" :disabled="reading || busy" @click="load">
+      Actualiser les compteurs
+    </button>
+    <p v-if="checkedAt">Dernière lecture à {{ checkedAt }}</p>
+    <p v-if="reading" role="status">Chargement des lots…</p>
+    <p v-if="checkedAt" class="lots-help">
       Semaine du {{ day(week) }}. Chaque setter ne voit que les prospects de son lot.
       <strong>{{ available }}</strong> prospect(s) non attribué(s) et à traiter.
     </p>
-    <p v-if="!people.length && !error" class="lots-help">Aucun setter Isolation actif.</p>
+    <p v-if="checkedAt && !people.length && !error" class="lots-help">
+      Aucun setter Isolation actif.
+    </p>
     <ul v-if="people.length" class="lots-setters">
       <li v-for="person in people" :key="person.id">
         <span>{{ person.name }}</span>
         <span class="lots-count"
-          >{{ assigned(person.id)?.assigned || 0 }} en cours<template
-            v-if="assigned(person.id)?.week"
-          >
+          >{{ assigned(person.id)?.assigned || 0 }} attribués ·
+          <strong>{{ assigned(person.id)?.callable || 0 }} appelables en nouvelle session</strong>
+          <template v-if="assigned(person.id)?.remaining != null">
+            · {{ assigned(person.id)?.remaining }} à venir dans la session </template
+          ><template v-if="assigned(person.id)?.week">
             · lot du {{ day(assigned(person.id)?.week || null) }}</template
           ></span
         >
         <button
           class="secondary"
-          :disabled="busy || !assigned(person.id)"
+          :disabled="busy || reading || !assigned(person.id)"
           @click="takeBack(person)"
         >
           Reprendre
@@ -129,11 +153,13 @@ onMounted(load);
         <li v-for="lot in orphans" :key="lot.id">
           <span>{{ lot.name || 'Compte #' + lot.id }} · compte inactif</span>
           <span class="lots-count"
-            >{{ lot.assigned }} en cours<template v-if="lot.week">
+            >{{ lot.assigned }} attribués · {{ lot.callable }} appelables<template v-if="lot.week">
               · lot du {{ day(lot.week) }}</template
             ></span
           >
-          <button class="secondary" :disabled="busy" @click="takeBack(lot, true)">Reprendre</button>
+          <button class="secondary" :disabled="busy || reading" @click="takeBack(lot, true)">
+            Reprendre
+          </button>
         </li>
       </ul>
     </template>
