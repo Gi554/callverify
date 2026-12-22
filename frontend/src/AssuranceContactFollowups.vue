@@ -192,7 +192,7 @@ onMounted(refresh);
 </script>
 <template>
   <section class="contact-followups">
-    <h3 id="resultat-titre" class="resultat-titre">Comment s’est passé l’appel ?</h3>
+    <h3 id="resultat-titre" class="resultat-titre">Comment ça finit ?</h3>
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-if="message" role="status" class="outcome-success">
       <CheckCircle2 :size="15" />{{ message }}

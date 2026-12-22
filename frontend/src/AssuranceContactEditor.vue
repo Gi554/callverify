@@ -3,17 +3,7 @@ import { computed, ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import CallAction from './CallAction.vue';
 import AssuranceContactFollowups from './AssuranceContactFollowups.vue';
 import AssuranceQualification from './AssuranceQualification.vue';
-import {
-  UserRound,
-  History,
-  CalendarDays,
-  Phone,
-  ArrowRight,
-  ArrowLeft,
-  CheckCircle2,
-  LoaderCircle,
-  StickyNote,
-} from 'lucide-vue-next';
+import { CheckCircle2, LoaderCircle, StickyNote } from 'lucide-vue-next';
 import AssuranceAppointments from './AssuranceAppointments.vue';
 import AssuranceTransmission from './AssuranceTransmission.vue';
 import AssuranceAgreements from './AssuranceAgreements.vue';
@@ -33,6 +23,8 @@ const props = defineProps<{
   taskReadOnly?: boolean;
   // Call session: the call starts by itself and closing the file moves on to the next prospect.
   autoCall?: boolean;
+  // Where the call controls go when the panel offers a place for them beside the name.
+  callTarget?: string;
 }>();
 const emit = defineEmits<{
   close: [];
@@ -104,6 +96,7 @@ const dirty = computed(() =>
 );
 const flowTab = ref('exchange'),
   flowBody = ref<HTMLElement | null>(null),
+  bookingArea = ref<HTMLElement | null>(null),
   closePrompt = ref(false);
 const qualification = ref<InstanceType<typeof AssuranceQualification> | null>(null),
   qualificationBusy = ref(false),
@@ -159,7 +152,10 @@ async function changeFlow(tab: string) {
   }
   flowTab.value = tab;
   closePrompt.value = false;
-  if (flowBody.value) flowBody.value.scrollTop = 0;
+  await nextTick();
+  if (tab === 'booking')
+    bookingArea.value?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+  else if (flowBody.value) flowBody.value.scrollTop = 0;
 }
 async function discardAndClose() {
   discarding = true;
@@ -269,6 +265,12 @@ async function prepareCall() {
   if (saveTimer) clearTimeout(saveTimer);
   if (!(await persist()) || !token.value || dirty.value)
     throw new Error('Enregistrez et prenez en charge la fiche avant de continuer.');
+}
+async function prepareOutcome() {
+  await prepareCall();
+  await nextTick();
+  if (qualificationDirty.value) await qualification.value?.ensureSaved(true);
+  await nextTick();
 }
 async function prepareBooking() {
   await prepareCall();
@@ -411,27 +413,22 @@ onBeforeUnmount(() => {
     @pointerdown="activity"
     @keydown="activity"
   >
-    <nav class="drawer-tabs" aria-label="Rubriques de la fiche">
+    <nav class="sheet-tabs" aria-label="Rubriques de la fiche">
       <button
-        :aria-current="flowTab === 'exchange' ? 'page' : undefined"
+        :class="{ active: flowTab !== 'history' }"
+        :aria-current="flowTab !== 'history' ? 'page' : undefined"
         :disabled="blocked"
         @click="changeFlow('exchange')"
       >
-        <Phone :size="17" />Appel et rappel
+        L’appel
       </button>
       <button
-        :aria-current="flowTab === 'booking' ? 'page' : undefined"
-        :disabled="blocked"
-        @click="changeFlow('booking')"
-      >
-        <CalendarDays :size="17" />Coordonnées, qualification et rendez-vous
-      </button>
-      <button
+        :class="{ active: flowTab === 'history' }"
         :aria-current="flowTab === 'history' ? 'page' : undefined"
         :disabled="blocked"
         @click="changeFlow('history')"
       >
-        <History :size="17" />Historique
+        Historique
       </button>
     </nav>
     <div ref="flowBody" class="drawer-scroll">
@@ -448,14 +445,10 @@ onBeforeUnmount(() => {
           Reprendre la fiche
         </button>
       </div>
-      <div v-show="flowTab === 'exchange'" class="drawer-call-card">
-        <div class="call-number">
-          <span class="call-icon"><Phone :size="19" /></span>
-          <div>
-            <small>Numéro du prospect</small
-            ><strong>{{ current.phone || 'Numéro non renseigné' }}</strong>
-          </div>
-        </div>
+      <div v-if="!callTarget" class="drawer-call-card">
+        <strong>{{ current.phone || 'Numéro non renseigné' }}</strong>
+      </div>
+      <Teleport defer :to="callTarget || 'body'" :disabled="!callTarget">
         <CallAction
           v-if="canWrite && token"
           :auto-open="workflow === 'call'"
@@ -471,7 +464,7 @@ onBeforeUnmount(() => {
           :before-open="prepareCall"
           :disabled="!token || busy || saving || bookingBusy"
         />
-      </div>
+      </Teleport>
       <div v-if="flowTab === 'history'" class="drawer-view">
         <AssuranceContactInteractions
           :contact-id="current.id"
@@ -529,95 +522,104 @@ onBeforeUnmount(() => {
           >
         </section>
       </div>
-      <div v-show="flowTab === 'exchange'" class="drawer-view">
-        <AssuranceContactFollowups
-          ref="followups"
-          :contact-id="current.id"
-          :revision="current.revision"
-          :token="token"
-          :follow-up="followUp"
-          :blocked="busy || saving || bookingBusy || callBusy"
-          :request="request"
-          :prepare="prepareCall"
-          @busy="followupBusy = $event"
-          @dirty="followupDirty = $event"
-          @qualify="changeFlow('booking')"
-          @review="flowTab = 'exchange'"
-          @saved="emit('changed')"
-          @advance="followUp ? completeTask(true) : close()"
-        />
-      </div>
-      <div v-show="flowTab === 'booking'" class="drawer-view">
-        <div class="drawer-section-heading">
-          <span class="section-icon blue"><UserRound :size="19" /></span>
-          <div>
-            <h3>Les coordonnées du prospect</h3>
-            <p>Un contact à jour pour un échange plus simple.</p>
+      <div v-show="flowTab !== 'history'" class="fiche-colonnes">
+        <div class="fiche-reponses">
+          <div class="drawer-view">
+            <AssuranceQualification
+              combined
+              ref="qualification"
+              :contact-id="current.id"
+              :role="role"
+              :lease-token="token"
+              :contact-revision="current.revision"
+              :request="request"
+              :prepare="prepareCall"
+              :blocked="busy || saving || bookingBusy || callBusy"
+              @busy="qualificationBusy = $event"
+              @dirty="qualificationDirty = $event"
+              @saved="
+                current.revision = $event;
+                emit('changed');
+              "
+            />
+          </div>
+          <div class="drawer-view">
+            <div class="drawer-section-heading">
+              <div>
+                <h3>Ses coordonnées</h3>
+                <p>Elles s’enregistrent toutes seules pendant la saisie.</p>
+              </div>
+            </div>
+            <form class="drawer-contact-form" @submit.prevent="persist" @input="edited">
+              <label
+                >Nom du prospect<input
+                  v-model="draft.name"
+                  :readonly="!token || busy || bookingBusy"
+                  maxlength="250"
+                  placeholder="Nom et prénom"
+                  autocomplete="off" /></label
+              ><label
+                >Numéro de téléphone<input
+                  v-model="draft.phone"
+                  :readonly="!token || busy || bookingBusy"
+                  maxlength="250"
+                  required
+                  autocomplete="off" /></label
+              ><label
+                >Adresse e-mail<input
+                  v-model="draft.email"
+                  :readonly="!token || busy || bookingBusy"
+                  maxlength="254"
+                  placeholder="Non renseignée"
+                  autocomplete="off"
+              /></label>
+            </form>
+          </div>
+          <div ref="bookingArea" class="drawer-view">
+            <AssuranceTransmission
+              v-if="!taskReadOnly"
+              :contact-id="current.id"
+              :contact-revision="current.revision"
+              :lease-token="token"
+              :role="role"
+              :request="request"
+              :portal="portal"
+              :blocked="busy || saving || callBusy || qualificationBusy"
+              :prepare="prepareBooking"
+              :qualification="qualificationPayload"
+              :follow-up="followUp"
+              @busy="bookingBusy = $event"
+              @dirty="transmissionDirty = $event"
+              @booked="transmitted"
+            />
           </div>
         </div>
-        <form class="drawer-contact-form" @submit.prevent="persist" @input="edited">
-          <label
-            >Nom du prospect<input
-              v-model="draft.name"
-              :readonly="!token || busy || bookingBusy"
-              maxlength="250"
-              placeholder="Nom et prénom"
-              autocomplete="off" /></label
-          ><label
-            >Numéro de téléphone<input
-              v-model="draft.phone"
-              :readonly="!token || busy || bookingBusy"
-              maxlength="250"
-              required
-              autocomplete="off" /></label
-          ><label
-            >Adresse e-mail<input
-              v-model="draft.email"
-              :readonly="!token || busy || bookingBusy"
-              maxlength="254"
-              placeholder="Non renseignée"
-              autocomplete="off"
-          /></label>
-        </form>
-        <div class="drawer-tip">
-          <CheckCircle2 :size="17" />
-          <p>Les coordonnées s’enregistrent automatiquement pendant votre saisie.</p>
+        <div class="fiche-resultat">
+          <AssuranceContactFollowups
+            ref="followups"
+            :contact-id="current.id"
+            :revision="current.revision"
+            :token="token"
+            :follow-up="followUp"
+            :blocked="busy || saving || bookingBusy || callBusy"
+            :request="request"
+            :prepare="prepareOutcome"
+            @busy="followupBusy = $event"
+            @dirty="followupDirty = $event"
+            @qualify="changeFlow('booking')"
+            @review="flowTab = 'exchange'"
+            @saved="emit('changed')"
+            @advance="followUp ? completeTask(true) : close()"
+          />
+          <button
+            v-if="!followUp"
+            class="secondary fiche-fermer"
+            :disabled="blocked"
+            @click="close"
+          >
+            {{ autoCall ? 'Terminer · prospect suivant' : 'Fermer la fiche' }}
+          </button>
         </div>
-      </div>
-      <div v-show="flowTab === 'booking'" class="drawer-view">
-        <AssuranceQualification
-          combined
-          ref="qualification"
-          :contact-id="current.id"
-          :role="role"
-          :lease-token="token"
-          :contact-revision="current.revision"
-          :request="request"
-          :prepare="prepareCall"
-          :blocked="busy || saving || bookingBusy || callBusy"
-          @busy="qualificationBusy = $event"
-          @dirty="qualificationDirty = $event"
-          @saved="
-            current.revision = $event;
-            emit('changed');
-          "
-        />
-        <AssuranceTransmission
-          v-if="!taskReadOnly"
-          :contact-id="current.id"
-          :contact-revision="current.revision"
-          :lease-token="token"
-          :role="role"
-          :request="request"
-          :portal="portal"
-          :blocked="busy || saving || callBusy || qualificationBusy"
-          :prepare="prepareBooking"
-          :qualification="qualificationPayload"
-          :follow-up="followUp"
-          @busy="bookingBusy = $event"
-          @dirty="transmissionDirty = $event"
-          @booked="transmitted"
-        />
       </div>
     </div>
     <footer
@@ -647,32 +649,11 @@ onBeforeUnmount(() => {
               : !token
                 ? 'Lecture seule'
                 : pendingDrafts
-                  ? 'Saisie à enregistrer dans son onglet'
+                  ? 'Réponses à enregistrer avec le résultat ou le rendez-vous'
                   : dirty
                     ? 'Modifications en cours…'
                     : 'Coordonnées à jour'
         }}</span>
-      </div>
-      <div v-if="!followUp" class="drawer-action-row">
-        <button
-          v-if="flowTab !== 'exchange'"
-          class="secondary"
-          :disabled="blocked"
-          @click="changeFlow(flowTab === 'history' ? 'booking' : 'exchange')"
-        >
-          <ArrowLeft :size="15" />Retour</button
-        ><button v-else class="secondary" :disabled="blocked" @click="close">Fermer</button
-        ><button
-          v-if="flowTab !== 'history'"
-          class="primary"
-          :disabled="blocked"
-          @click="changeFlow(flowTab === 'exchange' ? 'booking' : 'history')"
-        >
-          {{ flowTab === 'exchange' ? 'Coordonnées, qualification et rendez-vous' : 'Historique'
-          }}<ArrowRight :size="16" /></button
-        ><button v-else class="primary" :disabled="blocked" @click="close">
-          {{ autoCall ? 'Terminer · prospect suivant' : 'Terminer' }}<CheckCircle2 :size="16" />
-        </button>
       </div>
     </footer>
   </section>
