@@ -194,3 +194,106 @@
     overflow: visible;
   }
 }
+
+/* Fiche ouverte sur le côté : le nom de la personne d’abord. */
+.crm-shell.crm-connected .side-panel {
+  background: #fff;
+}
+.crm-shell.crm-connected .side-panel .side-panel-heading {
+  padding: 22px 24px;
+  border: 0;
+  background: var(--encre);
+  color: #fff;
+}
+.crm-connected .side-panel .panel-heading-icon {
+  display: none;
+}
+.crm-connected .crm-stage .side-panel .panel-heading-text > span {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--rose);
+}
+.crm-shell.crm-connected .crm-stage .side-panel .panel-heading-text h2 {
+  margin-top: 4px;
+  font: 800 clamp(32px, 4vw, 46px) / 0.95 var(--police-titre) !important;
+  text-transform: uppercase;
+  color: #fff;
+}
+.crm-connected .crm-stage .side-panel .panel-heading-text p {
+  color: #d5d6e4;
+  font-size: 14px;
+}
+.crm-shell.crm-connected .side-panel .panel-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff24;
+  color: #fff;
+}
+.crm-connected .side-panel .panel-close:hover:not(:disabled) {
+  background: #fff;
+  color: var(--encre);
+}
+.crm-connected .crm-stage .side-panel .sheet-tabs button {
+  padding: 12px 10px;
+  font-size: 14px !important;
+  font-weight: 600;
+}
+.crm-connected .side-panel .sheet-tabs button.active {
+  border-bottom-color: var(--rouge);
+}
+.crm-connected .crm-stage .side-panel .sheet-section :is(p, label, textarea, input, select) {
+  font-size: 14px;
+}
+.crm-connected .crm-stage .side-panel .sheet-summary {
+  padding: 12px 16px;
+  border-radius: 4px;
+}
+.crm-connected .crm-stage .side-panel .sheet-summary :is(span, small) {
+  font-size: 14px;
+  color: var(--encre);
+}
+
+/* Appeler : toujours le même gros bouton rouge. */
+.crm-shell.crm-connected .crm-stage .amx-main .call-action > button:first-child,
+.crm-shell.crm-connected .crm-stage .amx-main .call-confirm-actions .primary {
+  min-height: 54px;
+  padding: 10px 26px;
+  border-color: var(--rouge);
+  background: var(--rouge);
+  color: #fff;
+  font-family: var(--police-titre);
+  font-size: 24px !important;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.call-action > button:first-child, .call-confirm-actions .primary):hover:not(:disabled) {
+  background: var(--rouge-fonce);
+}
+.crm-connected .crm-stage .call-confirm {
+  padding: 20px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--rose);
+}
+.crm-connected .crm-stage .call-confirm .call-confirm-icon {
+  display: none;
+}
+.crm-connected .crm-stage .call-confirm strong {
+  font: 800 30px/1 var(--police-titre);
+  text-transform: uppercase;
+}
+.crm-connected .crm-stage .call-confirm p {
+  color: var(--encre);
+  font-size: 14px;
+}
+.crm-connected .crm-stage .call-confirm-actions {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
