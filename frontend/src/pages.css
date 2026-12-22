@@ -194,3 +194,316 @@
     overflow: visible;
   }
 }
+
+/* Fiche ouverte sur le côté : le nom de la personne d’abord. */
+.crm-shell.crm-connected .side-panel {
+  background: #fff;
+}
+.crm-shell.crm-connected .side-panel .side-panel-heading {
+  padding: 22px 24px;
+  border: 0;
+  background: var(--encre);
+  color: #fff;
+}
+.crm-connected .side-panel .panel-heading-icon {
+  display: none;
+}
+.crm-connected .crm-stage .side-panel .panel-heading-text > span {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--rose);
+}
+.crm-shell.crm-connected .crm-stage .side-panel .panel-heading-text h2 {
+  margin-top: 4px;
+  font: 800 clamp(32px, 4vw, 46px) / 0.95 var(--police-titre) !important;
+  text-transform: uppercase;
+  color: #fff;
+}
+.crm-connected .crm-stage .side-panel .panel-heading-text p {
+  color: #d5d6e4;
+  font-size: 14px;
+}
+.crm-shell.crm-connected .side-panel .panel-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff24;
+  color: #fff;
+}
+.crm-connected .side-panel .panel-close:hover:not(:disabled) {
+  background: #fff;
+  color: var(--encre);
+}
+.crm-connected .crm-stage .side-panel .sheet-tabs button {
+  padding: 12px 10px;
+  font-size: 14px !important;
+  font-weight: 600;
+}
+.crm-connected .side-panel .sheet-tabs button.active {
+  border-bottom-color: var(--rouge);
+}
+.crm-connected .crm-stage .side-panel .sheet-section :is(p, label, textarea, input, select) {
+  font-size: 14px;
+}
+.crm-connected .crm-stage .side-panel .sheet-summary {
+  padding: 12px 16px;
+  border-radius: 4px;
+}
+.crm-connected .crm-stage .side-panel .sheet-summary :is(span, small) {
+  font-size: 14px;
+  color: var(--encre);
+}
+
+/* Appeler : toujours le même gros bouton rouge. */
+.crm-shell.crm-connected .crm-stage .amx-main .call-action > button:first-child,
+.crm-shell.crm-connected .crm-stage .amx-main .call-confirm-actions .primary {
+  min-height: 54px;
+  padding: 10px 26px;
+  border-color: var(--rouge);
+  background: var(--rouge);
+  color: #fff;
+  font-family: var(--police-titre);
+  font-size: 24px !important;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.call-action > button:first-child, .call-confirm-actions .primary):hover:not(:disabled) {
+  background: var(--rouge-fonce);
+}
+.crm-connected .crm-stage .call-confirm {
+  padding: 20px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--rose);
+}
+.crm-connected .crm-stage .call-confirm .call-confirm-icon {
+  display: none;
+}
+.crm-connected .crm-stage .call-confirm strong {
+  font: 800 30px/1 var(--police-titre);
+  text-transform: uppercase;
+}
+.crm-connected .crm-stage .call-confirm p {
+  color: var(--encre);
+  font-size: 14px;
+}
+.crm-connected .crm-stage .call-confirm-actions {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+
+/* Résultat de l’appel : un geste, un résultat. */
+.crm-shell.crm-connected .crm-stage .amx-main .resultat-titre {
+  margin: 0 0 14px;
+  font: 800 30px/1 var(--police-titre) !important;
+  text-transform: uppercase;
+  color: var(--encre);
+}
+.resultat-choix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .resultat-choix button {
+  min-height: 54px;
+  padding: 10px 14px;
+  border: 1px solid var(--trait-champ);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--encre);
+  font-size: 15px !important;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .resultat-choix button:hover:not(:disabled) {
+  border-color: var(--encre);
+  background: var(--rose-pale);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .resultat-choix button.appointment_booked {
+  grid-column: 1 / -1;
+  min-height: 64px;
+  border-color: var(--rouge);
+  background: var(--rouge);
+  color: #fff;
+  font-family: var(--police-titre);
+  font-size: 28px !important;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .resultat-choix
+  button.appointment_booked:hover:not(:disabled) {
+  background: var(--rouge-fonce);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .resultat-choix button.choisi {
+  border-color: var(--encre);
+  background: var(--encre);
+  color: #fff;
+}
+.resultat-choix button:disabled {
+  opacity: 0.5;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .resultat-enregistrer {
+  min-height: 50px;
+  font-size: 16px !important;
+}
+.crm-connected .crm-stage .contact-followups {
+  padding: 0;
+  border: 0;
+}
+
+/* Compte à rebours entre deux appels. */
+.crm-shell.crm-connected .crm-stage .amx-main .call-countdown-modal h2 {
+  font-size: 46px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .countdown-actions button {
+  min-height: 50px;
+  font-size: 16px !important;
+}
+
+/* Tâches et rendez-vous. */
+.crm-shell.crm-connected .crm-stage :is(.setter-tasks, .appointment-calendar) {
+  padding: 28px;
+}
+@media (max-width: 720px) {
+  .crm-shell.crm-connected .crm-stage :is(.setter-tasks, .appointment-calendar) {
+    padding: 20px 14px;
+  }
+}
+.crm-connected .crm-stage .appointment-calendar .calendar-weekdays > .weekday-today,
+.crm-connected .crm-stage .appointment-calendar .is-today .calendar-day {
+  background: var(--rouge);
+  color: #fff;
+}
+.crm-connected .crm-stage .appointment-calendar .calendar-event {
+  border-left: 4px solid var(--encre);
+  background: var(--fond-fonce);
+  color: var(--encre);
+}
+.crm-connected .crm-stage .appointment-calendar .calendar-event strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+.crm-connected .crm-stage .appointment-calendar .calendar-event :is(small, span) {
+  font-size: 12px;
+}
+.crm-connected .crm-stage .appointment-calendar .calendar-event.cancelled {
+  border-left-color: var(--trait-champ);
+  color: var(--encre-claire);
+}
+.crm-shell.crm-connected .crm-stage .task-column {
+  --column-tone: var(--rouge);
+}
+.crm-shell.crm-connected .crm-stage .task-column.violet {
+  --column-tone: var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .task-column.mint {
+  --column-tone: var(--corail);
+}
+.crm-connected .crm-stage .task-column .task-column-heading {
+  padding-bottom: 10px;
+  border-bottom-width: 5px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .task-column-heading h2 {
+  font: 800 26px/1 var(--police-titre) !important;
+  color: var(--encre);
+}
+.crm-connected .crm-stage .task-column .task-column-heading > span {
+  padding: 0;
+  background: none;
+  color: var(--encre);
+  font: 800 26px/1 var(--police-titre);
+}
+.crm-connected .crm-stage .task-column-hint,
+.crm-connected .crm-stage .task-card :is(p, small, time, .task-deadline) {
+  font-size: 13px;
+}
+.crm-connected .crm-stage .task-card {
+  padding: 16px;
+  border-radius: 5px;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .task-card :is(.task-title, .task-card-top > button) {
+  font-size: 17px !important;
+  font-weight: 700;
+  color: var(--encre);
+}
+.crm-connected .crm-stage .task-priority {
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.crm-connected .crm-stage .calendar-surface {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-month-nav h2 {
+  font: 800 26px/1 var(--police-titre) !important;
+  text-transform: uppercase;
+}
+
+/* Chiffres et appels. */
+.crm-connected .crm-stage :is(.performance-filters, .selected-setter-heading) {
+  border-radius: 5px;
+}
+.crm-shell.crm-connected .crm-stage .calls-heading h1 span {
+  color: inherit;
+}
+.crm-connected .crm-stage .dialer-pad button {
+  height: 60px;
+  border-color: var(--trait-champ);
+  border-radius: 5px;
+  font: 800 30px/1 var(--police-titre) !important;
+}
+
+/* Une page qui porte son propre titre n’en affiche pas un second au-dessus. */
+.crm-connected .amx-main:has(.iso-page-heading) > .amx-heading {
+  display: none;
+}
+.crm-connected .crm-stage .iso-page-heading :is(.iso-eyebrow, .iso-title-dot) {
+  display: none;
+}
+.crm-connected .crm-stage .iso-page-heading p {
+  margin-top: 8px;
+  font-size: 15px;
+}
+.crm-shell.crm-connected .crm-stage .amx-workspace:has(.iso-page-heading) {
+  border: 0;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .iso-refresh svg {
+  flex: none;
+}
+@media (max-width: 720px) {
+  .crm-shell.crm-connected .crm-stage .iso-refresh {
+    padding: 0 12px;
+  }
+  .crm-shell.crm-connected .crm-stage .tasks-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    overflow: visible;
+  }
+  .crm-shell.crm-connected .crm-stage .task-column {
+    min-width: 0;
+  }
+  .crm-shell.crm-connected .crm-stage .task-column-stack {
+    max-height: none;
+    overflow: visible;
+  }
+  .crm-shell.crm-connected .crm-stage .side-panel button {
+    min-width: 0;
+    white-space: normal;
+  }
+}

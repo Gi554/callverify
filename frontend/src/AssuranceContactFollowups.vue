@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import { bookingInterval } from './booking-time';
-import { Phone, Plus, CheckCircle2 } from 'lucide-vue-next';
+import { Plus, CheckCircle2 } from 'lucide-vue-next';
 import type { FollowUpReference } from './follow-up';
 const props = defineProps<{
   contactId: number;
@@ -63,6 +63,10 @@ const dirty = computed(
 );
 watch(dirty, (value) => emit('dirty', value), { immediate: true });
 watch(busy, (value) => emit('busy', value), { flush: 'sync' });
+function choose(value: string) {
+  result.value = value;
+  changed();
+}
 function changed() {
   outcomeId = crypto.randomUUID();
   message.value = '';
@@ -188,31 +192,27 @@ onMounted(refresh);
 </script>
 <template>
   <section class="contact-followups">
-    <header>
-      <span class="outcome-symbol"><Phone :size="19" /></span>
-      <div>
-        <h3>Résultat de l’appel</h3>
-        <p>Ce que vous avez constaté pendant votre appel.</p>
-      </div>
-    </header>
+    <h3 id="resultat-titre" class="resultat-titre">Comment s’est passé l’appel ?</h3>
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-if="message" role="status" class="outcome-success">
       <CheckCircle2 :size="15" />{{ message }}
     </p>
     <form @submit.prevent="record()">
       <fieldset :disabled="busy || blocked || !token">
-        <label
-          >Résultat de l’appel<select v-model="result" required @change="changed">
-            <option value="">Choisir le résultat</option>
-            <option
-              v-for="(label, key) in followUp ? taskChoices : resultChoices"
-              :key="key"
-              :value="key"
-            >
-              {{ label }}
-            </option>
-          </select></label
-        ><label v-if="result === 'callback'"
+        <div class="resultat-choix" role="group" aria-labelledby="resultat-titre">
+          <button
+            v-for="(label, key) in followUp ? taskChoices : resultChoices"
+            :key="key"
+            type="button"
+            :value="key"
+            :class="[key, { choisi: result === key }]"
+            :aria-pressed="result === key"
+            @click="choose(String(key))"
+          >
+            {{ label }}
+          </button>
+        </div>
+        <label v-if="result === 'callback'"
           >Note du rappel (facultative)<textarea
             v-model="note"
             maxlength="3000"
@@ -232,7 +232,7 @@ onMounted(refresh);
         </p>
         <button
           v-if="result !== 'appointment_booked' || pendingAppointment"
-          class="primary"
+          class="primary resultat-enregistrer"
           :disabled="!result"
         >
           {{
@@ -354,29 +354,9 @@ onMounted(refresh);
   border-radius: 15px;
   color: var(--encre-claire);
 }
-.contact-followups > header {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-.outcome-symbol {
-  display: grid;
-  place-items: center;
-  background: #edf5f1;
-  color: #64a28d;
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-}
 .contact-followups h3 {
   font-size: 15px !important;
   margin: 0 0 6px;
-  color: var(--encre-claire);
-}
-.contact-followups header p {
-  font-size: 11px;
-  margin: 0;
   color: var(--encre-claire);
 }
 .contact-followups form {
