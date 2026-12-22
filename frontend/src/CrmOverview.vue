@@ -10,7 +10,6 @@ import {
   UserRoundCheck,
   ArrowRight,
   RefreshCw,
-  Sparkles,
   Clock3,
   BarChart3,
 } from 'lucide-vue-next';
@@ -54,6 +53,15 @@ const metrics = computed(() => [
       ]
     : []),
 ]);
+const waiting = computed(
+  () => (assurance.value ? props.summary.open_follow_ups : props.summary.callbacks_due) ?? 0,
+);
+const urgent = computed(() => {
+  const n = waiting.value;
+  if (!n) return 'Rien en attente. La journée est à vous.';
+  const word = assurance.value ? 'tâche' : 'rappel';
+  return n > 1 ? `${n} ${word}s vous attendent.` : `1 ${word} vous attend.`;
+});
 const upcoming = ref<any[]>([]),
   loading = ref(true),
   error = ref('');
@@ -106,10 +114,10 @@ async function loadActivity() {
 const bars = computed(() =>
   activity.value
     ? [
-        { label: 'Effectués', value: activity.value.totals.performed, color: '#8c6df2' },
-        { label: 'Non effectués', value: activity.value.totals.not_performed, color: '#b39bf4' },
-        { label: 'Annulés', value: activity.value.totals.cancelled, color: '#d4c5fa' },
-        { label: 'À venir', value: activity.value.totals.upcoming, color: '#a4c5f3' },
+        { label: 'Effectués', value: activity.value.totals.performed, color: '#1f2350' },
+        { label: 'Non effectués', value: activity.value.totals.not_performed, color: '#d92e58' },
+        { label: 'Annulés', value: activity.value.totals.cancelled, color: '#a9abc0' },
+        { label: 'À venir', value: activity.value.totals.upcoming, color: '#ff7a52' },
       ]
     : [],
 );
@@ -160,263 +168,134 @@ function refreshHome() {
 onMounted(refreshHome);
 </script>
 <template>
-  <section v-if="role === 'setter'" class="setter-homepage">
-    <div class="home-topline">
-      <span class="home-workspace"
-        ><span></span>{{ assurance ? 'Assurance' : 'Isolation' }} · Mon espace</span
-      ><button
-        class="home-refresh"
-        :disabled="loading || activityLoading"
-        @click="
-          $emit('refresh');
-          refreshHome();
-        "
+  <section v-if="role === 'setter'" class="setter-homepage accueil">
+    <header class="accueil-tete">
+      <div>
+        <h1>Bonjour {{ username }}</h1>
+        <p>{{ urgent }}</p>
+        <button class="primary bouton-appel" @click="$emit('navigate', 'contacts')">
+          <PhoneCall :size="20" />Appeler mes prospects
+        </button>
+      </div>
+      <div class="accueil-photo"></div>
+    </header>
+    <div class="accueil-chiffres">
+      <button
+        :class="{ presse: waiting > 0 }"
+        @click="$emit('navigate', assurance ? 'followups' : 'contacts')"
       >
-        <RefreshCw :size="15" />Actualiser
+        <strong>{{ waiting }}</strong
+        ><span>{{ assurance ? 'Tâches ouvertes' : 'Rappels à traiter' }}</span>
+      </button>
+      <button @click="$emit('navigate', 'contacts')">
+        <strong>{{ summary.contacts ?? summary.prospects ?? 0 }}</strong
+        ><span>Prospects dans ma liste</span>
+      </button>
+      <button v-if="!assurance && summary.weekly_payable" @click="$emit('navigate', 'statistics')">
+        <strong>{{ summary.weekly_payable.payable }}</strong
+        ><span>Rendez-vous payables cette semaine</span>
       </button>
     </div>
-    <div class="home-hero">
-      <div class="home-main-snapshot">
-        <header class="home-welcome">
-          <h1>Bonjour {{ username }} <span aria-hidden="true">✦</span></h1>
-          <p>Une vue claire sur votre journée. À vous de jouer.</p>
-        </header>
-        <div class="home-highlights">
-          <button class="home-highlight peach" @click="$emit('navigate', 'contacts')">
-            <span class="highlight-label">Mes prospects</span
-            ><small>Vos fiches, au même endroit</small
-            ><Users class="metric-decoration" :size="40" /><strong>{{
-              summary.contacts ?? summary.prospects ?? 0
-            }}</strong
-            ><span class="metric-arrow"><ArrowUpRight :size="21" /></span>
-          </button>
-          <button
-            class="home-highlight blue"
-            @click="$emit('navigate', assurance ? 'followups' : 'contacts')"
-          >
-            <span class="highlight-label">{{
-              assurance ? 'Tâches ouvertes' : 'Rappels à traiter'
-            }}</span
-            ><small>Les prochaines actions</small
-            ><ListTodo class="metric-decoration" :size="40" /><strong>{{
-              (assurance ? summary.open_follow_ups : summary.callbacks_due) ?? 0
-            }}</strong
-            ><span class="metric-arrow"><ArrowUpRight :size="21" /></span>
-          </button>
-          <button class="home-highlight lilac" @click="$emit('navigate', 'appointments')">
-            <span class="highlight-label">Prochain {{ assurance ? 'rendez-vous' : 'créneau' }}</span
-            ><small>Gardez le fil de votre agenda</small
-            ><CalendarCheck class="metric-decoration" :size="40" /><strong class="next-slot">{{
-              loading
-                ? 'Chargement…'
-                : error
-                  ? 'Indisponible'
-                  : upcoming.length
-                    ? date(upcoming[0])
-                    : 'À organiser'
-            }}</strong
-            ><span class="metric-arrow"><ArrowUpRight :size="21" /></span>
-          </button>
-        </div>
-      </div>
-      <aside class="home-hero-side">
-        <button
-          class="home-status-pill dark"
-          @click="$emit('navigate', assurance ? 'followups' : 'contacts')"
-        >
-          <span class="pill-icon"><Clock3 :size="19" /></span
-          ><span
-            ><strong
-              >{{ (assurance ? summary.open_follow_ups : summary.callbacks_due) ?? 0 }}
-              {{ assurance ? 'tâche(s)' : 'rappel(s)' }}</strong
-            ><small>À traiter</small></span
-          ><ArrowUpRight :size="19" /></button
-        ><button class="home-status-pill" @click="$emit('navigate', 'appointments')">
-          <span class="pill-icon"><CalendarCheck :size="19" /></span
-          ><span><strong>Mon agenda</strong><small>Rendez-vous et disponibilités</small></span
-          ><ArrowUpRight :size="19" />
-        </button>
-        <button class="home-feature" @click="$emit('navigate', 'contacts')">
-          <span class="feature-tag"><Sparkles :size="13" />LE BON RÉFLEXE</span
-          ><strong>Votre prochain échange<br />commence ici.</strong
-          ><span>Retrouver mes prospects <ArrowUpRight :size="19" /></span>
-        </button>
-      </aside>
-    </div>
-    <div class="home-body">
-      <div class="home-left">
-        <section v-if="!assurance && summary.weekly_payable" class="home-panel">
-          <header class="panel-heading">
-            <div>
-              <h2>Mes rendez-vous payables de la semaine</h2>
-              <p>{{ summary.weekly_payable.from }} → {{ summary.weekly_payable.to }} · Québec</p>
-            </div>
-          </header>
-          <div class="home-highlights">
-            <button class="home-highlight peach" @click="$emit('navigate', 'statistics')">
-              <span class="highlight-label">Présentés — non closés</span
-              ><strong>{{ summary.weekly_payable.presented_not_closed }}</strong>
-            </button>
-            <button class="home-highlight blue" @click="$emit('navigate', 'statistics')">
-              <span class="highlight-label">Présentés — closés</span
-              ><strong>{{ summary.weekly_payable.presented_closed }}</strong>
-            </button>
-            <button class="home-highlight lilac" @click="$emit('navigate', 'statistics')">
-              <span class="highlight-label">Total payable</span
-              ><strong>{{ summary.weekly_payable.payable }}</strong>
-            </button>
-          </div>
-          <p>
-            Une présence validée est payable même sans vente. Un seul crédit de présence par dossier
-            commercial.
-          </p>
-          <p v-if="summary.weekly_payable.sale_unknown">
-            {{ summary.weekly_payable.sale_unknown }} présence(s) payable(s) dont la vente reste à
-            préciser.
-          </p>
-        </section>
-        <section v-if="assurance" class="home-panel home-performance">
-          <header class="panel-heading">
-            <div>
-              <h2>Mes rendez-vous en un regard</h2>
-              <p>{{ activityPeriod }} · dates en UTC</p>
-            </div>
-            <button
-              class="round-link"
-              aria-label="Ouvrir mes statistiques"
-              @click="$emit('navigate', 'statistics')"
-            >
-              <ArrowUpRight :size="18" />
-            </button>
-          </header>
-          <p v-if="activityLoading" role="status" class="panel-feedback">
-            Chargement des statistiques…
-          </p>
-          <div v-else-if="activityError" class="panel-feedback" role="alert">
-            <p>{{ activityError }}</p>
-            <button class="home-refresh" @click="loadActivity">Réessayer</button>
-          </div>
-          <div v-else-if="activity" class="performance-content">
-            <div class="performance-total">
-              <span>Rendez-vous sur la période</span
-              ><strong>{{ activity.totals.appointments }}</strong
-              ><small>{{ activity.totals.reported }} compte(s) rendu(s)</small>
-            </div>
-            <div
-              class="home-chart"
-              role="img"
-              :aria-label="bars.map((b) => `${b.label} : ${b.value}`).join(', ')"
-            >
-              <div v-for="bar in bars" :key="bar.label" class="chart-column">
-                <span class="bar-value">{{ bar.value }}</span>
-                <div class="bar-track">
-                  <span
-                    :style="{ height: `${(bar.value / barMax) * 100}%`, background: bar.color }"
-                  ></span>
-                </div>
-                <span class="bar-label">{{ bar.label }}</span>
-              </div>
-            </div>
-          </div>
-          <p v-if="activity && !activityLoading && !activityError" class="chart-caption">
-            Selon la date du rendez-vous. Les rendez-vous passés sans compte rendu ne sont pas
-            classés comme effectués.
-          </p>
-        </section>
-        <section class="home-panel home-agenda">
-          <header class="panel-heading">
-            <div>
-              <h2>{{ assurance ? 'Mes prochains rendez-vous' : 'Mes prochaines visites' }}</h2>
-              <p>Les trois prochains créneaux prévus</p>
-            </div>
-            <CalendarCheck :size="21" />
-          </header>
-          <p v-if="loading" class="panel-feedback" role="status">Chargement de votre agenda…</p>
-          <div v-else-if="error" class="panel-feedback" role="alert">
-            <p>{{ error }}</p>
-            <button class="home-refresh" @click="loadUpcoming">Réessayer</button>
-          </div>
-          <div v-else-if="!upcoming.length" class="agenda-empty">
-            <span><CalendarCheck :size="24" /></span>
-            <div>
-              <h3>La suite reste à écrire</h3>
-              <p>Aucun {{ assurance ? 'rendez-vous' : 'créneau' }} à venir pour le moment.</p>
-            </div>
-          </div>
-          <div v-else class="agenda-table-wrap">
-            <table class="home-agenda-table">
-              <thead>
-                <tr>
-                  <th>Prospect</th>
-                  <th>Date et heure</th>
-                  <th>Fuseau</th>
-                  <th>Statut</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="row in upcoming" :key="row.id">
-                  <td>
-                    {{ (assurance ? row.contact : row.prospect)?.name || 'Dossier sans nom' }}
-                  </td>
-                  <td>
-                    <time>{{ date(row) }}</time>
-                  </td>
-                  <td>{{ row.timezone || 'America/Toronto' }}</td>
-                  <td><span class="appointment-status">Prévu</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+    <div class="accueil-suite">
+      <section class="accueil-agenda">
+        <header>
+          <h2>{{ assurance ? 'Mes prochains rendez-vous' : 'Mes prochaines visites' }}</h2>
           <button class="text-link" @click="$emit('navigate', 'appointments')">
-            Voir tout mon agenda<ArrowRight :size="16" />
+            Tout voir<ArrowRight :size="16" />
           </button>
-        </section>
-      </div>
-      <aside class="home-panel home-actions">
+        </header>
+        <p v-if="loading" class="panel-feedback" role="status">Chargement de votre agenda…</p>
+        <div v-else-if="error" class="panel-feedback" role="alert">
+          <p>{{ error }}</p>
+          <button class="home-refresh" @click="loadUpcoming">Réessayer</button>
+        </div>
+        <p v-else-if="!upcoming.length" class="panel-feedback">
+          Aucun {{ assurance ? 'rendez-vous' : 'créneau' }} à venir. Le prochain appel peut tout
+          changer.
+        </p>
+        <ol v-else>
+          <li v-for="row in upcoming" :key="row.id">
+            <time :datetime="row.starts_at">{{ date(row) }}</time>
+            <strong>{{
+              (assurance ? row.contact : row.prospect)?.name || 'Dossier sans nom'
+            }}</strong>
+            <small>{{
+              assurance && row.timezone && row.timezone !== 'America/Toronto'
+                ? row.timezone
+                : 'Heure du Québec'
+            }}</small>
+          </li>
+        </ol>
+      </section>
+      <section v-if="!assurance && summary.weekly_payable" class="accueil-semaine">
+        <h2>Ma semaine</h2>
+        <dl>
+          <div>
+            <dt>Présentés, sans vente</dt>
+            <dd>{{ summary.weekly_payable.presented_not_closed }}</dd>
+          </div>
+          <div>
+            <dt>Présentés, avec vente</dt>
+            <dd>{{ summary.weekly_payable.presented_closed }}</dd>
+          </div>
+        </dl>
+        <p>
+          Du {{ summary.weekly_payable.from }} au {{ summary.weekly_payable.to }}, heure du Québec.
+          Une présence validée est payable même sans vente, une seule fois par dossier.
+        </p>
+        <p v-if="summary.weekly_payable.sale_unknown">
+          {{ summary.weekly_payable.sale_unknown }} présence(s) payable(s) dont la vente reste à
+          préciser.
+        </p>
+      </section>
+      <section v-if="assurance" class="home-panel home-performance">
         <header class="panel-heading">
           <div>
-            <h2>Ma boîte à outils</h2>
-            <p>L’essentiel, à portée de main.</p>
+            <h2>Mes rendez-vous en un regard</h2>
+            <p>{{ activityPeriod }} · dates en UTC</p>
           </div>
-          <Sparkles :size="20" />
+          <button
+            class="round-link"
+            aria-label="Ouvrir mes statistiques"
+            @click="$emit('navigate', 'statistics')"
+          >
+            <ArrowUpRight :size="18" />
+          </button>
         </header>
-        <button class="action-tile violet" @click="$emit('navigate', 'contacts')">
-          <span class="action-tile-title"
-            ><span class="action-bubble"><Users :size="16" /></span>Mes prospects<ArrowUpRight
-              :size="16" /></span
-          ><span class="action-tile-body"
-            >Retrouvez une fiche, complétez les informations et préparez votre échange.<span
-              >Ouvrir les prospects <ArrowRight :size="14" /></span
-          ></span>
-        </button>
-        <button class="action-tile orange" @click="$emit('navigate', 'appointments')">
-          <span class="action-tile-title"
-            ><span class="action-bubble"><CalendarCheck :size="16" /></span>Mon agenda<ArrowUpRight
-              :size="16" /></span
-          ><span class="action-tile-body"
-            >Consultez les créneaux réservés et préparez vos prochains rendez-vous.<span
-              >Consulter l’agenda <ArrowRight :size="14" /></span
-          ></span>
-        </button>
-        <button
-          class="action-tile green"
-          @click="$emit('navigate', assurance ? 'followups' : 'statistics')"
-        >
-          <span class="action-tile-title"
-            ><span class="action-bubble"
-              ><component :is="assurance ? ListTodo : BarChart3" :size="16" /></span
-            >{{ assurance ? 'Mes suivis' : 'Mes statistiques' }}<ArrowUpRight :size="16" /></span
-          ><span class="action-tile-body"
-            >{{
-              assurance
-                ? 'Gardez une longueur d’avance sur vos tâches et vos prochaines échéances.'
-                : 'Consultez vos résultats et retrouvez le détail de votre activité.'
-            }}<span
-              >{{ assurance ? 'Traiter mes tâches' : 'Voir mes résultats' }}
-              <ArrowRight :size="14" /></span
-          ></span>
-        </button>
-      </aside>
+        <p v-if="activityLoading" role="status" class="panel-feedback">
+          Chargement des statistiques…
+        </p>
+        <div v-else-if="activityError" class="panel-feedback" role="alert">
+          <p>{{ activityError }}</p>
+          <button class="home-refresh" @click="loadActivity">Réessayer</button>
+        </div>
+        <div v-else-if="activity" class="performance-content">
+          <div class="performance-total">
+            <span>Rendez-vous sur la période</span
+            ><strong>{{ activity.totals.appointments }}</strong
+            ><small>{{ activity.totals.reported }} compte(s) rendu(s)</small>
+          </div>
+          <div
+            class="home-chart"
+            role="img"
+            :aria-label="bars.map((b) => `${b.label} : ${b.value}`).join(', ')"
+          >
+            <div v-for="bar in bars" :key="bar.label" class="chart-column">
+              <span class="bar-value">{{ bar.value }}</span>
+              <div class="bar-track">
+                <span
+                  :style="{ height: `${(bar.value / barMax) * 100}%`, background: bar.color }"
+                ></span>
+              </div>
+              <span class="bar-label">{{ bar.label }}</span>
+            </div>
+          </div>
+        </div>
+        <p v-if="activity && !activityLoading && !activityError" class="chart-caption">
+          Selon la date du rendez-vous. Les rendez-vous passés sans compte rendu ne sont pas classés
+          comme effectués.
+        </p>
+      </section>
     </div>
     <section v-if="assurance" class="home-alerts" aria-labelledby="home-alerts-title">
       <header class="home-alerts-head">
@@ -1713,5 +1592,163 @@ onMounted(refreshHome);
 .home-highlight {
   display: block;
   align-content: start;
+}
+</style>
+<style scoped>
+.accueil {
+  gap: 0;
+}
+.accueil h2 {
+  font-size: 20px !important;
+}
+.accueil-tete {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 330px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--rose);
+  color: var(--encre);
+}
+.accueil-tete > div:first-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 36px 40px;
+  min-width: 0;
+}
+.crm-stage .amx-main .accueil-tete h1 {
+  font-size: clamp(52px, 6.4vw, 104px) !important;
+  line-height: 0.86 !important;
+  overflow-wrap: anywhere;
+}
+.accueil-tete p {
+  margin: 18px 0 24px;
+  font-size: 19px;
+  line-height: 1.4;
+}
+.accueil-photo {
+  min-height: 220px;
+  background: url('./assets/brand/accueil-setter.webp') 35% 20% / cover no-repeat;
+}
+.accueil-chiffres {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--trait);
+}
+.accueil-chiffres button {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 26px 20px 26px 0;
+  color: var(--encre);
+  text-align: left;
+}
+.accueil-chiffres strong {
+  font: 800 84px/0.8 var(--police-titre);
+}
+.accueil-chiffres span {
+  max-width: 9em;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.accueil-chiffres .presse strong {
+  color: var(--rouge);
+}
+.accueil-chiffres button:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.accueil-suite {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+  gap: 20px 48px;
+  padding: 30px 0 10px;
+}
+.accueil-agenda > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.accueil-agenda ol {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.accueil-agenda li {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 18px;
+  padding: 15px 0;
+  border-top: 1px solid var(--trait);
+}
+.accueil-agenda time {
+  font: 800 24px/1 var(--police-titre);
+  text-transform: uppercase;
+}
+.accueil-agenda li strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.accueil-agenda li small {
+  font-size: 13px;
+}
+.accueil-semaine p {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--encre-claire);
+}
+.accueil-semaine dl {
+  margin: 10px 0 0;
+}
+.accueil-semaine dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--trait);
+  font-size: 16px;
+}
+.accueil-semaine dd {
+  margin: 0;
+  font: 800 40px/0.9 var(--police-titre);
+}
+@media (max-width: 900px) {
+  .accueil-tete,
+  .accueil-suite {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .accueil-tete > div:first-child {
+    padding: 26px 22px 28px;
+  }
+  .accueil-photo {
+    order: -1;
+    min-height: 210px;
+  }
+}
+@media (max-width: 600px) {
+  .accueil-chiffres button {
+    flex-basis: 100%;
+    padding: 16px 0;
+    border-top: 1px solid var(--trait);
+  }
+  .accueil-chiffres button:first-child {
+    border-top: 0;
+  }
+  .accueil-chiffres strong {
+    min-width: 92px;
+    font-size: 64px;
+  }
+  .accueil-agenda li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
 }
 </style>
