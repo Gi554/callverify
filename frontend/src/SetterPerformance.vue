@@ -102,6 +102,27 @@ function resetReportDay() {
   // remains the admin's selected analysis period.
   loadTeam();
 }
+const compared = ref<'attempts' | 'booked' | 'held' | 'closed'>('booked');
+const comparisons = [
+  ['booked', 'Rendez-vous pris'],
+  ['attempts', 'Appels émis'],
+  ['held', 'Rendez-vous présentés'],
+  ['closed', 'Ventes'],
+] as const;
+const ranking = computed(() => {
+  const rows = teamRows.value
+    .map((row) => ({
+      id: row.id,
+      name: row.name,
+      value:
+        compared.value === 'attempts'
+          ? teamCallCount(row, 'attempts')
+          : (row.performance?.totals?.[compared.value] ?? 0),
+    }))
+    .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name));
+  const best = Math.max(1, ...rows.map((row) => row.value));
+  return rows.map((row) => ({ ...row, width: Math.round((row.value / best) * 100) }));
+});
 async function loadTeam() {
   if (!admin.value || !agents.value.length) return;
   teamBusy.value = true;
@@ -245,57 +266,93 @@ onBeforeUnmount(() => version++);
       <p v-if="teamBusy" class="loading-line" role="status">
         <span class="spinner" /> Calcul des performances…
       </p>
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Setter</th>
-              <th>Appels émis</th>
-              <th>Poste accepté</th>
-              <th>Incertain</th>
-              <th>&gt; 1 minute</th>
-              <th>Durée totale</th>
-              <th>Durée moyenne</th>
-              <th>RDV pris</th>
-              <th>RDV présentés</th>
-              <th>Ventes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="row in teamRows"
-              :key="row.id"
-              :class="{ 'is-selected': String(row.id) === agent }"
+      <div v-if="ranking.length" class="comparer">
+        <div role="group" aria-label="Chiffre à comparer">
+          <button
+            v-for="[key, label] in comparisons"
+            :key="key"
+            type="button"
+            :aria-pressed="compared === key"
+            @click="compared = key"
+          >
+            {{ label }}
+          </button>
+        </div>
+        <ol>
+          <li v-for="row in ranking" :key="row.id">
+            <button
+              type="button"
+              :aria-pressed="String(row.id) === agent"
+              :aria-label="'Voir le détail de ' + row.name + ' : ' + row.value"
               @click="
                 agent = String(row.id);
                 load();
               "
             >
-              <td>
-                <strong>{{ row.name }}</strong>
-              </td>
-              <td>{{ teamCallCount(row, 'attempts') }}</td>
-              <td>{{ teamCallCount(row, 'calls') }}</td>
-              <td>{{ teamCallCount(row, 'uncertain') }}</td>
-              <td>{{ teamCallCount(row, 'calls_over_minute') }}</td>
-              <td>{{ formatDuration(row.phone?.duration_total_seconds) }}</td>
-              <td>{{ formatDuration(row.phone?.duration_average_seconds) }}</td>
-              <td>{{ row.performance?.totals?.booked ?? '—' }}</td>
-              <td>{{ row.performance?.totals?.held ?? '—' }}</td>
-              <td>{{ row.performance?.totals?.closed ?? '—' }}</td>
-            </tr>
-            <tr v-if="!teamBusy && !teamRows.length">
-              <td colspan="10">Aucune donnée sur cette période.</td>
-            </tr>
-          </tbody>
-        </table>
+              <span class="pastille" aria-hidden="true">{{
+                (row.name || '?').slice(0, 2).toUpperCase()
+              }}</span
+              ><span>{{ row.name }}</span
+              ><i aria-hidden="true"><i :style="{ width: row.width + '%' }"></i></i
+              ><b>{{ row.value }}</b>
+            </button>
+          </li>
+        </ol>
       </div>
-      <p class="performance-definition">
-        « Appels émis » correspond aux commandes acceptées, refusées ou incertaines enregistrées par
-        Orvia. Un compteur à 0 signifie qu’aucune commande de ce setter n’est enregistrée sur la
-        période. Les durées viennent du journal NEWT et peuvent rester en attente quelques minutes.
-        « Poste accepté » ne signifie pas que le prospect a décroché.
-      </p>
+      <details class="comparer-detail">
+        <summary>Tous les chiffres du jour</summary>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Setter</th>
+                <th>Appels émis</th>
+                <th>Poste accepté</th>
+                <th>Incertain</th>
+                <th>&gt; 1 minute</th>
+                <th>Durée totale</th>
+                <th>Durée moyenne</th>
+                <th>RDV pris</th>
+                <th>RDV présentés</th>
+                <th>Ventes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="row in teamRows"
+                :key="row.id"
+                :class="{ 'is-selected': String(row.id) === agent }"
+                @click="
+                  agent = String(row.id);
+                  load();
+                "
+              >
+                <td>
+                  <strong>{{ row.name }}</strong>
+                </td>
+                <td>{{ teamCallCount(row, 'attempts') }}</td>
+                <td>{{ teamCallCount(row, 'calls') }}</td>
+                <td>{{ teamCallCount(row, 'uncertain') }}</td>
+                <td>{{ teamCallCount(row, 'calls_over_minute') }}</td>
+                <td>{{ formatDuration(row.phone?.duration_total_seconds) }}</td>
+                <td>{{ formatDuration(row.phone?.duration_average_seconds) }}</td>
+                <td>{{ row.performance?.totals?.booked ?? '—' }}</td>
+                <td>{{ row.performance?.totals?.held ?? '—' }}</td>
+                <td>{{ row.performance?.totals?.closed ?? '—' }}</td>
+              </tr>
+              <tr v-if="!teamBusy && !teamRows.length">
+                <td colspan="10">Aucune donnée sur cette période.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="performance-definition">
+          « Appels émis » correspond aux commandes acceptées, refusées ou incertaines enregistrées
+          par Orvia. Un compteur à 0 signifie qu’aucune commande de ce setter n’est enregistrée sur
+          la période. Les durées viennent du journal NEWT et peuvent rester en attente quelques
+          minutes. « Poste accepté » ne signifie pas que le prospect a décroché.
+        </p>
+      </details>
     </section>
     <template v-if="data"
       ><section class="selected-setter-heading">

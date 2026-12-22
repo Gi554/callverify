@@ -7,7 +7,7 @@ import PortalCallRules from './PortalCallRules.vue';
 import PortalAccessHistory from './PortalAccessHistory.vue';
 import SidePanel from './SidePanel.vue';
 const sections = [
-  { key: 'users', label: 'Utilisateurs' },
+  { key: 'users', label: 'Équipe' },
   { key: 'invitations', label: 'Invitations' },
   { key: 'phone', label: 'Postes téléphoniques' },
   { key: 'rules', label: 'Règles d’appel' },
@@ -35,7 +35,8 @@ const space = ref(
   busy = ref(false),
   error = ref(''),
   message = ref(''),
-  adding = ref(false);
+  adding = ref(false),
+  chosen = ref<number | null>(null);
 const deleting = ref<any>(null),
   confirmation = ref(''),
   deleteReason = ref('');
@@ -100,6 +101,8 @@ async function load() {
     );
     rows.value = data.results;
     count.value = data.count;
+    if (!rows.value.some((row) => row.id === chosen.value))
+      chosen.value = rows.value[0]?.id ?? null;
   } catch (e: any) {
     error.value = e.message;
   } finally {
@@ -224,98 +227,99 @@ onMounted(load);
       </form>
     </div>
     <template v-if="activeSection === 'users'">
-      <div class="card table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Utilisateur</th>
-              <th>Rôle dans cet espace</th>
-              <th>État</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in rows" :key="row.id">
-              <td>
-                <strong>{{ row.username }}</strong
-                ><small>{{ row.email || 'Aucun e-mail' }}</small
-                ><small v-if="row.username === username">Votre compte</small>
-              </td>
-              <td>
-                <select
-                  v-model="row.role"
-                  :disabled="busy || row.username === username"
-                  :aria-label="'Rôle de ' + row.username"
-                >
-                  <option v-for="role in roles()" :key="role" :value="role">
-                    {{ labels[role] }}
-                  </option>
-                </select>
-                <label v-if="row.role === 'advisor'" class="access-quota"
-                  >Prospects à fournir<input
-                    v-model.number="row.prospect_quota"
-                    type="number"
-                    min="1"
-                    max="100000"
-                    inputmode="numeric"
-                    :disabled="busy"
-                    :aria-label="'Prospects à fournir pour ' + row.username"
-                /></label>
-              </td>
-              <td>
-                <span
-                  :class="[
-                    'access-status',
-                    row.active && row.account_active ? 'enabled' : 'disabled',
-                  ]"
-                  >{{
-                    !row.account_active ? 'Compte désactivé' : row.active ? 'Actif' : 'Suspendu'
-                  }}</span
-                >
-              </td>
-              <td>
-                <div class="access-actions">
-                  <button
-                    class="secondary"
-                    :disabled="busy || row.username === username"
-                    @click="
-                      update(
-                        row,
-                        row.role === 'advisor'
-                          ? { role: row.role, prospect_quota: row.prospect_quota || null }
-                          : { role: row.role },
-                      )
-                    "
-                    :aria-label="'Enregistrer le rôle de ' + row.username"
-                  >
-                    <Save :size="16" />Enregistrer</button
-                  ><button
-                    class="secondary"
-                    :disabled="busy || row.username === username"
-                    @click="update(row, { active: !row.active })"
-                  >
-                    <Pause v-if="row.active" :size="16" /><Play v-else :size="16" />{{
-                      row.active ? 'Suspendre' : 'Réactiver'
-                    }}
-                  </button>
-                  <button
-                    v-if="row.can_delete"
-                    class="secondary access-delete"
-                    :disabled="busy"
-                    :aria-label="'Supprimer le compte ' + row.username"
-                    @click="openDelete(row)"
-                  >
-                    <Trash2 :size="16" />Supprimer
-                  </button>
-                </div>
-              </td>
-            </tr>
-            <tr v-if="!rows.length">
-              <td colspan="4">{{ busy ? 'Chargement…' : 'Aucun utilisateur trouvé.' }}</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="equipe">
+        <p v-if="!rows.length" role="status">
+          {{ busy ? 'Chargement…' : 'Aucun utilisateur trouvé.' }}
+        </p>
+        <div class="equipe-gens" role="group" aria-label="Personnes de l’équipe">
+          <button
+            v-for="row in rows"
+            :key="row.id"
+            :class="{ choisi: row.id === chosen, inactif: !(row.active && row.account_active) }"
+            :aria-pressed="row.id === chosen"
+            @click="chosen = row.id"
+          >
+            <b aria-hidden="true">{{ row.username.slice(0, 2).toUpperCase() }}</b
+            ><strong>{{ row.username }}</strong
+            ><span>{{ row.active && row.account_active ? labels[row.role] : 'Suspendu' }}</span>
+          </button>
+        </div>
       </div>
+      <template v-for="row in rows" :key="row.id">
+        <section v-if="row.id === chosen" class="equipe-compte" aria-label="Son compte">
+          <div>
+            <h2>{{ row.username }}</h2>
+            <p>
+              {{ row.email || 'Aucun e-mail' }}
+              <template v-if="row.username === username"> · Votre compte</template>
+            </p>
+            <span
+              :class="['access-status', row.active && row.account_active ? 'enabled' : 'disabled']"
+              >{{
+                !row.account_active ? 'Compte désactivé' : row.active ? 'Actif' : 'Suspendu'
+              }}</span
+            >
+          </div>
+          <div class="equipe-role">
+            <label
+              >Rôle dans cet espace
+              <select
+                v-model="row.role"
+                :disabled="busy || row.username === username"
+                :aria-label="'Rôle de ' + row.username"
+              >
+                <option v-for="role in roles()" :key="role" :value="role">
+                  {{ labels[role] }}
+                </option>
+              </select>
+            </label>
+            <label v-if="row.role === 'advisor'" class="access-quota"
+              >Prospects à fournir<input
+                v-model.number="row.prospect_quota"
+                type="number"
+                min="1"
+                max="100000"
+                inputmode="numeric"
+                :disabled="busy"
+                :aria-label="'Prospects à fournir pour ' + row.username"
+            /></label>
+            <div class="access-actions">
+              <button
+                class="secondary"
+                :disabled="busy || row.username === username"
+                @click="
+                  update(
+                    row,
+                    row.role === 'advisor'
+                      ? { role: row.role, prospect_quota: row.prospect_quota || null }
+                      : { role: row.role },
+                  )
+                "
+                :aria-label="'Enregistrer le rôle de ' + row.username"
+              >
+                <Save :size="16" />Enregistrer</button
+              ><button
+                class="secondary"
+                :disabled="busy || row.username === username"
+                @click="update(row, { active: !row.active })"
+              >
+                <Pause v-if="row.active" :size="16" /><Play v-else :size="16" />{{
+                  row.active ? 'Suspendre' : 'Réactiver'
+                }}
+              </button>
+              <button
+                v-if="row.can_delete"
+                class="secondary access-delete"
+                :disabled="busy"
+                :aria-label="'Supprimer le compte ' + row.username"
+                @click="openDelete(row)"
+              >
+                <Trash2 :size="16" />Supprimer
+              </button>
+            </div>
+          </div>
+        </section>
+      </template>
       <div class="access-pagination">
         <span>{{ count }} utilisateur(s) · page {{ page }}</span
         ><button

@@ -1506,3 +1506,311 @@
     align-content: start;
   }
 }
+
+/* Administrateur : equipe, comparaison, rapports et regles d'appel. */
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.equipe-compte, .rapports, .rapports-sortis, .comparer, .regles-heures)
+  :is(h2, h3) {
+  margin: 0 0 14px;
+  font: 800 38px/1 var(--police-titre) !important;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.equipe {
+  padding: 26px;
+  background: var(--encre);
+  color: #fff;
+}
+.equipe-gens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .equipe-gens button {
+  display: grid;
+  align-content: end;
+  gap: 3px;
+  min-width: 0;
+  min-height: 190px;
+  padding: 14px;
+  border: 0;
+  border-radius: 4px;
+  background: #343866;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .equipe-gens button:hover {
+  background: #434779;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .equipe-gens button.choisi {
+  background: var(--rose);
+  color: var(--encre);
+}
+.equipe-gens b {
+  margin-bottom: auto;
+  color: var(--rose);
+  font: 800 92px/0.8 var(--police-titre);
+}
+.equipe-gens .choisi b {
+  color: var(--rouge);
+}
+.equipe-gens .inactif b {
+  opacity: 0.45;
+}
+.equipe-gens strong {
+  font: 800 25px/1 var(--police-titre);
+  overflow-wrap: anywhere;
+}
+.crm-connected .crm-stage .equipe-gens span {
+  color: inherit;
+  font-size: 14px;
+}
+.equipe-compte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 24px 5vw;
+  padding: 30px 26px;
+  border-bottom: 1px solid var(--trait);
+  background: #fff;
+  color: var(--encre);
+}
+.crm-connected .crm-stage .equipe-compte p {
+  margin: 0 0 14px;
+  color: var(--encre);
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.equipe-role {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+.crm-stage .amx-main .equipe-role label {
+  display: grid;
+  gap: 6px;
+  max-width: 340px;
+  font-size: 15px;
+}
+.comparer {
+  margin: 18px 0;
+}
+.comparer > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .comparer > div button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--rose-pale);
+  color: var(--encre);
+  font-size: 15px !important;
+  font-weight: 600;
+  cursor: pointer;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .comparer > div button[aria-pressed='true'] {
+  background: var(--encre);
+  color: #fff;
+}
+.comparer ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .comparer li button {
+  display: grid;
+  grid-template-columns: 48px minmax(80px, 150px) minmax(0, 1fr) 60px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: auto;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--encre);
+  font-size: 16px !important;
+  text-align: left;
+  cursor: pointer;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .comparer
+  li
+  button:is(:hover, [aria-pressed='true']) {
+  background: var(--rose-pale);
+}
+.comparer li button > span:nth-child(2) {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.comparer i {
+  display: block;
+  height: 26px;
+}
+.comparer i i {
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--rouge);
+}
+.comparer b {
+  font: 800 34px/1 var(--police-titre);
+}
+.rapports {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+.crm-stage .amx-main .rapports > form {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 32px;
+  border: 0;
+  border-radius: 0;
+}
+.crm-stage .amx-main .rapports .rapports-sortir {
+  background: var(--rouge);
+  color: #fff;
+}
+.crm-stage .amx-main .rapports .report-plan {
+  background: var(--rose-pale);
+  color: var(--encre);
+}
+.rapports-sortir > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+.crm-connected .crm-stage .amx-main .rapports :is(label, p) {
+  margin: 0;
+  color: inherit;
+  font-size: 15px;
+}
+.crm-stage .amx-main .rapports-sortir label {
+  display: grid;
+  gap: 6px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main :is(.rapports-sortir, .regles-heures) .primary {
+  justify-self: start;
+  min-height: 50px;
+  border-color: var(--encre);
+  background: var(--encre);
+  color: #fff;
+  font-family: var(--police-titre);
+  font-size: 22px !important;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.rapports-sortis {
+  padding: 32px;
+  color: var(--encre);
+}
+.crm-connected .crm-stage .rapports-sortis :is(p, small) {
+  color: var(--encre);
+  font-size: 14px;
+}
+.crm-stage .rapports-sortis .report-row strong {
+  font-size: 18px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .regles-heures {
+  max-width: none;
+}
+.regles-heures {
+  display: grid;
+  gap: 16px;
+  padding: 32px;
+  background: var(--rose);
+  color: var(--encre);
+}
+.crm-connected .crm-stage .amx-main .regles-heures :is(p, label) {
+  color: var(--encre);
+  font-size: 15px;
+}
+.regles-heures > label:not(.rules-check),
+.regles-heures .rules-grid label {
+  display: grid;
+  gap: 6px;
+}
+.regles-bande {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 8px 14px;
+}
+.regles-bande strong {
+  font: 800 28px/1 var(--police-titre);
+  text-transform: uppercase;
+}
+.crm-connected .crm-stage .regles-bande span {
+  color: var(--encre);
+  font-size: 16px;
+}
+.regles-bande div {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 50px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #fff;
+}
+.regles-bande i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--rouge);
+}
+@media (max-width: 860px) {
+  .equipe {
+    padding: 18px;
+  }
+  .equipe-gens {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .equipe-gens button {
+    min-height: 124px;
+    padding: 11px;
+  }
+  .equipe-gens b {
+    font-size: 54px;
+  }
+  .equipe-gens strong {
+    font-size: 20px;
+  }
+  .equipe-compte,
+  .rapports {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .equipe-compte {
+    padding: 24px 18px;
+  }
+  .crm-stage .amx-main .rapports > form,
+  .rapports-sortis,
+  .regles-heures {
+    padding: 24px 18px;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .comparer li button {
+    grid-template-columns: 48px minmax(0, 1fr) 50px;
+    gap: 6px 12px;
+  }
+  .comparer li button > i {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    height: 12px;
+  }
+  .comparer li button > b {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}

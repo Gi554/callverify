@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Call guard rails: the hours when calls may be placed, and the numbers that must never be called.
-import { ref, onMounted } from 'vue';
+import { computed, ref, onMounted } from 'vue';
 const props = defineProps<{
   space: string;
   request: (path: string, body?: any, method?: string) => Promise<any>;
@@ -26,6 +26,47 @@ async function loadList() {
   list.value = data.results;
   count.value = data.count;
 }
+// Weekday hours on a 24-hour band, in the rules' timezone and in Cotonou.
+const toMinutes = (value: string) => {
+  const [hours, minutes] = String(value || '')
+    .split(':')
+    .map(Number);
+  return hours * 60 + (minutes || 0);
+};
+const clock = (value: number) =>
+  `${Math.floor(value / 60) % 24} h${value % 60 ? ' ' + String(value % 60).padStart(2, '0') : ''}`;
+function offset(zone: string) {
+  const now = new Date();
+  const at = (timeZone: string) => Date.parse(now.toLocaleString('en-US', { timeZone }) + ' UTC');
+  return Math.round((at(zone) - at('UTC')) / 60000);
+}
+const bands = computed(() => {
+  const from = toMinutes(rules.value?.weekday_start),
+    to = toMinutes(rules.value?.weekday_end);
+  if (!(to > from)) return [];
+  let shift: number;
+  try {
+    shift = offset('Africa/Porto-Novo') - offset(rules.value.timezone);
+  } catch {
+    return []; // Timezone still being typed.
+  }
+  return [
+    { city: rules.value.timezone.split('/').pop().replace(/_/g, ' '), shift: 0 },
+    { city: 'Cotonou', shift },
+  ].map(({ city, shift: by }) => {
+    const start = (from + by + 1440) % 1440,
+      end = start + to - from;
+    return {
+      city,
+      label: `${clock(start)} à ${clock(end)}`,
+      // A band that passes midnight continues at the start of the day.
+      parts: [
+        { from: start, to: Math.min(end, 1440) },
+        { from: 0, to: end - 1440 },
+      ].filter((part) => part.to > part.from),
+    };
+  });
+});
 async function run(action: () => Promise<void>) {
   busy.value = true;
   error.value = message.value = '';
@@ -79,11 +120,10 @@ onMounted(() => run(async () => void (await Promise.all([loadRules(), loadList()
 </script>
 <template>
   <section class="call-rules">
-    <h2>Règles d’appel</h2>
     <p v-if="error" role="alert" class="rules-error">{{ error }}</p>
     <p v-if="message" role="status" class="rules-ok">{{ message }}</p>
-    <form v-if="rules" class="rules-card" @submit.prevent="save">
-      <h3>Heures d’appel autorisées</h3>
+    <form v-if="rules" class="regles-heures" @submit.prevent="save">
+      <h3>Quand on appelle</h3>
       <p class="rules-help">
         En dehors de ces heures, le CRM refuse tout appel, même lancé depuis une session d’appels.
         Maintenant :
@@ -103,6 +143,20 @@ onMounted(() => run(async () => void (await Promise.all([loadRules(), loadList()
         >Fuseau horaire <input v-model="rules.timezone" placeholder="America/Montreal" required
       /></label>
       <button class="primary" :disabled="busy">Enregistrer les heures</button>
+      <div v-for="band in bands" :key="band.city" class="regles-bande">
+        <strong>{{ band.city }}</strong
+        ><span>{{ band.label }}, en semaine</span>
+        <div aria-hidden="true">
+          <i
+            v-for="part in band.parts"
+            :key="part.from"
+            :style="{
+              left: (part.from / 1440) * 100 + '%',
+              width: ((part.to - part.from) / 1440) * 100 + '%',
+            }"
+          ></i>
+        </div>
+      </div>
     </form>
     <section class="rules-card">
       <h3>Numéros à ne jamais appeler</h3>
