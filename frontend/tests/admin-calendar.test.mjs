@@ -247,7 +247,7 @@ test('administrator can switch to the existing list and back to the calendar', a
     assert.ok(all(f.root).some((n) => n.props?.['data-component'] === 'AssuranceAppointments'))
     assert.ok(!all(f.root).some((n) => n.props?.class === 'calendar-surface'))
     assert.ok(!text(f.root).includes('Réserver un rendez-vous'))
-    button(f, 'Calendrier').props.onClick()
+    button(f, 'Semaine').props.onClick()
     await flush()
     assert.ok(text(f.root).includes('Réserver un rendez-vous'))
   } finally {
@@ -270,6 +270,8 @@ test('Isolation team calendar offers setters and clients without retired closer 
     select.props['onUpdate:modelValue']('client:9')
     await flush()
     assert.equal(count(f), '2')
+    button(f, 'Mois').props.onClick()
+    await flush()
     assert.match(text(f.root), /Maison Gamma/)
     assert.match(text(f.root), /Maison Delta/)
   } finally {
@@ -407,6 +409,39 @@ test('an external provider failure preserves the CRM meetings and explicitly war
     assert.match(text(f.root), /Maison Gamma/)
     assert.match(text(f.root), /Google indisponible/)
     assert.match(text(f.root), /ne garantissent pas une disponibilité/)
+  } finally {
+    f.close()
+  }
+})
+
+test('administrator moves through the weeks and filters by setter without losing the month', async () => {
+  const f = fixture()
+  try {
+    await flush()
+    const days = () => all(f.root).filter((n) => n.props?.class === 'semaine-jour')
+    assert.equal(days().length, 7)
+    const first = text(days()[0])
+    all(f.root)
+      .find((n) => n.props?.['aria-label'] === 'Semaine suivante')
+      .props.onClick()
+    await flush()
+    assert.equal(days().length, 7)
+    assert.notEqual(text(days()[0]), first)
+    button(f, 'Aujourd’hui').props.onClick()
+    await flush()
+    assert.equal(text(days()[0]), first)
+    all(f.root)
+      .find((n) => n.tag === 'button' && text(n).endsWith('Bruno Setter'))
+      .props.onClick()
+    await flush()
+    assert.match(f.requests.at(-1), /[?&]setter_id=2(&|$)/)
+    for (let i = 0; i < 9; i++) {
+      all(f.root)
+        .find((n) => n.props?.['aria-label'] === 'Semaine suivante')
+        .props.onClick()
+      await flush()
+      assert.equal(days().length, 7)
+    }
   } finally {
     f.close()
   }
