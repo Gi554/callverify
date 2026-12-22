@@ -95,6 +95,7 @@ const renderer = createRenderer({
     if (i >= 0) n.parent.children.splice(i, 1)
   },
 })
+const text = (n) => (n.text || '') + (n.children || []).map(text).join('')
 const all = (n) => [n, ...(n.children || []).flatMap(all)]
 async function flush() {
   for (let i = 0; i < 5; i++) {
@@ -118,6 +119,12 @@ function fixture() {
   return { root, writes, saved, close: () => app.unmount() }
 }
 const set = (node, value) => node.props['onUpdate:modelValue'](value)
+async function pick(f, label) {
+  all(f.root)
+    .find((n) => n.tag === 'button' && text(n).trim() === label)
+    .props.onClick()
+  await flush()
+}
 async function submit(f) {
   await all(f.root)
     .find((n) => n.tag === 'form')
@@ -131,11 +138,10 @@ test('attendance and sale require an explicit choice with optional notes', async
     await flush()
     await submit(f)
     assert.equal(f.writes.length, 0)
-    const selects = all(f.root).filter((n) => n.tag === 'select')
-    set(selects[0], 'yes')
-    await flush()
-    set(all(f.root).filter((n) => n.tag === 'select')[1], 'no')
-    await flush()
+    await pick(f, 'Oui')
+    await submit(f)
+    assert.equal(f.writes.length, 0)
+    await pick(f, 'Pas vendu')
     await submit(f)
     assert.deepEqual(f.writes[0].body, {
       revision: 2,
@@ -153,15 +159,11 @@ test('no-show requires a follow-up owner and reason and hides the sale question'
   const f = fixture()
   try {
     await flush()
-    const presence = all(f.root).find((n) => n.tag === 'select')
-    set(presence, 'no')
-    presence.props.onChange()
-    await flush()
+    await pick(f, 'Non')
     await submit(f)
     assert.equal(f.writes.length, 0)
-    const selects = all(f.root).filter((n) => n.tag === 'select')
-    assert.equal(selects.length, 2)
-    set(selects[1], 'client')
+    assert.doesNotMatch(text(f.root), /La vente est conclue/)
+    await pick(f, 'Moi')
     await submit(f)
     assert.equal(f.writes.length, 0)
     set(
@@ -184,12 +186,8 @@ test('nonqualified declaration requires a reason and does not declare attendance
   const f = fixture()
   try {
     await flush()
-    set(
-      all(f.root).find((n) => n.tag === 'input' && n.props.type === 'checkbox'),
-      true,
-    )
-    await flush()
-    assert.equal(all(f.root).filter((n) => n.tag === 'select').length, 0)
+    await pick(f, 'Prospect non qualifié')
+    assert.doesNotMatch(text(f.root), /La vente est conclue|Qui le rappelle/)
     await submit(f)
     assert.equal(f.writes.length, 0)
     set(

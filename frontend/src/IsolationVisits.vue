@@ -3,6 +3,9 @@ import { inject, ref, computed, onMounted, watch, nextTick } from 'vue';
 import { CalendarDays, Clock3 } from 'lucide-vue-next';
 import IsolationPageHeader from './IsolationPageHeader.vue';
 import IsolationVisitCard from './IsolationVisitCard.vue';
+import CarnetFiches from './CarnetFiches.vue';
+import FicheTete from './FicheTete.vue';
+import { dateComplete, jourOuHeure, wideScreen, type Ligne } from './agenda-jour';
 import { visitName, initials, visitStatus, visitTone } from './isolation-visit-display';
 import IsolationC2 from './IsolationC2.vue';
 import IsolationC2Snapshot from './IsolationC2Snapshot.vue';
@@ -33,6 +36,46 @@ const props = defineProps<{
   request: (path: string, body?: any, method?: string) => Promise<any>;
 }>();
 const listView = computed(() => !props.visitId && !props.prospectId);
+// Representative: the list and the record share the page. Administrators keep the cards.
+const notebook = computed(() => listView.value && props.role === 'client');
+const resultForm = ref(0);
+const visitLines = computed<Ligne[]>(() =>
+  rows.value.map((row) => ({
+    id: row.id,
+    time: jourOuHeure(row.starts_at, 'America/Toronto'),
+    name: visitName(row),
+    detail: visitStatus(row),
+    alert: row.result_due,
+    first: props.period === 'upcoming' && page.value === 1 && row.id === rows.value[0].id,
+  })),
+);
+const known: [string, string][] = [
+  ['attic_accessible', 'Grenier accessible'],
+  ['age', 'Âge du client'],
+  ['monthly_electricity', 'Électricité par mois'],
+  ['construction_year', 'Année de construction'],
+  ['advisor_note', 'Note du setter'],
+];
+function answer(row: any, key: string) {
+  const value = row.c2_snapshot?.fields?.[key];
+  if (value === true) return 'Oui';
+  if (value === false) return 'Non';
+  if (value === null || value === undefined || value === '') return 'Non renseigné';
+  return key === 'monthly_electricity' ? value + ' $' : key === 'age' ? value + ' ans' : value;
+}
+const place = (row: any) => {
+  const fields = row.c2_snapshot?.fields;
+  return [fields?.address, fields?.city, fields?.postal_code].filter(Boolean).join(', ');
+};
+// A record with unsaved work refuses to close and stays selected.
+function leaveVisit() {
+  detailRef.value?.close();
+  return !detailRef.value || !selectedVisit.value;
+}
+function chooseVisit(id: number) {
+  if (id !== selectedVisit.value?.id && leaveVisit())
+    selectedVisit.value = rows.value.find((row) => row.id === id);
+}
 const prospectEmail = ref('');
 const prospectEmailInitial = ref('');
 const selectedVisit = ref<any>(null),
@@ -182,6 +225,8 @@ async function load() {
   );
   rows.value = data.results;
   count.value = data.count;
+  if (notebook.value && !selectedVisit.value && wideScreen())
+    selectedVisit.value = rows.value[0] || null;
 }
 async function loadBusy(start: string, end: string) {
   const proof = await attest(prospect.value);
@@ -340,7 +385,91 @@ defineExpose({ close });
 onMounted(() => run(load));
 </script>
 <template>
-  <section :class="['iso-visits', listView ? 'iso-page' : 'iso-detail']">
+  <CarnetFiches
+    v-if="notebook"
+    :rows="visitLines"
+    :selected="selectedVisit?.id ?? null"
+    back="Toutes les visites"
+    @select="chooseVisit"
+    @back="leaveVisit"
+  >
+    <template #head>
+      <h1>{{ pageHeading }}</h1>
+      <p v-if="period === 'missing_updates'" role="status">
+        Ces visites sont terminées depuis plus de 24 heures. Il manque votre retour.
+      </p>
+      <label v-else-if="period !== 'upcoming'" class="carnet-filtre"
+        ><input
+          v-model="dueOnly"
+          type="checkbox"
+          @change="
+            run(async () => {
+              page = 1;
+              await load();
+            })
+          "
+        />Seulement les résultats à compléter</label
+      >
+      <p v-if="error" role="alert">{{ error }}</p>
+      <p v-else-if="!rows.length" role="status">
+        {{
+          busy
+            ? 'Chargement des rendez-vous…'
+            : period === 'missing_updates'
+              ? 'Tous vos rendez-vous sont à jour.'
+              : 'Aucun rendez-vous à afficher.'
+        }}
+      </p>
+    </template>
+    <template #foot>
+      <div v-if="count > 25" class="carnet-pages">
+        <button
+          class="secondary"
+          :disabled="busy || page === 1"
+          @click="
+            run(async () => {
+              page--;
+              await load();
+            })
+          "
+        >
+          Précédent</button
+        ><span>{{ count }} visites · page {{ page }}</span
+        ><button
+          class="secondary"
+          :disabled="busy || page * 25 >= count"
+          @click="
+            run(async () => {
+              page++;
+              await load();
+            })
+          "
+        >
+          Suivant
+        </button>
+      </div>
+      <nav class="carnet-liens">
+        <button :disabled="busy" @click="run(load)">Actualiser</button>
+      </nav>
+    </template>
+    <IsolationVisits
+      v-if="selectedVisit"
+      ref="detailRef"
+      :key="selectedVisit.id"
+      :visit-id="selectedVisit.id"
+      :role="role"
+      :portal="portal"
+      :request="request"
+      @busy="detailBusy = $event"
+      @close="selectedVisit = null"
+      @updated="selectedVisit = $event"
+      @changed="
+        run(load);
+        emit('changed');
+      "
+    />
+  </CarnetFiches>
+  <section v-else :class="['iso-visits', listView ? 'iso-page' : 'iso-detail']">
     <IsolationPageHeader
       v-if="listView"
       :title="pageHeading"
@@ -360,11 +489,14 @@ onMounted(() => run(load));
     </p>
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-if="publicationMessage" role="status">{{ publicationMessage }}</p>
-    <button v-if="!listView" class="secondary" :disabled="busy" @click="run(load)">
+    <button
+      v-if="!listView && role !== 'client'"
+      class="secondary"
+      :disabled="busy"
+      @click="run(load)"
+    >
       Recharger les visites et la fiche</button
-    ><label
-      class="iso-filter-check"
-      v-if="!visitId && role === 'client' && period !== 'missing_updates'"
+    ><label class="iso-filter-check" v-if="!visitId && role === 'client'"
       ><input
         v-model="dueOnly"
         type="checkbox"
@@ -570,7 +702,15 @@ onMounted(() => run(load));
                   : 'Enregistrement Orvia conservé. Publication Google en cours ; la visite n’est pas encore confirmée dans Google.'
           }}
         </p>
-        <header class="iso-detail-identity">
+        <FicheTete
+          v-if="role === 'client'"
+          :when="dateComplete(row.starts_at, 'America/Toronto')"
+          :name="visitName(row)"
+          :address="place(row)"
+          :phone="row.c2_snapshot?.fields?.phone || row.prospect.phone"
+          ><p class="fiche-etat">{{ visitStatus(row) }}</p></FicheTete
+        >
+        <header v-else class="iso-detail-identity">
           <span class="iso-avatar">{{ initials(visitName(row)) }}</span>
           <div>
             <h3>{{ visitName(row) }}</h3>
@@ -601,7 +741,39 @@ onMounted(() => run(load));
         >
           Programmer une nouvelle visite après cette absence
         </button>
-        <dl class="iso-detail-grid">
+        <section v-if="role === 'client'" class="fiche-bloc">
+          <h3>Ce qu’on sait déjà</h3>
+          <dl class="fiche-savoir">
+            <div v-for="[key, label] in known" :key="key">
+              <dt>{{ label }}</dt>
+              <dd>{{ answer(row, key) }}</dd>
+            </div>
+            <div>
+              <dt>Rendez-vous pris par</dt>
+              <dd>{{ row.original_setter.name }}</dd>
+            </div>
+          </dl>
+        </section>
+        <IsolationVisitResult
+          v-if="role === 'client' && row.result_due && !row.result"
+          :key="'resultat-' + resultForm"
+          :visit="row"
+          :request="request"
+          @busy="resultBusy = $event"
+          @dirty="resultDirty = $event"
+          @cancel="
+            resultForm++;
+            resultDirty = false;
+          "
+          @saved="
+            run(async () => {
+              resultDirty = false;
+              await load();
+              emit('changed');
+            })
+          "
+        />
+        <dl v-if="role !== 'client'" class="iso-detail-grid">
           <div>
             <dt>Rendez-vous · Québec</dt>
             <dd>{{ visitDate(row.starts_at) }}<br />→ {{ visitDate(row.ends_at) }}</dd>
@@ -704,6 +876,9 @@ onMounted(() => run(load));
           }}
         </p>
         <div class="iso-visit-actions">
+          <button v-if="role === 'client'" class="secondary" :disabled="busy" @click="run(load)">
+            Recharger la fiche
+          </button>
           <button
             class="secondary"
             :disabled="busy"
@@ -720,14 +895,18 @@ onMounted(() => run(load));
           <button v-if="row.result" class="secondary" :disabled="busy" @click="supplements = row">
             Consulter / compléter le résultat
           </button>
-          <p v-else-if="row.result_due">Résultat en attente</p>
+          <p v-else-if="row.result_due && role !== 'client'">Résultat en attente</p>
           <button
-            v-if="['administrator', 'client'].includes(role) && (row.result_due || row.result)"
+            v-if="
+              row.result
+                ? ['administrator', 'client'].includes(role)
+                : role === 'administrator' && row.result_due
+            "
             class="primary"
             :disabled="busy"
             @click="reporting = row"
           >
-            Renseigner le résultat</button
+            {{ role === 'client' ? 'Corriger le résultat' : 'Renseigner le résultat' }}</button
           ><button class="secondary" :disabled="busy" @click="sharedActivities = row">
             Observations partagées</button
           ><button
@@ -900,7 +1079,12 @@ onMounted(() => run(load));
         Suivant</button
       ><button class="secondary" @click="history = null">Fermer l’historique</button>
     </section>
-    <button v-if="!listView && !followUp" class="secondary" :disabled="busy" @click="close">
+    <button
+      v-if="!listView && !followUp && role !== 'client'"
+      class="secondary"
+      :disabled="busy"
+      @click="close"
+    >
       Fermer les visites
     </button>
   </section>

@@ -1,160 +1,118 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import {
-  CalendarDays,
-  CircleCheck,
-  Clock3,
-  ArrowUpRight,
-  Users,
-  Bell,
-  Leaf,
-  ChevronRight,
-} from 'lucide-vue-next';
-import IsolationPageHeader from './IsolationPageHeader.vue';
-import IsolationVisitCard from './IsolationVisitCard.vue';
+// Representative home: today's visits first, then the results still expected.
+import { computed, onMounted, ref } from 'vue';
+import { RefreshCw } from 'lucide-vue-next';
+import CarnetFiches from './CarnetFiches.vue';
+import IsolationVisits from './IsolationVisits.vue';
+import { jourOuHeure, loadAgenda, wideScreen, type Ligne } from './agenda-jour';
+import { visitName, visitStatus } from './isolation-visit-display';
 const props = defineProps<{
   summary: any;
   username: string;
-  request: (path: string) => Promise<any>;
+  request: (path: string, body?: any, method?: string) => Promise<any>;
+  portal: (path: string, body?: any) => Promise<any>;
 }>();
-const emit = defineEmits<{ navigate: [id: string]; refresh: []; open: [id: number] }>();
-const upcoming = ref<any[]>([]),
+const emit = defineEmits<{ navigate: [id: string]; refresh: [] }>();
+const zone = 'America/Toronto';
+const agenda = ref<Awaited<ReturnType<typeof loadAgenda>> | null>(null),
+  selected = ref<number | null>(null),
+  detail = ref<InstanceType<typeof IsolationVisits> | null>(null),
   loading = ref(false),
   error = ref(''),
   personalCount = ref<number | null>(null);
+const title = computed(() => {
+  if (!agenda.value) return 'Mes visites';
+  const count = agenda.value.today;
+  return count ? `${count} visite${count > 1 ? 's' : ''} aujourd’hui` : 'Aucune visite aujourd’hui';
+});
+const lines = computed<Ligne[]>(() =>
+  (agenda.value?.rows || []).map((row) => {
+    const due = agenda.value!.due.has(row.id),
+      fields = row.c2_snapshot?.fields;
+    return {
+      id: row.id,
+      time: jourOuHeure(row.starts_at, zone),
+      name: visitName(row),
+      detail: due
+        ? 'Résultat à compléter'
+        : row.result
+          ? visitStatus(row)
+          : [fields?.address, fields?.city].filter(Boolean).join(', ') || row.prospect?.phone,
+      alert: due,
+      first: row.id === agenda.value!.nextId,
+    };
+  }),
+);
 async function load() {
   if (loading.value) return;
   loading.value = true;
   error.value = '';
-  const results = await Promise.allSettled([
-    props.request('visits/?period=upcoming&page_size=3'),
+  const [visits, personal] = await Promise.allSettled([
+    loadAgenda(props.request, 'visits', zone),
     props.request('client-follow-ups/?page=1'),
   ]);
-  if (results[0].status === 'fulfilled') upcoming.value = results[0].value.results;
-  else
-    error.value =
-      results[0].reason?.message || 'Les prochains rendez-vous ne sont pas disponibles.';
-  personalCount.value = results[1].status === 'fulfilled' ? results[1].value.count : null;
+  if (visits.status === 'fulfilled') {
+    agenda.value = visits.value;
+    if (selected.value === null && wideScreen())
+      selected.value = visits.value.nextId ?? visits.value.rows[0]?.id ?? null;
+  } else error.value = visits.reason?.message || 'Les rendez-vous ne sont pas disponibles.';
+  personalCount.value = personal.status === 'fulfilled' ? personal.value.count : null;
   loading.value = false;
 }
-function refresh() {
+// The record protects unsaved work: it only closes when nothing is lost.
+function leave() {
+  detail.value?.close();
+  return !detail.value || selected.value === null;
+}
+function choose(id: number) {
+  if (id !== selected.value && leave()) selected.value = id;
+}
+function back() {
+  if (leave()) selected.value = null;
+}
+function changed() {
   emit('refresh');
-  load();
+  void load();
 }
 onMounted(load);
 </script>
 <template>
-  <section class="iso-page iso-client-home">
-    <IsolationPageHeader
-      title="Votre équipe, vos rendez-vous"
-      subtitle="Bienvenue dans votre espace. Tout est là pour préparer la suite."
-      :busy="loading"
-      @refresh="refresh"
-    />
-    <div class="iso-metrics">
-      <button class="iso-metric blue" @click="emit('navigate', 'appointments')">
-        <div>
-          <span>Rendez-vous à venir</span><strong>{{ summary.upcoming ?? '—' }}</strong
-          ><small>Les prochaines rencontres</small>
-        </div>
-        <span class="iso-metric-icon"><CalendarDays :size="25" /></span>
-      </button>
-      <button class="iso-metric peach" @click="emit('navigate', 'visit-history')">
-        <div>
-          <span>Résultats à compléter</span><strong>{{ summary.results_due ?? '—' }}</strong
-          ><small>Votre retour fait la différence</small>
-        </div>
-        <span class="iso-metric-icon"><Clock3 :size="25" /></span>
-      </button>
-      <button class="iso-metric green" @click="emit('navigate', 'visit-history')">
-        <div>
-          <span>Résultats renseignés</span><strong>{{ summary.reported ?? '—' }}</strong
-          ><small>Des dossiers qui avancent</small>
-        </div>
-        <span class="iso-metric-icon"><CircleCheck :size="25" /></span>
-      </button>
-    </div>
-    <div class="iso-home-grid">
-      <section class="iso-panel">
-        <header class="iso-panel-heading">
-          <div>
-            <h2>La suite, en un coup d’œil</h2>
-            <p>Vos dossiers et les actions qui vous attendent.</p>
-          </div>
-          <span class="iso-quick-icon"><Leaf :size="20" /></span>
-        </header>
-        <div class="iso-quick-actions">
-          <button @click="emit('navigate', 'contacts')">
-            <span class="iso-quick-icon"><Users :size="18" /></span
-            ><span
-              ><strong>Mes fiches clients</strong
-              ><small
-                >{{ summary.prospects ?? '—' }} dossiers · coordonnées et historique</small
-              ></span
-            ><ChevronRight :size="16" />
-          </button>
-          <button @click="emit('navigate', 'personal-followups')">
-            <span class="iso-quick-icon"><Clock3 :size="18" /></span
-            ><span
-              ><strong>Mes relances personnelles</strong
-              ><small>{{
-                personalCount === null
-                  ? 'Dates et notes de rappel'
-                  : personalCount + ' relance(s) dans votre espace'
-              }}</small></span
-            ><ChevronRight :size="16" />
-          </button>
-          <button @click="emit('navigate', 'missing-updates')">
-            <span class="iso-quick-icon"><Bell :size="18" /></span
-            ><span
-              ><strong>Rendez-vous sans mise à jour</strong
-              ><small
-                >{{ summary.missing_updates ?? '—' }} résultats attendus depuis plus de 24 h</small
-              ></span
-            ><ChevronRight :size="16" />
-          </button>
-        </div>
-      </section>
-      <aside class="iso-home-feature">
-        <span>LE BON RÉFLEXE</span>
-        <h2>Une visite terminée ?<br />Gardez votre équipe<br />dans la boucle.</h2>
-        <p>Confirmez la présence, partagez le résultat et choisissez la prochaine action.</p>
-        <button @click="emit('navigate', 'visit-history')">
-          Compléter mes résultats <ArrowUpRight :size="17" /></button
-        ><Leaf class="iso-welcome-art" :size="170" />
-      </aside>
-    </div>
-    <section class="iso-panel">
-      <header class="iso-panel-heading">
-        <div>
-          <h2>Vos prochains rendez-vous</h2>
-          <p>Des rencontres à préparer, à l’heure du Québec.</p>
-        </div>
-        <button class="iso-text-link" @click="emit('navigate', 'appointments')">
-          Tout voir<ArrowUpRight :size="15" />
-        </button>
-      </header>
+  <CarnetFiches
+    :rows="lines"
+    :selected="selected"
+    back="Toutes les visites"
+    @select="choose"
+    @back="back"
+  >
+    <template #head>
+      <h1>{{ title }}</h1>
       <p v-if="error" role="alert">{{ error }}</p>
-      <div v-if="upcoming.length" class="iso-visits-grid">
-        <IsolationVisitCard
-          v-for="row in upcoming"
-          :key="row.id"
-          :visit="row"
-          @open="emit('open', row.id)"
-        />
-      </div>
-      <div v-else-if="!error" class="iso-empty">
-        <span class="iso-empty-icon"><CalendarDays :size="26" /></span
-        ><strong>{{
-          loading
-            ? 'Chargement de vos rendez-vous…'
-            : 'Un peu de place pour les prochaines rencontres'
-        }}</strong>
-        <p>Les rendez-vous transmis par vos setters apparaîtront ici.</p>
-        <button v-if="!loading" class="secondary" @click="emit('navigate', 'isolation-agenda')">
-          Voir mon agenda <ArrowUpRight :size="15" />
-        </button>
-      </div>
-    </section>
-  </section>
+      <p v-else-if="loading && !agenda" role="status">Chargement de vos rendez-vous…</p>
+      <p v-else-if="agenda && !lines.length">
+        Les rendez-vous transmis par vos setters apparaîtront ici.
+      </p>
+    </template>
+    <template #foot>
+      <nav class="carnet-liens" aria-label="Autres rubriques">
+        <button @click="emit('navigate', 'visit-history')">Visites passées</button
+        ><button @click="emit('navigate', 'personal-followups')">
+          Mes relances{{ personalCount === null ? '' : ` (${personalCount})` }}</button
+        ><button v-if="summary.missing_updates" @click="emit('navigate', 'missing-updates')">
+          Résultats en retard ({{ summary.missing_updates }})</button
+        ><button @click="emit('navigate', 'isolation-agenda')">Mon agenda</button
+        ><button :disabled="loading" @click="changed"><RefreshCw :size="15" />Actualiser</button>
+      </nav>
+    </template>
+    <IsolationVisits
+      v-if="selected !== null"
+      ref="detail"
+      :key="selected"
+      :visit-id="selected"
+      role="client"
+      :portal="portal"
+      :request="request"
+      @close="selected = null"
+      @changed="changed"
+    />
+  </CarnetFiches>
 </template>

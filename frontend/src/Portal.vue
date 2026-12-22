@@ -1090,9 +1090,9 @@ onMounted(async () => {
                 :summary="summary"
                 :username="user.username"
                 :request="isolation"
+                :portal="portal"
                 @navigate="selectModule"
-                @refresh="refreshWorkspace"
-                @open="openIsolationVisit"
+                @refresh="refreshIsolation"
               />
               <CrmOverview
                 v-else-if="activeModule === 'overview'"
