@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue';
-import { Bell, CheckCircle2, AlertTriangle } from 'lucide-vue-next';
-import IsolationPageHeader from './IsolationPageHeader.vue';
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
+import { CheckCircle2 } from 'lucide-vue-next';
+import CarnetFiches from './CarnetFiches.vue';
+import { wideScreen, type Ligne } from './agenda-jour';
 import SidePanel from './SidePanel.vue';
 const props = defineProps<{
   workspace: string;
@@ -14,6 +15,19 @@ const data = ref<any>(null),
   error = ref(''),
   selected = ref<any>(null),
   note = ref('');
+// On a phone the categories come first; the items open after a choice.
+const shown = ref(wideScreen());
+const lines = computed<Ligne[]>(() =>
+  (data.value?.kinds || []).map((item: any, id: number) => ({
+    id,
+    time: String(item.count),
+    name: item.label,
+    alert: item.count > 0,
+  })),
+);
+const current = computed(() =>
+  (data.value?.kinds || []).findIndex((item: any) => item.kind === kind.value),
+);
 let version = 0;
 const date = (s: string) =>
   new Intl.DateTimeFormat('fr-CA', {
@@ -42,6 +56,7 @@ async function load() {
 function choose(value: string) {
   kind.value = value;
   page.value = 1;
+  shown.value = true;
   load();
 }
 function open(row: any) {
@@ -70,42 +85,28 @@ onMounted(load);
 onBeforeUnmount(() => version++);
 </script>
 <template>
-  <div class="iso-page admin-alerts">
-    <IsolationPageHeader
-      title="Centre d’alertes"
-      subtitle="Les points à suivre, les échéances et les anomalies potentielles de votre espace."
-      :eyebrow="'ADMINISTRATION · ' + workspace.toUpperCase()"
-      :busy="busy"
-      @refresh="load"
-    />
-    <p v-if="error" role="alert" class="error">{{ error }}</p>
-    <template v-if="data">
-      <div class="alert-kinds">
-        <button
-          v-for="item in data.kinds"
-          :key="item.kind"
-          :class="['alert-kind', { active: kind === item.kind }]"
-          :disabled="busy"
-          :aria-pressed="kind === item.kind"
-          @click="choose(item.kind)"
-        >
-          <Bell :size="17" /><span>{{ item.label }}</span
-          ><strong>{{ item.count }}</strong>
-        </button>
-      </div>
-      <section class="iso-panel">
-        <header class="iso-panel-heading">
-          <div>
-            <h2>
-              <AlertTriangle :size="19" />{{ data.kinds.find((k: any) => k.kind === kind)?.label }}
-            </h2>
-            <p>Contrôlé le {{ date(data.checked_at) }} · Heure du Québec</p>
-          </div>
-        </header>
-        <p class="alert-explanation">
-          Une prise en charge conserve l’alerte tant que sa cause existe. Si le dossier change, la
-          nouvelle version demande une nouvelle vérification.
-        </p>
+  <div class="admin-alerts">
+    <CarnetFiches
+      :rows="lines"
+      :selected="shown && data ? current : null"
+      back="Toutes les alertes"
+      hint="Choisissez une catégorie."
+      @select="choose(data.kinds[$event].kind)"
+      @back="shown = false"
+    >
+      <template #head>
+        <h1>À régler</h1>
+        <p v-if="error && !selected" role="alert">{{ error }}</p>
+        <p v-else-if="!data" role="status">Chargement des alertes…</p>
+      </template>
+      <template #foot>
+        <nav class="carnet-liens">
+          <button :disabled="busy" @click="load">Actualiser</button>
+        </nav>
+      </template>
+      <template v-if="data">
+        <h2>{{ data.kinds[current]?.label }}</h2>
+        <p>Contrôlé le {{ date(data.checked_at) }}, heure du Québec.</p>
         <article v-for="row in data.results" :key="row.signature" class="alert-row">
           <div>
             <strong>{{ row.title }}</strong>
@@ -124,7 +125,7 @@ onBeforeUnmount(() => version++);
           <button class="secondary" :disabled="busy" @click="open(row)">Consulter</button>
         </article>
         <p v-if="!data.results.length">Aucun élément actif dans cette catégorie.</p>
-        <footer class="iso-pagination">
+        <footer v-if="data.count > 25" class="carnet-pages">
           <span>{{ data.count }} élément(s) · Page {{ page }}</span
           ><button
             class="secondary"
@@ -146,8 +147,12 @@ onBeforeUnmount(() => version++);
             Suivant
           </button>
         </footer>
-      </section></template
-    >
+        <p class="carnet-reste">
+          Une alerte prise en charge reste affichée tant que sa cause existe. Si le dossier change,
+          il faut la vérifier à nouveau.
+        </p>
+      </template>
+    </CarnetFiches>
     <SidePanel
       :open="!!selected"
       title="Examiner l’alerte"
@@ -192,86 +197,3 @@ onBeforeUnmount(() => version++);
     >
   </div>
 </template>
-<style scoped>
-.alert-kinds {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-.alert-kind {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border: 1px solid var(--trait);
-  background: #fff;
-  border-radius: 16px;
-  padding: 18px;
-  text-align: left;
-  color: var(--encre-claire);
-  transition:
-    background 0.15s,
-    border-color 0.15s;
-}
-.alert-kind span {
-  flex: 1;
-  font-size: 12px;
-}
-.alert-kind strong {
-  font-size: 24px;
-  color: var(--encre);
-}
-.alert-kind.active {
-  background: var(--rose-pale);
-  border-color: var(--encre);
-}
-.alert-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--trait);
-}
-.alert-row p,
-.alert-row small,
-.alert-explanation {
-  font-size: 12px;
-  color: var(--encre-claire);
-}
-.alert-row small {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-textarea {
-  display: block;
-  width: 100%;
-  margin-top: 10px;
-}
-.alert-details {
-  background: var(--fond);
-  border-radius: 12px;
-  padding: 16px;
-  font-size: 12px;
-  display: grid;
-  grid-template-columns: 1fr;
-  overflow-wrap: anywhere;
-}
-@media (max-width: 900px) {
-  .alert-kinds {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 560px) {
-  .alert-kinds {
-    grid-template-columns: 1fr;
-  }
-  .alert-row {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .alert-row button {
-    width: 100%;
-  }
-}
-</style>

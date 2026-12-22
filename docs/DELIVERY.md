@@ -17,7 +17,8 @@
 | Administrateur : accueil du jour, équipe, points à régler et attribution des lots | Livré dans staging (PR 449) |
 | Administrateur : rendez-vous de la semaine avec filtre par setter | Livré dans staging (PR 450) |
 | Administrateur : équipe, comparaison des setters, rapports et heures d’appel | Livré dans staging |
-| Autres pages administrateur (clients, affectations, mandats, paramètres, alertes, journal, recherche), compte et super administration | À faire : couleurs communes seulement |
+| Administrateur : dossiers clients, affectations, mandats, paramètres métier, alertes, journal et recherche ; page « Mes conseillers » du setter | Livré dans staging (PR 454 et suivante). À essayer avec un vrai compte |
+| Mon compte, fenêtres secondaires, super administration, relances et agenda du représentant, calendrier mensuel | À faire : couleurs communes seulement |
 | Site de présentation et pages légales | À faire |
 | Logo définitif et icône du navigateur | À choisir |
 
