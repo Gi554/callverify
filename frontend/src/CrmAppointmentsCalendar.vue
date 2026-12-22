@@ -62,6 +62,26 @@ const assurance = computed(() => props.workspace === 'assurance'),
   admin = computed(() => props.role === 'administrator');
 // Administrator only: the existing list keeps its management tools.
 const listView = ref(false);
+// Administrators start on the current week; the month stays one click away.
+const weekView = ref(props.role === 'administrator');
+const mondayOf = (day: string) => {
+  const date = new Date(day + 'T12:00:00Z');
+  date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+  return date.toISOString().slice(0, 10);
+};
+const monday = ref(mondayOf(dayKey(new Date(), zone.value)));
+function goToWeek(day: string) {
+  monday.value = mondayOf(day);
+  // The month grid is loaded with whole weeks: only reload when this week is outside it.
+  if (!monthGrid(month.value).includes(monday.value)) month.value = monday.value.slice(0, 7);
+}
+function show(view: 'week' | 'month' | 'list') {
+  if (view === 'week' && !weekView.value)
+    goToWeek(month.value === today.value.slice(0, 7) ? today.value : month.value + '-01');
+  if (view === 'month' && weekView.value) month.value = monday.value.slice(0, 7);
+  listView.value = view === 'list';
+  if (view !== 'list') weekView.value = view === 'week';
+}
 // Team filter: participants are only exposed to administrators. Members met in any loaded
 // month stay selectable; a selected member is filtered by the API, not only in the browser.
 const member = ref('');
@@ -156,6 +176,45 @@ const visibleRows = computed(() =>
   ),
 );
 const cells = computed(() => calendarCells(visibleRows.value, days.value, zone.value));
+const weekCells = computed(() => {
+  const start = cells.value.findIndex((cell) => cell.day === monday.value);
+  return start < 0 ? [] : cells.value.slice(start, start + 7);
+});
+const weekTitle = computed(() => {
+  const end = new Date(monday.value + 'T12:00:00Z');
+  const start = new Date(end);
+  end.setUTCDate(end.getUTCDate() + 6);
+  return new Intl.DateTimeFormat('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).formatRange(start, end);
+});
+const setters = computed(
+  () => memberGroups.value.find((group) => group.kind === 'setter')?.options || [],
+);
+const setterName = (row: any) => (assurance.value ? row.setter : row.original_setter)?.name || '';
+function weekTone(row: any) {
+  if (row.status === 'cancelled') return 'annule';
+  if (assurance.value)
+    return (
+      { performed: 'fait', absent: 'absent', not_performed: 'absent', report_due: 'attendu' }[
+        row.business_status as string
+      ] || ''
+    );
+  if (row.result_due) return 'attendu';
+  if (!row.result) return '';
+  return row.result.performed ? 'fait' : 'absent';
+}
+const weekState = (row: any) =>
+  assurance.value
+    ? appointmentStatus(row)
+    : {
+        annule: row.next_visit_id ? 'Reprogrammé' : 'Annulé',
+        fait: 'Visite faite',
+        absent: 'Visite non effectuée',
+        attendu: 'Résultat attendu',
+      }[weekTone(row)] || '';
 const dayRows = computed(() =>
   selectedDay.value ? eventsForDay(visibleRows.value, selectedDay.value, zone.value) : [],
 );
@@ -199,6 +258,12 @@ function color(row: any) {
     : ['peach', 'violet', 'mint', 'blue'][Number(row.advisor?.id ?? row.client?.id ?? row.id) % 4];
 }
 function move(delta: number) {
+  if (weekView.value) {
+    const date = new Date(monday.value + 'T12:00:00Z');
+    date.setUTCDate(date.getUTCDate() + delta * 7);
+    goToWeek(date.toISOString().slice(0, 10));
+    return;
+  }
   const date = new Date(month.value + '-01T12:00:00Z');
   date.setUTCMonth(date.getUTCMonth() + delta);
   month.value = date.toISOString().slice(0, 7);
@@ -286,6 +351,7 @@ async function openNotification(id: number) {
   try {
     const row = await props.request(`appointments/${id}/`);
     month.value = dayKey(new Date(row.starts_at), zone.value).slice(0, 7);
+    monday.value = mondayOf(dayKey(new Date(row.starts_at), zone.value));
     open(row);
   } catch (e: any) {
     error.value = e.message;
@@ -315,6 +381,7 @@ watch(
       const row = await props.request(`appointments/${id}/`);
       if (version !== focusVersion) return;
       month.value = dayKey(new Date(row.starts_at), zone.value).slice(0, 7);
+      monday.value = mondayOf(dayKey(new Date(row.starts_at), zone.value));
       open(row);
     } catch (e: any) {
       if (version === focusVersion) error.value = e.message;
@@ -362,17 +429,17 @@ onBeforeUnmount(() => {
       </div>
       <div v-if="admin" class="calendar-view-switch" role="group" aria-label="Affichage">
         <button
-          :class="{ 'is-active': !listView }"
-          :aria-pressed="!listView"
-          @click="listView = false"
+          v-for="[view, label] in [
+            ['week', 'Semaine'],
+            ['month', 'Mois'],
+            ['list', 'Liste'],
+          ] as const"
+          :key="view"
+          :class="{ 'is-active': (listView ? 'list' : weekView ? 'week' : 'month') === view }"
+          :aria-pressed="(listView ? 'list' : weekView ? 'week' : 'month') === view"
+          @click="show(view)"
         >
-          Calendrier</button
-        ><button
-          :class="{ 'is-active': listView }"
-          :aria-pressed="listView"
-          @click="listView = true"
-        >
-          Liste
+          {{ label }}
         </button>
       </div>
       <div
@@ -419,7 +486,26 @@ onBeforeUnmount(() => {
         @changed="emit('changed')"
       />
     </div>
-    <div v-else class="calendar-surface">
+    <div v-else class="calendar-surface" :class="{ 'vue-semaine': weekView }">
+      <div
+        v-if="weekView && setters.length"
+        class="semaine-equipe"
+        role="group"
+        aria-label="Setter"
+      >
+        <button :aria-pressed="!member" @click="member = ''">Toute l’équipe</button
+        ><button
+          v-for="option in setters"
+          :key="option.value"
+          :aria-pressed="member === option.value"
+          @click="member = option.value"
+        >
+          <span class="pastille" aria-hidden="true">{{
+            option.name.slice(0, 2).toUpperCase()
+          }}</span
+          >{{ option.name }}
+        </button>
+      </div>
       <div class="calendar-toolbar">
         <div class="calendar-today">
           <strong>{{ weekday }}</strong
@@ -430,16 +516,27 @@ onBeforeUnmount(() => {
           }}</span>
         </div>
         <div class="calendar-month-nav">
-          <button aria-label="Mois précédent" :disabled="month <= '1901-01'" @click="move(-1)">
+          <button
+            :aria-label="weekView ? 'Semaine précédente' : 'Mois précédent'"
+            :disabled="month <= '1901-01'"
+            @click="move(-1)"
+          >
             <ChevronLeft :size="17" />
           </button>
-          <h2 aria-live="polite">{{ title }}</h2>
-          <button aria-label="Mois suivant" :disabled="month >= '2099-12'" @click="move(1)">
+          <h2 aria-live="polite">{{ weekView ? weekTitle : title }}</h2>
+          <button
+            :aria-label="weekView ? 'Semaine suivante' : 'Mois suivant'"
+            :disabled="month >= '2099-12'"
+            @click="move(1)"
+          >
             <ChevronRight :size="17" />
           </button>
         </div>
         <div class="calendar-toolbar-end">
-          <button class="calendar-today-button" @click="month = today.slice(0, 7)">
+          <button
+            class="calendar-today-button"
+            @click="weekView ? goToWeek(today) : (month = today.slice(0, 7))"
+          >
             Aujourd’hui</button
           ><button
             class="calendar-icon-button"
@@ -537,12 +634,38 @@ onBeforeUnmount(() => {
             : 'Aucun rendez-vous pour cette période et ce statut.'
         }}
       </p>
-      <p class="calendar-mobile-hint">
+      <ol v-if="weekView" class="semaine" :aria-label="'Semaine du ' + weekTitle" :aria-busy="busy">
+        <li v-for="cell in weekCells" :key="cell.day" :class="{ 'is-today': cell.day === today }">
+          <button
+            class="semaine-jour"
+            :aria-label="`${fullDay(cell.day)} : ${cell.rows.length} rendez-vous`"
+            :aria-current="cell.day === today ? 'date' : undefined"
+            @click="selectedDay = cell.day"
+          >
+            <span>{{ fullDay(cell.day).split(' ')[0] }}</span
+            ><strong>{{ Number(cell.day.slice(-2)) }}</strong>
+          </button>
+          <button
+            v-for="row in cell.rows"
+            :key="row.id"
+            class="semaine-rdv"
+            :class="weekTone(row)"
+            @click="open(row)"
+          >
+            <b>{{ time(row.starts_at) }}</b
+            ><strong>{{ person(row) }}</strong
+            ><small v-if="weekState(row)">{{ weekState(row) }}</small
+            ><span v-if="setterName(row)">{{ setterName(row) }}</span>
+          </button>
+        </li>
+      </ol>
+      <p v-if="!weekView" class="calendar-mobile-hint">
         Faites défiler le calendrier vers la droite pour voir toute la semaine.<ArrowRight
           :size="13"
         />
       </p>
       <div
+        v-if="!weekView"
         class="calendar-scroll"
         tabindex="0"
         role="region"
@@ -605,7 +728,11 @@ onBeforeUnmount(() => {
           </div>
         </div>
       </div>
-      <footer class="calendar-footer">
+      <footer v-if="weekView" class="semaine-legende">
+        <span class="prevu">Prévu</span><span class="fait">Fait</span
+        ><span class="attendu">Résultat attendu</span><span class="absent">Absent ou annulé</span>
+      </footer>
+      <footer v-else class="calendar-footer">
         <span v-if="connectedAgenda"
           ><span class="legend-dot external"></span>Occupé dans l’agenda personnel</span
         >

@@ -1350,3 +1350,159 @@
     padding: 14px 20px;
   }
 }
+
+/* Administrateur : la semaine de l'équipe. */
+.semaine-equipe {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0 18px;
+  overflow-x: auto;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .semaine-equipe button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 5px 16px 5px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--rose-pale);
+  color: var(--encre);
+  font-size: 15px !important;
+  font-weight: 600;
+  cursor: pointer;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .semaine-equipe button:first-child {
+  padding-left: 16px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .semaine-equipe button[aria-pressed='true'] {
+  background: var(--encre);
+  color: #fff;
+}
+.semaine-equipe .pastille {
+  width: 38px;
+  height: 38px;
+  font-size: 16px;
+}
+.semaine {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-height: 380px;
+  margin: 18px 0 0;
+  padding: 0;
+  border-top: 2px solid var(--encre);
+  list-style: none;
+}
+.semaine li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 8px 20px;
+  border-left: 1px solid var(--trait);
+}
+.semaine li:first-child {
+  border-left: 0;
+}
+.semaine li.is-today {
+  background: var(--rose-pale);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .semaine button {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 4px;
+  color: var(--encre);
+  text-align: left;
+  cursor: pointer;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .semaine .semaine-jour {
+  padding: 0 4px 6px;
+  background: none;
+  font-size: 14px !important;
+}
+.semaine-jour strong {
+  font: 800 54px/0.9 var(--police-titre);
+}
+.semaine .is-today .semaine-jour strong {
+  color: var(--rouge);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .semaine .semaine-rdv {
+  gap: 3px;
+  padding: 11px 10px;
+  background: var(--rose);
+  font-size: 14px !important;
+}
+.semaine-rdv b {
+  font: 800 23px/1 var(--police-titre);
+}
+.semaine-rdv strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.crm-connected .crm-stage .semaine-rdv :is(small, span) {
+  color: inherit;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .semaine .semaine-rdv.fait,
+.semaine-legende .fait::before {
+  background: var(--encre);
+  color: #fff;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .semaine .semaine-rdv.attendu,
+.semaine-legende .attendu::before {
+  background: var(--rouge);
+  color: #fff;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .semaine .semaine-rdv:is(.absent, .annule),
+.semaine-legende .absent::before {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--encre);
+}
+.semaine-rdv.annule strong {
+  text-decoration: line-through;
+}
+.semaine-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding: 16px 0;
+  border-top: 1px solid var(--trait);
+  color: var(--encre);
+  font-size: 14px;
+}
+.semaine-legende span::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  border-radius: 3px;
+  background: var(--rose);
+  vertical-align: -3px;
+}
+@media (max-width: 860px) {
+  .semaine {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .semaine li {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 0 8px;
+    padding: 14px 6px 6px;
+    border-left: 0;
+    border-bottom: 1px solid var(--trait);
+  }
+  .semaine-rdv {
+    grid-column: 2;
+    margin-bottom: 8px;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .semaine .semaine-jour {
+    grid-row: 1 / span 20;
+    align-content: start;
+  }
+}
