@@ -395,7 +395,7 @@ const resultLabels: Record<string, string> = {
 </template>
 <style scoped>
 .isolation-prospect-sheet {
-  color: #35425a;
+  color: var(--encre);
 }
 .sheet-summary {
   display: flex;
@@ -403,23 +403,23 @@ const resultLabels: Record<string, string> = {
   gap: 12px;
   flex-wrap: wrap;
   padding: 14px;
-  background: #f2f5fc;
+  background: var(--rose-pale);
   border-radius: 12px;
   margin-bottom: 18px;
 }
 .sheet-summary span {
-  color: #6574ac;
+  color: var(--encre-claire);
   font-size: 12px;
   font-weight: 650;
 }
 .sheet-summary small {
-  color: #8a91a5;
+  color: var(--encre-claire);
   font-size: 11px;
 }
 .sheet-tabs {
   display: flex;
   gap: 6px;
-  border-bottom: 1px solid #e9ecf4;
+  border-bottom: 1px solid var(--trait);
   margin-bottom: 20px;
   overflow-x: auto;
 }
@@ -427,15 +427,15 @@ const resultLabels: Record<string, string> = {
   white-space: nowrap;
   border: 0;
   background: none;
-  color: #8590a4;
+  color: var(--encre-claire);
   font-size: 12px;
   padding: 12px 10px;
   border-bottom: 3px solid transparent;
   cursor: pointer;
 }
 .sheet-tabs button.active {
-  color: #667cd3;
-  border-bottom-color: #899ae8;
+  color: var(--encre);
+  border-bottom-color: var(--encre);
 }
 .sheet-section {
   line-height: 1.65;
@@ -443,12 +443,12 @@ const resultLabels: Record<string, string> = {
 .sheet-section :deep(h3),
 .sheet-section :deep(h4) {
   font-size: 15px;
-  color: #43516b;
+  color: var(--encre-claire);
   margin: 16px 0 12px;
 }
 .sheet-section :deep(p) {
   font-size: 12px;
-  color: #7c879a;
+  color: var(--encre-claire);
 }
 .sheet-section :deep(form) {
   display: grid;
@@ -464,7 +464,7 @@ const resultLabels: Record<string, string> = {
 .sheet-section :deep(label) {
   display: grid;
   gap: 7px;
-  color: #73809a;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .sheet-section :deep(input),
@@ -472,25 +472,25 @@ const resultLabels: Record<string, string> = {
 .sheet-section :deep(textarea) {
   box-sizing: border-box;
   width: 100%;
-  border: 1px solid #e0e6f0;
+  border: 1px solid var(--trait);
   border-radius: 9px;
   padding: 11px 12px;
   background: white;
-  color: #455673;
+  color: var(--encre-claire);
   font: inherit;
 }
 .sheet-section :deep(textarea) {
   min-height: 100px;
 }
 .sheet-section :deep(article) {
-  border: 1px solid #e9edf5;
-  background: #fbfcff;
+  border: 1px solid var(--trait);
+  background: var(--fond);
   border-radius: 12px;
   padding: 16px;
   margin-bottom: 12px;
 }
 .sheet-footer {
-  border-top: 1px solid #e9edf4;
+  border-top: 1px solid var(--trait);
   margin-top: 24px;
   padding-top: 16px;
   display: flex;

@@ -75,7 +75,7 @@ onMounted(load);
 <style scoped>
 .booking-link-settings {
   padding: 20px;
-  border: 1px solid #dce4f2;
+  border: 1px solid var(--trait);
   border-radius: 16px;
   margin: 16px 0;
   background: white;

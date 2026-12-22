@@ -315,11 +315,11 @@ const contactLabels: Record<string, string> = {
 <style scoped>
 .assurance-qualification {
   background: #fff;
-  border: 1px solid #e2e8f3;
+  border: 1px solid var(--trait);
   border-radius: 15px;
   padding: 22px;
   margin: 16px 0 22px;
-  color: #62758f;
+  color: var(--encre-claire);
 }
 .assurance-qualification > header {
   display: flex;
@@ -332,18 +332,18 @@ const contactLabels: Record<string, string> = {
   width: 44px;
   height: 44px;
   border-radius: 13px;
-  color: #9680c1;
-  background: #f2edfb;
+  color: var(--encre-claire);
+  background: var(--rose-pale);
   flex-shrink: 0;
 }
 .assurance-qualification h3 {
   font-size: 17px !important;
   margin: 0 0 7px;
-  color: #5e6e88;
+  color: var(--encre-claire);
 }
 .assurance-qualification header p {
   font-size: 11px;
-  color: #8d9ab0;
+  color: var(--encre-claire);
   margin: 0;
   line-height: 1.6;
 }
@@ -352,10 +352,10 @@ const contactLabels: Record<string, string> = {
   align-items: flex-start;
   gap: 9px;
   padding: 13px;
-  background: #f0f6fd;
+  background: var(--rose-pale);
   border-radius: 10px;
   margin-top: 18px;
-  color: #7e99b9;
+  color: var(--encre-claire);
 }
 .qualification-sharing > svg {
   flex-shrink: 0;
@@ -383,7 +383,7 @@ const contactLabels: Record<string, string> = {
   font-size: 12px;
   line-height: 1.6;
   gap: 8px;
-  color: #7d8da4;
+  color: var(--encre-claire);
   min-width: 0;
 }
 .qualification-form input,
@@ -401,20 +401,20 @@ const contactLabels: Record<string, string> = {
 .qualification-unknown {
   font-size: 10px;
   line-height: 1.8;
-  color: #99a5b8;
+  color: var(--encre-claire);
   margin: 0;
 }
 .qualification-insurances {
   padding: 16px;
-  background: #faf9fd;
-  border: 1px solid #ece8f3;
+  background: var(--fond);
+  border: 1px solid var(--trait);
   border-radius: 12px;
   display: grid;
   gap: 11px;
 }
 .qualification-insurances > strong {
   font-size: 12px;
-  color: #8a7b9f;
+  color: var(--encre-claire);
   font-weight: 550;
   margin-bottom: 4px;
 }
@@ -423,12 +423,12 @@ const contactLabels: Record<string, string> = {
   align-items: center;
   gap: 9px;
   font-size: 12px;
-  color: #8c819e;
+  color: var(--encre-claire);
 }
 .qualification-insurances input {
   width: 16px !important;
   height: 16px;
-  accent-color: #9e85d2;
+  accent-color: var(--trait-champ);
 }
 .qualification-saved {
   font-size: 12px;
@@ -458,22 +458,22 @@ const contactLabels: Record<string, string> = {
   grid-template-columns: 1fr 1.3fr;
   gap: 18px;
   padding: 12px 0;
-  border-bottom: 1px solid #e9eef6;
+  border-bottom: 1px solid var(--trait);
   font-size: 12px;
   line-height: 1.8;
 }
 .qualification-read dt {
-  color: #96a1b4;
+  color: var(--encre-claire);
 }
 .qualification-read dd {
   margin: 0;
-  color: #788ba5;
+  color: var(--encre-claire);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .qualification-snapshot-meta {
   font-size: 10px;
-  color: #9b8eaf;
+  color: var(--encre-claire);
   line-height: 1.8;
   margin: 18px 0;
 }

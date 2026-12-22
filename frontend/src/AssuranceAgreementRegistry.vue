@@ -412,10 +412,10 @@ onMounted(() => load());
   gap: 8px;
   flex: 1 1 240px;
   padding: 0 12px;
-  border: 1px solid #dfe4ec;
+  border: 1px solid var(--trait);
   border-radius: 10px;
   background: white;
-  color: #6b7686;
+  color: var(--encre-claire);
 }
 .registry-search input {
   flex: 1;
@@ -428,13 +428,13 @@ onMounted(() => load());
   display: inline-flex;
   padding: 3px;
   border-radius: 10px;
-  background: #eef1f6;
+  background: var(--fond-fonce);
 }
 .segmented button {
   border: 0;
   border-radius: 8px;
   background: none;
-  color: #5b6b82;
+  color: var(--encre-claire);
   padding: 8px 12px;
   font-size: 12px;
   font-weight: 600;
@@ -442,7 +442,7 @@ onMounted(() => load());
 }
 .segmented button.is-active {
   background: white;
-  color: #1f2f45;
+  color: var(--encre);
   box-shadow: 0 1px 4px #1f2f4518;
 }
 .registry-more,
@@ -462,7 +462,7 @@ onMounted(() => load());
   min-width: 18px;
   height: 18px;
   border-radius: 99px;
-  background: #1f5fa8;
+  background: var(--encre);
   color: white;
   font-size: 11px;
 }
@@ -470,9 +470,9 @@ onMounted(() => load());
   display: grid;
   gap: 12px;
   padding: 14px 16px;
-  border: 1px solid #e3e7ee;
+  border: 1px solid var(--trait);
   border-radius: 12px;
-  background: #fafbfd;
+  background: var(--fond);
 }
 .registry-advanced fieldset {
   display: grid;
@@ -486,7 +486,7 @@ onMounted(() => load());
   display: grid;
   gap: 4px;
   font-size: 12px;
-  color: #5b6b82;
+  color: var(--encre-claire);
 }
 .registry-advanced-actions {
   display: flex;
@@ -496,7 +496,7 @@ onMounted(() => load());
 }
 .registry-advanced-actions small {
   margin-right: auto;
-  color: #6b7686;
+  color: var(--encre-claire);
 }
 .registry-error {
   color: #b42318;
@@ -512,11 +512,11 @@ onMounted(() => load());
   align-items: center;
   gap: 2px 12px;
   padding: 14px 16px;
-  border: 1px solid #e3e7ee;
+  border: 1px solid var(--trait);
   border-radius: 14px;
   background: white;
   text-align: left;
-  color: #1f2f45;
+  color: var(--encre);
 }
 button.alert-card {
   cursor: pointer;
@@ -529,7 +529,7 @@ button.alert-card {
   line-height: 1.1;
 }
 .alert-card span {
-  color: #5b6b82;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .alert-card.overdue svg {
@@ -539,10 +539,10 @@ button.alert-card {
   color: #b4610c;
 }
 .alert-card.undated svg {
-  color: #6b4fc5;
+  color: var(--encre);
 }
 .alert-card.total svg {
-  color: #1f5fa8;
+  color: var(--encre);
 }
 .alert-card.overdue.is-active {
   border-color: #f0a199;
@@ -566,25 +566,25 @@ button.alert-card {
   gap: 6px;
   padding: 6px 12px;
   border-radius: 99px;
-  background: #f3f5f8;
-  color: #5b6b82;
+  background: var(--fond);
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .registry-states strong {
-  color: #1f2f45;
+  color: var(--encre);
 }
 .registry-empty {
   display: grid;
   justify-items: center;
   gap: 8px;
   padding: 36px 20px;
-  border: 1px dashed #d6dce5;
+  border: 1px dashed var(--trait);
   border-radius: 14px;
-  color: #5b6b82;
+  color: var(--encre-claire);
   text-align: center;
 }
 .registry-empty strong {
-  color: #1f2f45;
+  color: var(--encre);
 }
 .registry-empty p {
   margin: 0;
@@ -593,38 +593,38 @@ button.alert-card {
 .registry-table td small {
   display: block;
   margin-top: 2px;
-  color: #6b7686;
+  color: var(--encre-claire);
 }
 .reg-pill {
   display: inline-block;
   padding: 3px 10px;
   border-radius: 99px;
-  background: #f1f3f6;
-  color: #3d4b60;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
   font-size: 12px;
   font-weight: 600;
 }
 .reg-pill.mandate {
-  background: #e7f0fd;
-  color: #1f5fa8;
+  background: var(--rose-pale);
+  color: var(--encre);
 }
 .reg-pill.contract {
-  background: #efeafb;
-  color: #6b4fc5;
+  background: var(--fond-fonce);
+  color: var(--encre);
 }
 .reg-pill.state.tracking {
   background: #e3f4ea;
   color: #23784a;
 }
 .reg-pill.state.archived {
-  color: #6b7686;
+  color: var(--encre-claire);
 }
 .deadline-badge {
   display: inline-block;
   padding: 3px 8px;
   border-radius: 6px;
-  background: #eef0e8;
-  color: #4c5340;
+  background: var(--fond-fonce);
+  color: var(--encre);
   font-size: 12px;
 }
 .deadline-badge.overdue {
@@ -636,21 +636,21 @@ button.alert-card {
   color: #755019;
 }
 .deadline-badge.undated {
-  background: #ece9fa;
-  color: #57448a;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
 }
 .row-action {
   text-align: right;
 }
 .registry-loading {
-  color: #6b7686;
+  color: var(--encre-claire);
   text-align: center;
 }
 .registry-pages {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #5b6b82;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .registry-pages span {
@@ -659,14 +659,14 @@ button.alert-card {
 .registry-notes {
   padding: 12px 16px;
   border-radius: 12px;
-  background: #f6f8fb;
-  color: #5b6b82;
+  background: var(--fond);
+  color: var(--encre-claire);
   font-size: 13px;
 }
 .registry-notes summary {
   cursor: pointer;
   font-weight: 600;
-  color: #1f2f45;
+  color: var(--encre);
 }
 .sr-only {
   position: absolute;

@@ -158,7 +158,7 @@ onMounted(() => run(async () => void (await Promise.all([loadRules(), loadList()
 }
 .rules-card {
   background: #fff;
-  border: 1px solid #e3e8f1;
+  border: 1px solid var(--trait);
   border-radius: 14px;
   padding: 18px;
   display: grid;
@@ -167,7 +167,7 @@ onMounted(() => run(async () => void (await Promise.all([loadRules(), loadList()
 .rules-help {
   margin: 0;
   font-size: 13px;
-  color: #5f6b80;
+  color: var(--encre-claire);
 }
 .rules-grid {
   display: grid;
@@ -178,7 +178,7 @@ onMounted(() => run(async () => void (await Promise.all([loadRules(), loadList()
   display: grid;
   gap: 4px;
   font-size: 12px;
-  color: #5f6b80;
+  color: var(--encre-claire);
 }
 .rules-check {
   display: flex !important;
@@ -206,7 +206,7 @@ onMounted(() => run(async () => void (await Promise.all([loadRules(), loadList()
 }
 .rules-list li span {
   flex: 1 1 140px;
-  color: #5f6b80;
+  color: var(--encre-claire);
   font-size: 13px;
 }
 .rules-pages {

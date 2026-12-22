@@ -118,13 +118,13 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 0;
   border: 0;
-  border-left: 1px solid #e0e7f1;
+  border-left: 1px solid var(--trait);
   width: min(660px, 100vw);
   max-width: 100vw;
   height: 100dvh;
   max-height: 100dvh;
-  background: #f9fbfe;
-  color: #293c55;
+  background: var(--fond);
+  color: var(--encre);
   box-shadow: -18px 0 70px #142a492b;
   overflow: hidden;
   overscroll-behavior: contain;
@@ -147,8 +147,8 @@ onBeforeUnmount(() => {
   gap: 14px;
   flex-shrink: 0;
   padding: 24px;
-  background: linear-gradient(120deg, #f1f5ff, #faf7ff 65%, #effaf5);
-  border-bottom: 1px solid #e2e9f4;
+  background: var(--rose-pale);
+  border-bottom: 1px solid var(--trait);
 }
 .panel-heading-icon {
   width: 43px;
@@ -156,9 +156,9 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  border: 1px solid #dfe7fc;
+  border: 1px solid var(--trait);
   background: #fff;
-  color: #7388d7;
+  color: var(--encre);
   border-radius: 13px;
 }
 .side-panel-heading.panel-heading-compact {
@@ -173,11 +173,11 @@ onBeforeUnmount(() => {
   font-size: 9px;
   letter-spacing: 1.6px;
   font-weight: 700;
-  color: #8b94b0;
+  color: var(--encre-claire);
 }
 .side-panel .panel-heading-text h2 {
   margin: 7px 0 0;
-  color: #293c55;
+  color: var(--encre);
   font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.5px;
@@ -187,7 +187,7 @@ onBeforeUnmount(() => {
 .panel-heading-text p {
   margin: 6px 0 0;
   font-size: 12px;
-  color: #7a8da8;
+  color: var(--encre-claire);
 }
 .panel-close {
   display: grid;
@@ -196,21 +196,21 @@ onBeforeUnmount(() => {
   height: 35px;
   flex-shrink: 0;
   background: #ffffffa8;
-  border: 1px solid #e3e8f1;
+  border: 1px solid var(--trait);
   border-radius: 10px;
-  color: #7a8ba3;
+  color: var(--encre-claire);
   cursor: pointer;
 }
 .panel-close:hover {
   background: white;
-  color: #426cbb;
+  color: var(--encre);
 }
 .panel-close:disabled {
   opacity: 0.45;
   cursor: wait;
 }
 .panel-close:focus-visible {
-  outline: 3px solid #a4c5f8;
+  outline: 3px solid var(--trait);
   outline-offset: 2px;
 }
 .side-panel-body {
@@ -223,7 +223,7 @@ onBeforeUnmount(() => {
 .side-panel-footer {
   flex-shrink: 0;
   background: white;
-  border-top: 1px solid #e4eaf3;
+  border-top: 1px solid var(--trait);
   padding: 18px 24px;
 }
 .side-panel-body.panel-body-scroll {

@@ -88,7 +88,7 @@ async function download(file: 'csv' | 'xlsx' | 'pdf') {
   gap: 6px;
   font-size: 13px;
   font-weight: 600;
-  color: #475467;
+  color: var(--encre-claire);
 }
 .prospect-export button {
   min-height: 36px;

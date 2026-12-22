@@ -185,7 +185,7 @@ onBeforeUnmount(() => version++);
 }
 .payable-scope {
   margin: 18px 0 10px;
-  color: #3a4b63;
+  color: var(--encre-claire);
   font-weight: 600;
 }
 .payable-kpis {
@@ -204,14 +204,14 @@ onBeforeUnmount(() => version++);
 .payable-table td {
   padding: 10px 12px;
   text-align: left;
-  border-bottom: 1px solid #eef1f6;
+  border-bottom: 1px solid var(--trait);
 }
 .payable-late {
   color: #b3261e;
 }
 .payable-definition {
   font-size: 12px;
-  color: #65758e;
+  color: var(--encre-claire);
   line-height: 1.7;
 }
 @media (max-width: 760px) {

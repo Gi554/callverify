@@ -133,17 +133,17 @@ async function load(page = 1) {
 </template>
 <style scoped>
 .phone-history {
-  border: 1px solid #e3e8f2;
+  border: 1px solid var(--trait);
   border-radius: 12px;
   padding: 18px;
   margin: 20px 0;
-  background: #f7f9fe;
+  background: var(--fond);
 }
 .phone-history p,
 .phone-history small {
   font-size: 12px;
   line-height: 1.7;
-  color: #77859c;
+  color: var(--encre-claire);
 }
 .phone-history fieldset {
   border: 0;

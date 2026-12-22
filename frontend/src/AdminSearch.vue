@@ -299,23 +299,23 @@ onBeforeUnmount(() => version++);
 .search-table td {
   padding: 14px;
   text-align: left;
-  border-bottom: 1px solid #e3e9f3;
+  border-bottom: 1px solid var(--trait);
   font-size: 12px;
 }
 .search-table th {
-  background: #f5f7fc;
-  color: #687c95;
+  background: var(--fond);
+  color: var(--encre-claire);
 }
 .search-table small {
   display: block;
   font-size: 11px;
-  color: #73819a;
+  color: var(--encre-claire);
   margin-top: 5px;
 }
 .search-definition {
   font-size: 12px;
   line-height: 1.7;
-  color: #65758d;
+  color: var(--encre-claire);
 }
 @media (max-width: 1000px) {
   .search-filters {
@@ -331,7 +331,7 @@ onBeforeUnmount(() => version++);
   }
   .search-table tr {
     display: block;
-    border: 1px solid #e3e9f3;
+    border: 1px solid var(--trait);
     border-radius: 14px;
     margin: 12px 0;
     padding: 12px;
@@ -345,7 +345,7 @@ onBeforeUnmount(() => version++);
     content: attr(data-label);
     display: block;
     font-size: 10px;
-    color: #7e8ca2;
+    color: var(--encre-claire);
     margin-bottom: 6px;
   }
   .search-table td button {

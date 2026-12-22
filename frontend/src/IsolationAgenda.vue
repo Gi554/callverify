@@ -192,7 +192,7 @@ p {
 }
 p {
   font-size: 13px;
-  color: #65718c;
+  color: var(--encre-claire);
   line-height: 1.6;
 }
 nav,
@@ -211,12 +211,12 @@ article {
   display: grid;
   gap: 12px;
   padding: 16px;
-  border: 1px solid #e7e2f4;
+  border: 1px solid var(--trait);
   border-radius: 14px;
-  background: #faf9ff;
+  background: var(--fond);
 }
 article small {
-  color: #7b8497;
+  color: var(--encre-claire);
 }
 .window label {
   display: grid;

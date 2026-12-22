@@ -246,9 +246,9 @@ onMounted(() =>
 <style scoped>
 .calendly-booking {
   padding: 20px;
-  border: 1px solid #dce5f5;
+  border: 1px solid var(--trait);
   border-radius: 16px;
-  background: #f5f8ff;
+  background: var(--rose-pale);
 }
 fieldset {
   border: 0;
@@ -274,7 +274,7 @@ input {
 .note {
   font-size: 12px;
   line-height: 1.6;
-  color: #526889;
+  color: var(--encre-claire);
   margin-top: 18px;
 }
 .error {

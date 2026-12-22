@@ -339,12 +339,12 @@ onMounted(load);
 }
 .stats-hello h2 {
   margin: 0;
-  color: #101828;
+  color: var(--encre);
   font-size: 24px;
 }
 .stats-hello p {
   margin: 4px 0 0;
-  color: #667085;
+  color: var(--encre-claire);
   font-size: 14px;
 }
 .stats-charts {
@@ -359,14 +359,14 @@ onMounted(load);
 }
 .stats-table {
   padding: 18px;
-  border: 1px solid #e6e9f0;
+  border: 1px solid var(--trait);
   border-radius: 14px;
   background: white;
 }
 .stats-table h3 {
   margin: 0 0 12px;
   font-size: 15px;
-  color: #101828;
+  color: var(--encre);
 }
 .stats-toolbar {
   display: flex;
@@ -378,13 +378,13 @@ onMounted(load);
   display: inline-flex;
   padding: 3px;
   border-radius: 10px;
-  background: #eef1f6;
+  background: var(--fond-fonce);
 }
 .stats-presets button {
   border: 0;
   border-radius: 8px;
   background: none;
-  color: #5b6b82;
+  color: var(--encre-claire);
   padding: 8px 12px;
   font-size: 12px;
   font-weight: 600;
@@ -392,7 +392,7 @@ onMounted(load);
 }
 .stats-presets button.is-active {
   background: white;
-  color: #1f2f45;
+  color: var(--encre);
   box-shadow: 0 1px 4px #1f2f4518;
 }
 .stats-range {
@@ -406,7 +406,7 @@ onMounted(load);
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  color: #5b6b82;
+  color: var(--encre-claire);
 }
 .stats-range button,
 .stats-exports span {
@@ -420,11 +420,11 @@ onMounted(load);
   gap: 8px;
   margin-left: auto;
   font-size: 12px;
-  color: #5b6b82;
+  color: var(--encre-claire);
 }
 .stats-period {
   margin: 0;
-  color: #5b6b82;
+  color: var(--encre-claire);
   font-size: 13px;
 }
 .stats-error {
@@ -439,7 +439,7 @@ onMounted(load);
   display: block;
   height: 6px;
   border-radius: 99px;
-  background: #e8edf3;
+  background: var(--fond-fonce);
   overflow: hidden;
 }
 .rate-bar span {
@@ -461,23 +461,23 @@ onMounted(load);
   gap: 6px;
   padding: 6px 12px;
   border-radius: 99px;
-  background: #f3f5f8;
-  color: #5b6b82;
+  background: var(--fond);
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .stats-secondary strong {
-  color: #1f2f45;
+  color: var(--encre);
   font-size: 14px;
 }
 .stats-table td small {
-  color: #6b7686;
+  color: var(--encre-claire);
 }
 .stats-badge {
   display: inline-block;
   min-width: 24px;
   padding: 2px 8px;
   border-radius: 99px;
-  background: #f3f5f8;
+  background: var(--fond);
   text-align: center;
 }
 .stats-badge.warning {
@@ -497,7 +497,7 @@ onMounted(load);
   align-items: center;
   gap: 8px;
   margin-top: 10px;
-  color: #5b6b82;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .stats-pages span {
@@ -506,8 +506,8 @@ onMounted(load);
 .stats-method {
   padding: 12px 16px;
   border-radius: 12px;
-  background: #f6f8fb;
-  color: #5b6b82;
+  background: var(--fond);
+  color: var(--encre-claire);
   font-size: 13px;
 }
 .stats-method summary {
@@ -516,7 +516,7 @@ onMounted(load);
   gap: 8px;
   cursor: pointer;
   font-weight: 600;
-  color: #1f2f45;
+  color: var(--encre);
 }
 @media (max-width: 700px) {
   .stats-exports {

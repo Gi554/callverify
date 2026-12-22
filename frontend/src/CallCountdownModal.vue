@@ -38,10 +38,10 @@ onBeforeUnmount(() => dialog.value?.close());
   max-height: calc(100dvh - 40px);
   overflow: auto;
   padding: 32px;
-  border: 1px solid #e0dcf0;
+  border: 1px solid var(--trait);
   border-radius: 24px;
   background: #fff;
-  color: #243248;
+  color: var(--encre);
   text-align: center;
   box-shadow: 0 25px 90px #17283c30;
 }
@@ -56,14 +56,14 @@ onBeforeUnmount(() => dialog.value?.close());
   height: 58px;
   margin: 0 auto 20px;
   border-radius: 18px;
-  color: #6955d8;
-  background: #eee9ff;
+  color: var(--encre);
+  background: var(--rose-pale);
 }
 .countdown-eyebrow {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.5px;
-  color: #76688f;
+  color: var(--encre-claire);
 }
 .call-countdown-modal h2 {
   font-size: 23px;
@@ -71,7 +71,7 @@ onBeforeUnmount(() => dialog.value?.close());
 }
 .countdown-prospect {
   font-size: 14px;
-  color: #66738b;
+  color: var(--encre-claire);
   overflow-wrap: anywhere;
 }
 .countdown-counter {
@@ -80,24 +80,24 @@ onBeforeUnmount(() => dialog.value?.close());
   gap: 5px;
   margin: 22px 0;
   font-size: 13px;
-  color: #66738b;
+  color: var(--encre-claire);
 }
 .countdown-counter strong {
   display: grid;
   place-items: center;
   width: 94px;
   height: 94px;
-  border: 5px solid #e4ddff;
+  border: 5px solid var(--trait);
   border-radius: 50%;
-  background: #f6f3ff;
+  background: var(--rose-pale);
   font-size: 40px;
-  color: #6350ca;
+  color: var(--encre);
   font-variant-numeric: tabular-nums;
 }
 .countdown-help {
   font-size: 12px;
   line-height: 1.7;
-  color: #66738b;
+  color: var(--encre-claire);
 }
 .countdown-actions {
   display: flex;

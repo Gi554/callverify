@@ -1,11 +1,11 @@
 /* Connected CRM only: the original CallVerify login deliberately keeps its theme. */
 .crm-connected {
-  --crm-blue: #2563a6;
-  --crm-text: #273b55;
-  --crm-muted: #64748b;
-  --crm-line: #e1e7ef;
+  --crm-blue: var(--encre);
+  --crm-text: var(--encre);
+  --crm-muted: var(--encre);
+  --crm-line: var(--fond-fonce);
   --crm-surface: #fff;
-  --crm-soft: #f5f8fc;
+  --crm-soft: var(--fond);
   color: var(--crm-text);
   font-size: 13px;
   line-height: 1.5;
@@ -16,23 +16,23 @@
 .crm-connected .crm-sidebar {
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #45607e #172b46;
+  scrollbar-color: var(--encre) var(--encre);
 }
 .crm-connected .crm-avatar {
-  background: #dfeaf8;
-  color: #37669d;
+  background: var(--rose-pale);
+  color: var(--encre);
 }
 .crm-connected .crm-profile button {
-  color: #b3c5dc;
+  color: var(--encre-claire);
 }
 .crm-connected .crm-breadcrumb {
-  color: #7e8da2;
+  color: var(--encre-claire);
 }
 .crm-connected .crm-breadcrumb strong {
-  color: #3b526e;
+  color: var(--encre-claire);
 }
 .crm-connected .crm-connected-status {
-  color: #64748b;
+  color: var(--encre-claire);
 }
 .crm-connected .crm-stage .amx-content {
   padding: 22px;
@@ -49,14 +49,14 @@
 .crm-connected .crm-stage h3 {
   font-size: 16px;
   font-weight: 650;
-  color: #2e425d;
+  color: var(--encre);
   margin: 0 0 14px;
   letter-spacing: -0.2px;
 }
 .crm-connected .crm-stage h4 {
   font-size: 13px;
   font-weight: 650;
-  color: #2e425d;
+  color: var(--encre);
   margin: 18px 0 10px;
 }
 .crm-connected .crm-stage p {
@@ -69,7 +69,7 @@
 .crm-connected .crm-stage label {
   font-size: 12px;
   font-weight: 550;
-  color: #455a75;
+  color: var(--encre-claire);
   gap: 7px;
 }
 .crm-connected .crm-stage input:not([type='checkbox']):not([type='radio']):not([type='file']),
@@ -78,8 +78,8 @@
   font-family: inherit;
   font-size: 13px;
   line-height: 1.5;
-  color: #263b55;
-  border: 1px solid #dce3ed;
+  color: var(--encre);
+  border: 1px solid var(--trait);
   border-radius: 6px;
   background: #fff;
   padding: 9px 11px;
@@ -89,14 +89,14 @@
 }
 .crm-connected .crm-stage input::placeholder,
 .crm-connected .crm-stage textarea::placeholder {
-  color: #97a3b5;
+  color: var(--encre-claire);
 }
 .crm-connected .crm-stage input[readonly],
 .crm-connected .crm-stage input:disabled,
 .crm-connected .crm-stage select:disabled,
 .crm-connected .crm-stage textarea:disabled {
-  background: #f5f7fa;
-  color: #7b889a;
+  background: var(--fond);
+  color: var(--encre-claire);
 }
 .crm-connected .crm-stage textarea {
   min-height: 96px;
@@ -107,7 +107,7 @@
 .crm-connected .crm-stage input[type='radio'] {
   width: 16px;
   height: 16px;
-  accent-color: #3676bb;
+  accent-color: var(--encre);
   flex-shrink: 0;
   vertical-align: middle;
 }
@@ -119,7 +119,7 @@
   font-weight: 400;
 }
 .crm-connected :is(button, input, select, textarea, a, summary):focus-visible {
-  outline: 3px solid #81b3ed;
+  outline: 3px solid var(--encre);
   outline-offset: 2px;
 }
 .crm-connected .crm-stage .primary,
@@ -140,28 +140,28 @@
   box-shadow: none;
 }
 .crm-connected .crm-stage .primary {
-  background: #2563a6;
-  border: 1px solid #2563a6;
+  background: var(--encre);
+  border: 1px solid var(--encre);
   color: #fff;
 }
 .crm-connected .crm-stage .primary:hover:not(:disabled) {
-  background: #1f558e;
+  background: var(--encre);
 }
 .crm-connected .crm-stage .secondary {
   background: #fff;
-  border: 1px solid #dce3ed;
-  color: #4b607b;
+  border: 1px solid var(--trait);
+  color: var(--encre-claire);
 }
 .crm-connected .crm-stage .secondary:hover:not(:disabled) {
-  background: #f3f7fc;
-  border-color: #b9cbe0;
+  background: var(--rose-pale);
+  border-color: var(--trait);
 }
 .crm-connected .crm-stage button:disabled {
   opacity: 0.48;
   cursor: not-allowed;
 }
 .crm-connected .crm-stage .text-button {
-  color: #316cae;
+  color: var(--encre);
 }
 .crm-connected .crm-stage form {
   margin: 18px 0;
@@ -185,7 +185,7 @@
   max-width: 100%;
 }
 .crm-connected .crm-stage .table-scroll {
-  border: 1px solid #e1e7ef;
+  border: 1px solid var(--trait);
   border-radius: 7px;
   overflow: auto;
   background: #fff;
@@ -195,9 +195,9 @@
   border-collapse: collapse;
 }
 .crm-connected .crm-stage th {
-  background: #f7f9fc !important;
-  border-bottom: 1px solid #e1e7ef;
-  color: #64748b !important;
+  background: var(--fond) !important;
+  border-bottom: 1px solid var(--trait);
+  color: var(--encre-claire) !important;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.15px;
@@ -207,15 +207,15 @@
 .crm-connected .crm-stage td {
   padding: 13px 15px !important;
   font-size: 12px;
-  color: #405571;
-  border-bottom: 1px solid #edf1f6 !important;
+  color: var(--encre-claire);
+  border-bottom: 1px solid var(--trait) !important;
   vertical-align: middle;
 }
 .crm-connected .crm-stage tbody tr:last-child td {
   border-bottom: 0 !important;
 }
 .crm-connected .crm-stage tbody tr:hover {
-  background: #fafcff;
+  background: var(--fond);
 }
 .crm-connected .crm-stage td small {
   margin-top: 5px;
@@ -232,14 +232,14 @@
 }
 .crm-connected .crm-stage .contacts-pagination,
 .crm-connected .crm-stage .access-pagination {
-  border-top: 1px solid #e8edf4;
+  border-top: 1px solid var(--trait);
   padding-top: 16px;
   font-size: 12px;
-  color: #64748b;
+  color: var(--encre-claire);
 }
 .crm-connected .crm-stage :is(.import-panel, .access-form, .contact-detail) {
-  background: #f8faff;
-  border: 1px solid #dfe7f2;
+  background: var(--fond);
+  border: 1px solid var(--trait);
   border-radius: 8px;
   padding: 22px;
 }
@@ -274,8 +274,8 @@
   color: #9e742e;
 }
 .crm-connected .crm-stage .crm-badge.neutral {
-  background: #edf2fa;
-  color: #587298;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
 }
 .crm-connected .crm-stage .error,
 .crm-connected .crm-stage [role='alert'] {
@@ -289,11 +289,11 @@
 }
 .crm-connected .crm-stage [role='status'] {
   font-size: 12px;
-  color: #526e8c;
+  color: var(--encre-claire);
 }
 .crm-connected .crm-stage article {
   background: #fff;
-  border: 1px solid #e1e7ef !important;
+  border: 1px solid var(--trait) !important;
   border-radius: 7px !important;
   box-shadow: none;
   padding: 17px !important;
@@ -301,37 +301,37 @@
 }
 .crm-connected .crm-stage article p {
   font-size: 12px;
-  color: #64748b;
+  color: var(--encre-claire);
 }
 .crm-connected .crm-stage details {
-  border: 1px solid #e1e7ef;
+  border: 1px solid var(--trait);
   border-radius: 7px;
   padding: 13px 16px;
-  background: #fafcff;
+  background: var(--fond);
   margin: 15px 0;
 }
 .crm-connected .crm-stage summary {
   cursor: pointer;
-  color: #506987;
+  color: var(--encre-claire);
   font-size: 12px;
   font-weight: 550;
 }
 .crm-connected .crm-stage pre {
   font-size: 11px;
-  background: #f7f9fc;
+  background: var(--fond);
   padding: 12px;
   border-radius: 6px;
-  color: #60728c;
+  color: var(--encre-claire);
 }
 .crm-connected .crm-settings-page {
   padding: 24px;
   background: #fff;
-  border: 1px solid #e1e7ef;
+  border: 1px solid var(--trait);
   border-radius: 9px;
   margin-top: 0;
 }
 .crm-connected .crm-settings-page > section > section {
-  border-top: 1px solid #e1e7ef;
+  border-top: 1px solid var(--trait);
   margin-top: 28px;
   padding-top: 24px;
 }
@@ -348,7 +348,7 @@
   align-self: end;
 }
 .crm-connected .crm-stage .record-header {
-  background: #fdfefe;
+  background: var(--fond);
 }
 .crm-connected .crm-stage .record-panel-body {
   padding: 16px;
@@ -365,27 +365,27 @@
 }
 .crm-connected .crm-stage .record-panel-body section > p:first-of-type {
   font-size: 11px;
-  color: #7b899c;
+  color: var(--encre-claire);
 }
 .crm-connected .crm-stage .call-action {
   margin: 8px 0;
 }
 .crm-connected .crm-stage .call-confirm {
-  border: 1px solid #c9dbf2;
-  background: #f5f9ff;
+  border: 1px solid var(--trait);
+  background: var(--rose-pale);
   border-radius: 7px;
 }
 .crm-connected .crm-stage .crm-prospect-detail {
   padding: 20px;
-  border: 1px solid #dce5f1;
+  border: 1px solid var(--trait);
   border-radius: 9px;
   background: #fff;
   margin: 20px 0;
 }
 .crm-connected .crm-stage .crm-prospect-detail > form {
-  background: #f8faff;
+  background: var(--fond);
   padding: 18px;
-  border: 1px solid #e4ebf5;
+  border: 1px solid var(--trait);
   border-radius: 7px;
 }
 .crm-connected .crm-isolation-list > form:first-of-type {
@@ -393,8 +393,8 @@
   grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
   gap: 14px;
   align-items: end;
-  background: #f8faff;
-  border: 1px solid #e4ebf5;
+  background: var(--fond);
+  border: 1px solid var(--trait);
   border-radius: 7px;
   padding: 16px;
 }
@@ -403,7 +403,7 @@
 }
 .crm-connected .crm-stage .crm-isolation-list > p {
   font-size: 12px;
-  color: #64748b;
+  color: var(--encre-claire);
 }
 .crm-connected
   .crm-stage
@@ -420,8 +420,8 @@
 }
 .crm-connected .crm-stage .amx-content > section > dl {
   padding: 18px;
-  background: #f8faff;
-  border: 1px solid #e3eaf4;
+  background: var(--fond);
+  border: 1px solid var(--trait);
   border-radius: 7px;
   font-size: 12px;
 }
@@ -468,8 +468,7 @@
 
 /* Contacts owns its compact header, toolbar and full-width list. */
 .setter-home .crm-connected .crm-stage .amx-main {
-  background: radial-gradient(ellipse at 0 0, #e8f1f6 0, transparent 50%),
-    linear-gradient(125deg, #f0eef8, #f6efed 58%, #eeeafa);
+  background: var(--rose-pale);
   min-height: calc(100dvh - 64px);
   padding: 30px;
 }
@@ -487,7 +486,7 @@
 }
 .crm-connected .crm-stage .crm-settings-page.access-panel {
   padding: 0;
-  border: 1px solid #e0e6ef;
+  border: 1px solid var(--trait);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -511,7 +510,7 @@
 
 .calendar-layout .crm-connected .crm-stage .amx-main {
   padding: 0;
-  background: #f5f5f8;
+  background: var(--fond);
 }
 .calendar-layout .amx-main > .amx-heading {
   display: none;
@@ -530,7 +529,7 @@
 
 .tasks-page-layout .crm-connected .crm-stage .amx-main {
   padding: 0;
-  background: #f7f8fb;
+  background: var(--fond);
 }
 .tasks-page-layout .amx-main > .amx-heading {
   display: none;
@@ -551,7 +550,7 @@
   display: none;
 }
 .calls-page-layout .crm-connected .crm-stage .amx-main {
-  background: #f6f5fa;
+  background: var(--fond);
 }
 .calls-page-layout .crm-connected .crm-stage .amx-workspace {
   padding: 0;
@@ -567,7 +566,7 @@
   display: none;
 }
 .advisors-page-layout .crm-connected .crm-stage .amx-main {
-  background: #f3f5fa;
+  background: var(--fond);
 }
 .advisors-page-layout .crm-connected .crm-stage .amx-workspace {
   padding: 0;
@@ -582,7 +581,7 @@
 /* Advisor directory owns its visual rhythm; neutral article/form defaults must not flatten it. */
 .advisors-page-layout .crm-connected .crm-stage .amx-main {
   padding: 0;
-  background: radial-gradient(ellipse at 92% 0, #e7edff 0, transparent 45%), #f6f8fc;
+  background: var(--rose-pale);
 }
 .advisors-page-layout .crm-connected .crm-stage .setter-advisors {
   padding: 28px 32px;
@@ -590,25 +589,25 @@
   align-content: start;
 }
 .advisors-page-layout .crm-connected .crm-stage .advisors-heading h1 {
-  color: #1d2d51;
+  color: var(--encre);
   font-size: 32px;
   margin: 6px 0;
 }
 .advisors-page-layout .crm-connected .crm-stage .advisors-eyebrow {
-  color: #5a6b8c;
+  color: var(--encre-claire);
 }
 .advisors-page-layout .crm-connected .crm-stage .advisors-heading .secondary {
   border-radius: 30px;
   padding: 10px 16px;
   background: #fff;
-  color: #4662a6;
-  border-color: #e0e7f7;
+  color: var(--encre);
+  border-color: var(--trait);
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-discovery {
   margin: 0 0 10px;
   padding: 24px;
   border-radius: 24px;
-  background: linear-gradient(110deg, #dfe8ff, #e9e6ff 65%, #e1f1f2);
+  background: var(--rose-pale);
   position: relative;
 }
 .advisors-page-layout .crm-connected .crm-stage .discovery-copy {
@@ -616,16 +615,16 @@
   gap: 14px;
 }
 .advisors-page-layout .crm-connected .crm-stage .discovery-copy h2 {
-  color: #273a68;
+  color: var(--encre);
   font-size: 20px;
 }
 .advisors-page-layout .crm-connected .crm-stage .discovery-copy p {
-  color: #53668a;
+  color: var(--encre-claire);
   font-size: 14px;
 }
 .advisors-page-layout .crm-connected .crm-stage .discovery-mark {
   background: #fff9;
-  color: #4b66d4;
+  color: var(--encre);
   width: 52px;
   height: 52px;
   border-radius: 18px;
@@ -635,12 +634,12 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #687cc1;
+  color: var(--encre);
 }
 .discovery-decoration > span {
   font-size: 11px;
   line-height: 1.6;
-  color: #536993;
+  color: var(--encre-claire);
 }
 .advisors-page-layout .crm-connected .crm-stage form.advisor-search {
   margin: 0;
@@ -653,7 +652,7 @@
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-search label > span,
 .advisors-page-layout .crm-connected .crm-stage .advisor-search-context > span {
-  color: #65728a;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-search input,
@@ -665,17 +664,17 @@
   padding: 0;
   height: 28px;
   font-size: 14px;
-  color: #273d65;
+  color: var(--encre);
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-search input::placeholder {
-  color: #6d7f9d;
+  color: var(--encre-claire);
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-search-submit {
   width: 54px;
   height: 54px;
   border-radius: 17px;
   color: #fff;
-  background: #4969e8;
+  background: var(--encre);
   box-shadow: 0 7px 14px #4969e826;
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-list-heading {
@@ -683,15 +682,15 @@
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-list-heading h2 {
   font-size: 23px;
-  color: #23375c;
+  color: var(--encre);
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-list-heading h2 span {
-  background: #e1e9ff;
-  color: #4263bb;
+  background: var(--rose-pale);
+  color: var(--encre);
   font-size: 12px;
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-list-heading p {
-  color: #647493;
+  color: var(--encre-claire);
   font-size: 13px;
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-grid {
@@ -701,21 +700,21 @@
 .advisors-page-layout .crm-connected .crm-stage article.advisor-card {
   margin: 0 !important;
   padding: 24px !important;
-  border: 1px solid #e0e7f5 !important;
+  border: 1px solid var(--trait) !important;
   border-radius: 25px !important;
-  background: linear-gradient(165deg, #eef3ff 0, #fff 42%);
+  background: var(--rose-pale);
   box-shadow: 0 10px 25px #4e68a412;
-  border-top: 4px solid #708bed !important;
+  border-top: 4px solid var(--encre) !important;
   transition:
     transform 0.2s,
     box-shadow 0.2s;
 }
 .advisors-page-layout .crm-connected .crm-stage article.advisor-card:nth-child(3n + 2) {
-  background: linear-gradient(165deg, #e8f7f1 0, #fff 42%);
+  background: var(--rose-pale);
   border-top-color: #65b69b !important;
 }
 .advisors-page-layout .crm-connected .crm-stage article.advisor-card:nth-child(3n + 3) {
-  background: linear-gradient(165deg, #fff1df 0, #fff 42%);
+  background: var(--rose-pale);
   border-top-color: #e9b374 !important;
 }
 .advisors-page-layout .crm-connected .crm-stage article.advisor-card:hover {
@@ -725,16 +724,16 @@
 .advisors-page-layout .crm-connected .crm-stage .advisor-monogram {
   width: 56px;
   height: 56px;
-  background: #d9e4ff;
-  color: #4767c1;
+  background: var(--rose-pale);
+  color: var(--encre);
   font-size: 16px;
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-identity h2 {
   font-size: 18px;
-  color: #253c65;
+  color: var(--encre);
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-card p.advisor-speciality {
-  color: #60759a;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-tags {
@@ -759,26 +758,26 @@
   background: #369477;
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-quota {
-  background: #f0f4fd;
+  background: var(--rose-pale);
   border-radius: 17px;
   padding: 16px;
   min-height: 116px;
   flex: initial;
 }
 .advisors-page-layout .crm-connected .crm-stage .quota-caption {
-  color: #536b95;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .advisors-page-layout .crm-connected .crm-stage .quota-figure {
   margin: 8px 0;
 }
 .advisors-page-layout .crm-connected .crm-stage .quota-figure strong {
-  color: #3e62c8;
+  color: var(--encre);
   font-size: 32px;
 }
 .advisors-page-layout .crm-connected .crm-stage .quota-figure span,
 .advisors-page-layout .crm-connected .crm-stage .advisor-quota small {
-  color: #5d7091;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .advisors-page-layout .crm-connected .crm-stage .quota-undefined {
@@ -794,19 +793,19 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: #dfe8ff;
-  color: #6480d8;
+  background: var(--rose-pale);
+  color: var(--encre);
   flex-shrink: 0;
 }
 .advisors-page-layout .crm-connected .crm-stage .quota-undefined strong {
   display: block;
   font-size: 15px;
   font-weight: 650;
-  color: #3c5683;
+  color: var(--encre-claire);
 }
 .advisors-page-layout .crm-connected .crm-stage .quota-undefined div > span {
   margin-top: 3px;
-  color: #627496;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-card footer {
@@ -814,17 +813,17 @@
   gap: 10px;
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-booking-hint {
-  color: #627496;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .advisors-page-layout .crm-connected .crm-stage .advisor-book {
   padding: 13px 12px;
   font-size: 13px;
-  background: #4565e9;
+  background: var(--encre);
   box-shadow: 0 6px 13px #4565e921;
 }
 .advisors-page-layout .crm-connected .crm-stage .assignments-pages {
-  color: #657694;
+  color: var(--encre-claire);
 }
 @media (max-width: 1050px) {
   .discovery-decoration {
@@ -857,7 +856,7 @@
 
 /* The client directory owns its page spacing; keep legacy shell styles outside it. */
 .folders-page-layout .crm-connected .crm-stage .amx-main {
-  background: #f6f7fc;
+  background: var(--fond);
 }
 .folders-page-layout .crm-connected .crm-stage .amx-workspace {
   padding: 0;

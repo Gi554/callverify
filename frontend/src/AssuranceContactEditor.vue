@@ -980,10 +980,10 @@ onBeforeUnmount(() => {
 <style scoped>
 .contact-editor {
   padding: 24px;
-  border: 1px solid #dfe2ce;
+  border: 1px solid var(--trait);
   border-radius: 16px;
   margin: 24px 0;
-  background: #f8f8f0;
+  background: var(--fond);
 }
 .contact-editor form {
   display: grid;
@@ -991,11 +991,11 @@ onBeforeUnmount(() => {
   margin: 24px 0;
 }
 .contact-editor input[readonly] {
-  background: #f1f1e9;
-  color: #727763;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
 }
 .contact-editor article {
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--trait);
   padding: 16px 0;
 }
 .contact-editor small {
@@ -1029,7 +1029,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 16px;
   padding: 16px 20px;
-  border-bottom: 1px solid #e2e5dd;
+  border-bottom: 1px solid var(--trait);
   background: #fff;
 }
 .record-header > div {
@@ -1041,16 +1041,16 @@ onBeforeUnmount(() => {
 }
 .record-header span {
   font-size: 11px;
-  color: #3974b7;
+  color: var(--encre);
 }
 .record-header small {
-  color: #64748b;
+  color: var(--encre-claire);
   font-size: 11px;
 }
 .record-feedback {
   margin: 0;
   padding: 12px 20px;
-  background: #f6f7ef;
+  background: var(--fond-fonce);
 }
 .record-columns {
   display: grid;
@@ -1065,7 +1065,7 @@ onBeforeUnmount(() => {
 }
 .record-information,
 .record-timeline {
-  border-right: 1px solid #e3e7dd;
+  border-right: 1px solid var(--trait);
 }
 .record-panel-title {
   height: 49px;
@@ -1074,7 +1074,7 @@ onBeforeUnmount(() => {
   padding: 0 18px;
   font-size: 12px;
   font-weight: 650;
-  border-bottom: 1px solid #e3e7dd;
+  border-bottom: 1px solid var(--trait);
 }
 .record-panel-body {
   padding: 18px;
@@ -1082,7 +1082,7 @@ onBeforeUnmount(() => {
 .record-tabs {
   display: flex;
   min-height: 49px;
-  border-bottom: 1px solid #e3e7dd;
+  border-bottom: 1px solid var(--trait);
   overflow: auto;
 }
 .record-tabs button {
@@ -1090,13 +1090,13 @@ onBeforeUnmount(() => {
   border-bottom: 2px solid transparent;
   background: none;
   padding: 14px 12px;
-  color: #7c8572;
+  color: var(--encre-claire);
   font-size: 11px;
   cursor: pointer;
 }
 .record-tabs button.active {
-  color: #2563a6;
-  border-bottom-color: #2563a6;
+  color: var(--encre);
+  border-bottom-color: var(--encre);
   font-weight: 650;
 }
 .record-panel-body :deep(h3) {
@@ -1106,7 +1106,7 @@ onBeforeUnmount(() => {
 .record-panel-body :deep(p) {
   font-size: 12px;
   line-height: 1.6;
-  color: #64748b;
+  color: var(--encre-claire);
 }
 .record-panel-body :deep(form) {
   display: grid;
@@ -1154,7 +1154,7 @@ onBeforeUnmount(() => {
   }
   .record-actions {
     grid-column: 1/-1;
-    border-top: 1px solid #e3e7dd;
+    border-top: 1px solid var(--trait);
     min-height: 0;
   }
   .record-timeline {
@@ -1171,7 +1171,7 @@ onBeforeUnmount(() => {
   .record-information,
   .record-timeline {
     border-right: 0;
-    border-bottom: 1px solid #e3e7dd;
+    border-bottom: 1px solid var(--trait);
     min-height: 0;
   }
   .record-header {
@@ -1190,7 +1190,7 @@ onBeforeUnmount(() => {
   flex: 1;
   min-height: 0;
   height: 100%;
-  color: #30445e;
+  color: var(--encre);
   font-family: var(--police-texte);
 }
 .drawer-tabs {
@@ -1198,7 +1198,7 @@ onBeforeUnmount(() => {
   gap: 5px;
   padding: 12px 20px;
   background: #fff;
-  border-bottom: 1px solid #e6edf5;
+  border-bottom: 1px solid var(--trait);
   flex-shrink: 0;
 }
 .drawer-tabs button {
@@ -1211,17 +1211,17 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: 9px;
   background: none;
-  color: #8b99ae;
+  color: var(--encre-claire);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 .drawer-tabs button[aria-current] {
-  color: #547bd1;
-  background: #edf3ff;
+  color: var(--encre);
+  background: var(--rose-pale);
 }
 .drawer-tabs button:hover:not(:disabled) {
-  background: #f1f5fb;
+  background: var(--rose-pale);
 }
 .drawer-tabs button:disabled {
   cursor: wait;
@@ -1234,11 +1234,11 @@ onBeforeUnmount(() => {
   overscroll-behavior: contain;
   padding: 22px 24px 28px;
   scrollbar-width: thin;
-  scrollbar-color: #c9d4e6 transparent;
+  scrollbar-color: var(--trait-champ) transparent;
 }
 .drawer-call-card {
   padding: 17px 18px;
-  background: linear-gradient(115deg, #eaf7f0, #f4faf7);
+  background: var(--rose-pale);
   border: 1px solid #dceee4;
   border-radius: 13px;
   margin-bottom: 24px;
@@ -1303,7 +1303,7 @@ onBeforeUnmount(() => {
 }
 .drawer-call-card :deep(.call-action small) {
   font-size: 10px;
-  color: #7f988c;
+  color: var(--encre-claire);
 }
 .drawer-section-heading {
   display: flex;
@@ -1320,22 +1320,22 @@ onBeforeUnmount(() => {
   border-radius: 11px;
 }
 .section-icon.blue {
-  background: #eaf1ff;
-  color: #7996d4;
+  background: var(--rose-pale);
+  color: var(--encre);
 }
 .section-icon.lavender {
-  background: #f1edfc;
-  color: #9a85ca;
+  background: var(--rose-pale);
+  color: var(--encre-claire);
 }
 .guided-editor .drawer-section-heading h3 {
   font-size: 16px;
   margin: 0 0 5px;
   letter-spacing: -0.3px;
-  color: #405572;
+  color: var(--encre-claire);
 }
 .drawer-section-heading p {
   font-size: 11px;
-  color: #94a0b2;
+  color: var(--encre-claire);
   margin: 0;
   line-height: 1.6;
 }
@@ -1350,7 +1350,7 @@ onBeforeUnmount(() => {
   display: grid;
   gap: 8px;
   font-size: 12px;
-  color: #637893;
+  color: var(--encre-claire);
   font-weight: 550;
   min-width: 0;
 }
@@ -1364,12 +1364,12 @@ onBeforeUnmount(() => {
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
-  border: 1px solid #dfe6f1;
+  border: 1px solid var(--trait);
   border-radius: 8px;
   background: white;
   padding: 11px 12px;
   font: 13px var(--police-texte);
-  color: #3b5270;
+  color: var(--encre-claire);
   box-shadow: none;
   min-height: 42px;
 }
@@ -1379,7 +1379,7 @@ onBeforeUnmount(() => {
   resize: vertical;
 }
 .guided-editor input[readonly] {
-  background: #f4f6fa;
+  background: var(--fond);
 }
 .guided-editor select {
   cursor: pointer;
@@ -1402,14 +1402,14 @@ onBeforeUnmount(() => {
 }
 .guided-editor .primary,
 .guided-editor :deep(.primary) {
-  background: #6689db;
-  border: 1px solid #6689db;
+  background: var(--trait-champ);
+  border: 1px solid var(--encre);
   color: white;
   box-shadow: none;
 }
 .guided-editor .primary:hover:not(:disabled),
 .guided-editor :deep(.primary:hover:not(:disabled)) {
-  background: #5279cd;
+  background: var(--encre);
 }
 .guided-editor button:disabled,
 .guided-editor :deep(button:disabled) {
@@ -1423,10 +1423,10 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: flex-start;
   gap: 9px;
-  background: #eff5ff;
+  background: var(--rose-pale);
   border-radius: 9px;
   padding: 12px 14px;
-  color: #849ec3;
+  color: var(--encre-claire);
 }
 .drawer-tip svg {
   flex-shrink: 0;
@@ -1440,7 +1440,7 @@ onBeforeUnmount(() => {
 .drawer-status-card {
   padding: 20px;
   background: white;
-  border: 1px solid #e6eaf3;
+  border: 1px solid var(--trait);
   border-radius: 12px;
   margin-bottom: 18px;
 }
@@ -1452,7 +1452,7 @@ onBeforeUnmount(() => {
 }
 .drawer-extra {
   background: white;
-  border: 1px solid #e5eaf3;
+  border: 1px solid var(--trait);
   border-radius: 12px;
   margin-top: 15px;
   overflow: hidden;
@@ -1465,18 +1465,18 @@ onBeforeUnmount(() => {
   padding: 16px 18px;
   font-size: 12px;
   font-weight: 600;
-  color: #71819b;
+  color: var(--encre-claire);
   cursor: pointer;
 }
 .drawer-extra > summary::-webkit-details-marker {
   display: none;
 }
 .drawer-extra > summary > svg:first-child {
-  color: #a18eca;
+  color: var(--encre-claire);
 }
 .drawer-extra > summary > svg:last-child {
   margin-left: auto;
-  color: #a1aec1;
+  color: var(--encre-claire);
 }
 .drawer-extra[open] > summary > svg:last-child {
   transform: rotate(180deg);
@@ -1490,14 +1490,14 @@ onBeforeUnmount(() => {
 .guided-editor :deep(.compact-custom-fields) {
   padding: 19px;
   background: #fff;
-  border: 1px solid #e6eaf3;
+  border: 1px solid var(--trait);
   border-radius: 12px;
   margin-bottom: 18px;
 }
 .guided-editor :deep(.compact-custom-fields h3) {
   font-size: 15px;
   margin: 0;
-  color: #50637e;
+  color: var(--encre-claire);
 }
 .guided-editor :deep(.appointments) {
   border: 0;
@@ -1511,7 +1511,7 @@ onBeforeUnmount(() => {
 .guided-editor :deep(.appointments > p) {
   font-size: 11px;
   line-height: 1.7;
-  color: #8d9db2;
+  color: var(--encre-claire);
 }
 .guided-editor :deep(.friendly-slot) {
   display: grid !important;
@@ -1559,7 +1559,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   padding: 14px 24px 20px;
   background: #fff;
-  border-top: 1px solid #e4eaf3;
+  border-top: 1px solid var(--trait);
   box-shadow: 0 -8px 22px #2f4c7b04;
 }
 .drawer-save-state {
@@ -1567,7 +1567,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 7px;
   font-size: 10px;
-  color: #8aa095;
+  color: var(--encre-claire);
   margin-bottom: 12px;
   min-height: 16px;
 }
@@ -1605,7 +1605,7 @@ onBeforeUnmount(() => {
 }
 .guided-editor button:focus-visible,
 .drawer-extra summary:focus-visible {
-  outline: 3px solid #b0caf6;
+  outline: 3px solid var(--trait);
   outline-offset: 3px;
 }
 @keyframes drawer-spin {

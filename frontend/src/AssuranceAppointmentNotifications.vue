@@ -61,9 +61,9 @@ onBeforeUnmount(() => {
 .appointment-alerts {
   padding: 16px;
   margin: 16px 0;
-  border: 1px solid #dce4f2;
+  border: 1px solid var(--trait);
   border-radius: 16px;
-  background: #f4f6ff;
+  background: var(--rose-pale);
 }
 .appointment-alerts button {
   display: block;

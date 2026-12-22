@@ -444,13 +444,13 @@ onMounted(load);
 
 <style scoped>
 .advisor-detail {
-  color: #24344e;
+  color: var(--encre);
 }
 .advisor-detail .advisor-summary {
   display: flex;
   gap: 14px;
   padding: 20px;
-  background: linear-gradient(120deg, #eef3ff, #f5f0ff);
+  background: var(--rose-pale);
   border-radius: 16px;
   margin-bottom: 20px;
 }
@@ -461,7 +461,7 @@ onMounted(load);
   height: 46px;
   border-radius: 13px;
   background: #fff;
-  color: #6552d9;
+  color: var(--encre);
   flex-shrink: 0;
 }
 .advisor-detail .advisor-summary strong,
@@ -471,12 +471,12 @@ onMounted(load);
 }
 .advisor-detail .advisor-summary small {
   margin: 5px 0 9px;
-  color: #66758e;
+  color: var(--encre-claire);
 }
 .advisor-detail .advisor-tabs {
   display: flex;
   gap: 5px;
-  border-bottom: 1px solid #e4e9f2;
+  border-bottom: 1px solid var(--trait);
   margin-bottom: 24px;
   flex-wrap: wrap;
 }
@@ -488,11 +488,11 @@ onMounted(load);
   border: 0;
   border-radius: 8px 8px 0 0;
   background: transparent;
-  color: #66758e;
+  color: var(--encre-claire);
 }
 .advisor-detail .advisor-tabs button.active {
-  background: #edf3ff;
-  color: #155bdb;
+  background: var(--rose-pale);
+  color: var(--encre);
   box-shadow: inset 0 -3px #326ef0;
 }
 .advisor-detail .advisor-section-title h3 {
@@ -500,7 +500,7 @@ onMounted(load);
   font-size: 18px;
 }
 .advisor-detail .advisor-section-title p {
-  color: #718099;
+  color: var(--encre-claire);
   line-height: 1.6;
   margin-bottom: 22px;
 }
@@ -528,7 +528,7 @@ onMounted(load);
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  border: 1px solid #e1e7f1;
+  border: 1px solid var(--trait);
   border-radius: 13px;
   padding: 16px;
   margin: 0 0 20px;
@@ -545,14 +545,14 @@ onMounted(load);
   margin: 0;
   flex: 1;
   min-width: 170px;
-  border: 1px solid #e4e9f2;
+  border: 1px solid var(--trait);
   border-radius: 9px;
   cursor: pointer;
 }
 .advisor-detail .answer-group label.chosen {
-  border-color: #7966df;
-  background: #f1edff;
-  color: #5140b2;
+  border-color: var(--encre);
+  background: var(--rose-pale);
+  color: var(--encre);
 }
 .advisor-detail .answer-group small {
   display: block;
@@ -572,15 +572,15 @@ onMounted(load);
   width: 100%;
   box-sizing: border-box;
   padding: 12px;
-  border: 1px solid #dbe2ef;
+  border: 1px solid var(--trait);
   border-radius: 9px;
   background: #fff;
-  color: #24344e;
+  color: var(--encre);
   font: inherit;
 }
 .advisor-detail .advisor-field small {
   font-weight: 400;
-  color: #718099;
+  color: var(--encre-claire);
 }
 .advisor-detail .advisor-check {
   display: flex;
@@ -590,18 +590,18 @@ onMounted(load);
 }
 .advisor-detail .advisor-check input,
 .advisor-detail .answer-group input {
-  accent-color: #6351cf;
+  accent-color: var(--encre);
   width: 16px;
   height: 16px;
 }
 .advisor-detail .advisor-insurances {
-  border: 1px solid #e1e7f1;
+  border: 1px solid var(--trait);
   border-radius: 12px;
   padding: 16px;
 }
 .advisor-detail .advisor-info {
-  background: #f5f7fc;
-  color: #65758e;
+  background: var(--fond);
+  color: var(--encre-claire);
   padding: 12px 15px;
   border-radius: 10px;
   line-height: 1.6;
@@ -615,7 +615,7 @@ onMounted(load);
   padding: 13px 20px;
   border: 0;
   border-radius: 10px;
-  background: #346bea;
+  background: var(--encre);
   color: #fff;
   font-weight: 650;
   cursor: pointer;

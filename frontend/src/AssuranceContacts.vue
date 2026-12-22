@@ -651,9 +651,9 @@ const mappingLabels: Record<string, string> = {
 }
 .import-panel,
 .contact-detail {
-  border: 1px solid #dfe2ce;
+  border: 1px solid var(--trait);
   border-radius: 16px;
-  background: #f8f8f0;
+  background: var(--fond);
   padding: 24px;
   margin-bottom: 28px;
 }
@@ -676,7 +676,7 @@ const mappingLabels: Record<string, string> = {
 }
 .import-panel select {
   padding: 12px;
-  border: 1px solid #dedfce;
+  border: 1px solid var(--trait);
   border-radius: 10px;
   background: white;
   max-width: 100%;
@@ -691,7 +691,7 @@ const mappingLabels: Record<string, string> = {
   overflow-wrap: anywhere;
 }
 .import-result {
-  background: #edf2e1;
+  background: var(--fond-fonce);
   border-radius: 12px;
   padding: 18px;
   margin: 24px 0;
@@ -709,7 +709,7 @@ const mappingLabels: Record<string, string> = {
   gap: 15px;
   padding: 16px;
   background: #fff;
-  border: 1px solid #e1e3d4;
+  border: 1px solid var(--trait);
   border-radius: 10px;
 }
 .history-item-main {
@@ -727,7 +727,7 @@ const mappingLabels: Record<string, string> = {
 .history-item-main small {
   display: block;
   margin-top: 4px;
-  color: #7c806d;
+  color: var(--encre-claire);
 }
 .history-item-delete {
   flex: 0 0 auto;
@@ -739,11 +739,11 @@ const mappingLabels: Record<string, string> = {
 }
 .contacts-pagination > span:first-child {
   margin-right: auto;
-  color: #7c806d;
+  color: var(--encre-claire);
 }
 .contact-status {
-  background: #eef1e3;
-  color: #52642b;
+  background: var(--fond-fonce);
+  color: var(--encre);
   border-radius: 7px;
   padding: 5px 9px;
   white-space: nowrap;
@@ -790,7 +790,7 @@ const mappingLabels: Record<string, string> = {
   border: 0;
   background: none;
   padding: 0;
-  color: #2d4f7b;
+  color: var(--encre);
   text-align: left;
   cursor: pointer;
 }
@@ -804,8 +804,8 @@ const mappingLabels: Record<string, string> = {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #eaf1fd;
-  color: #4c7cb7;
+  background: var(--rose-pale);
+  color: var(--encre);
   flex-shrink: 0;
 }
 .crm-contact-link:hover strong {
@@ -822,26 +822,26 @@ const mappingLabels: Record<string, string> = {
   gap: 28px;
   background: #fff;
   padding: 0 24px;
-  border-bottom: 1px solid #dfe5ed;
+  border-bottom: 1px solid var(--trait);
   min-height: 64px;
 }
 .contact-navigation h2 {
   font-size: 19px;
   margin: 0;
-  color: #253347;
+  color: var(--encre);
 }
 .contact-navigation button {
   border: 0;
   background: none;
-  color: #596779;
+  color: var(--encre-claire);
   cursor: pointer;
   font-size: 13px;
   padding: 23px 0;
 }
 .active-tab {
   font-size: 13px;
-  color: #1887c8;
-  border-bottom: 2px solid #1887c8;
+  color: var(--encre);
+  border-bottom: 2px solid var(--encre);
   align-self: stretch;
   display: flex;
   align-items: center;
@@ -852,27 +852,27 @@ const mappingLabels: Record<string, string> = {
   gap: 18px;
   padding: 0 24px;
   min-height: 54px;
-  border-bottom: 1px solid #e1e8ef;
-  background: #f2f7fa;
+  border-bottom: 1px solid var(--trait);
+  background: var(--fond);
 }
 .contact-list-tabs > button {
   border: 0;
   background: none;
   padding: 17px 0;
   cursor: pointer;
-  color: #5d7185;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .contact-list-tabs > button.active {
-  border-bottom: 3px solid #2196d3;
-  color: #253347;
+  border-bottom: 3px solid var(--encre);
+  color: var(--encre);
 }
 .contact-actions {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 16px 24px;
-  background: #f2f7fa;
+  background: var(--fond);
 }
 .contact-search {
   margin-left: auto;
@@ -880,7 +880,7 @@ const mappingLabels: Record<string, string> = {
   align-items: center !important;
   gap: 8px !important;
   background: white;
-  border: 1px solid #dce3ea;
+  border: 1px solid var(--trait);
   border-radius: 5px;
   padding: 0 10px;
   min-width: 280px;
@@ -895,15 +895,15 @@ const mappingLabels: Record<string, string> = {
 .contact-search button {
   background: none;
   border: 0;
-  color: #748496;
+  color: var(--encre-claire);
   cursor: pointer;
 }
 .contact-list-summary {
   display: flex;
   justify-content: space-between;
   padding: 10px 24px;
-  background: #eaf4fc;
-  color: #6a7b8e;
+  background: var(--rose-pale);
+  color: var(--encre-claire);
   font-size: 11px;
 }
 .filter-chip {
@@ -911,8 +911,8 @@ const mappingLabels: Record<string, string> = {
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #2272a6;
-  background: #e4f0fb;
+  color: var(--encre);
+  background: var(--rose-pale);
   border-radius: 14px;
   padding: 5px 10px;
 }
@@ -924,7 +924,7 @@ const mappingLabels: Record<string, string> = {
   cursor: pointer;
 }
 .filter-count {
-  background: #217bd0;
+  background: var(--encre);
   color: white;
   border-radius: 50%;
   padding: 1px 5px;
@@ -941,7 +941,7 @@ const mappingLabels: Record<string, string> = {
   border: 0;
   padding: 0;
   box-shadow: -8px 0 35px #24364e24;
-  color: #29394d;
+  color: var(--encre);
 }
 .contact-filter-drawer::backdrop {
   background: #182b4255;
@@ -957,7 +957,7 @@ const mappingLabels: Record<string, string> = {
   align-items: center;
   justify-content: space-between;
   padding: 22px;
-  border-bottom: 1px solid #e5ebf1;
+  border-bottom: 1px solid var(--trait);
 }
 .contact-filter-drawer h3 {
   margin: 0;
@@ -965,7 +965,7 @@ const mappingLabels: Record<string, string> = {
 }
 .contact-filter-drawer p {
   font-size: 12px;
-  color: #798897;
+  color: var(--encre-claire);
   margin: 6px 0 0;
 }
 .contact-filter-drawer label {
@@ -977,9 +977,9 @@ const mappingLabels: Record<string, string> = {
 .contact-filter-drawer select {
   width: 100%;
   padding: 12px;
-  border: 1px solid #dce3eb;
+  border: 1px solid var(--trait);
   border-radius: 5px;
-  background: #f6f8fb;
+  background: var(--fond);
 }
 .contact-filter-drawer footer {
   margin-top: auto;
@@ -987,7 +987,7 @@ const mappingLabels: Record<string, string> = {
   justify-content: flex-end;
   gap: 10px;
   padding: 22px;
-  border-top: 1px solid #e5ebf1;
+  border-top: 1px solid var(--trait);
 }
 .contacts-pagination {
   padding: 16px 24px;
@@ -1010,11 +1010,11 @@ const mappingLabels: Record<string, string> = {
   font-size: 11px;
 }
 .assurance-contacts > .table-scroll tr:hover td {
-  background: #f8fbfe;
+  background: var(--fond);
 }
 .contact-status {
-  background: #e9f4fd;
-  color: #2879ae;
+  background: var(--rose-pale);
+  color: var(--encre);
   border-radius: 14px;
   font-size: 11px;
 }
@@ -1022,7 +1022,7 @@ const mappingLabels: Record<string, string> = {
   margin: 20px;
 }
 .busy-indicator {
-  color: #2467a8;
+  color: var(--encre);
   font-weight: 600;
   animation: crm-pulse 1.2s ease-in-out infinite;
 }

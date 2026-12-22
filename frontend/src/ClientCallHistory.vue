@@ -115,16 +115,16 @@ onBeforeUnmount(() => {
 <style scoped>
 section {
   padding: 20px;
-  color: #34425c;
+  color: var(--encre);
   font-size: 13px;
   line-height: 1.7;
 }
 .call-record {
   padding: 18px;
   margin: 12px 0;
-  border: 1px solid #e2e4f4;
+  border: 1px solid var(--trait);
   border-radius: 12px;
-  background: #f6f5fc;
+  background: var(--fond);
 }
 .call-record p {
   margin: 5px 0;
@@ -138,8 +138,8 @@ footer {
 button {
   padding: 9px 12px;
   background: white;
-  border: 1px solid #dce1ee;
+  border: 1px solid var(--trait);
   border-radius: 8px;
-  color: #6353bb;
+  color: var(--encre);
 }
 </style>

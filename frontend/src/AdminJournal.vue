@@ -216,12 +216,12 @@ onBeforeUnmount(() => version++);
 .journal-table td {
   padding: 13px;
   text-align: left;
-  border-bottom: 1px solid var(--border, #e4e9f2);
+  border-bottom: 1px solid var(--border, var(--trait));
   font-size: 12px;
 }
 .journal-table th {
-  background: #f5f7fc;
-  color: #60758f;
+  background: var(--fond);
+  color: var(--encre-claire);
 }
 .journal-comparison {
   display: grid;
@@ -231,7 +231,7 @@ onBeforeUnmount(() => version++);
 pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  background: #f5f7fc;
+  background: var(--fond);
   border-radius: 12px;
   padding: 16px;
   font-size: 12px;

@@ -591,7 +591,7 @@ onMounted(() =>
 .appointments {
   margin: 24px 0;
   padding-top: 16px;
-  border-top: 1px solid #dedfce;
+  border-top: 1px solid var(--trait);
 }
 .appointments form {
   display: grid;
@@ -601,7 +601,7 @@ onMounted(() =>
 .appointments select {
   padding: 12px;
   background: #fff;
-  border: 1px solid #dedfce;
+  border: 1px solid var(--trait);
   border-radius: 10px;
 }
 .appointment-actions {
@@ -616,7 +616,7 @@ onMounted(() =>
   font-size: 12px;
 }
 .appointments article {
-  border-bottom: 1px solid #dedfce;
+  border-bottom: 1px solid var(--trait);
   padding: 16px 0;
 }
 .appointments button:disabled {
@@ -627,20 +627,20 @@ onMounted(() =>
 <style scoped>
 .booking-unavailable {
   padding: 22px;
-  background: #f4f0fc;
-  border: 1px solid #e7dff6;
+  background: var(--rose-pale);
+  border: 1px solid var(--trait);
   border-radius: 12px;
   margin: 22px 0;
-  color: #8a77aa;
+  color: var(--encre-claire);
 }
 .booking-unavailable strong {
   font-size: 14px;
-  color: #8770aa;
+  color: var(--encre-claire);
 }
 .booking-unavailable p {
   font-size: 12px;
   line-height: 1.8;
-  color: #9c8bb3;
+  color: var(--encre-claire);
   margin: 10px 0 16px;
 }
 .booking-history-toggle {
@@ -649,7 +649,7 @@ onMounted(() =>
 </style>
 <style scoped>
 .compact-booking > h3 {
-  color: #355274;
+  color: var(--encre-claire);
   font-size: 17px !important;
 }
 .compact-booking .friendly-slot {
@@ -679,7 +679,7 @@ onMounted(() =>
   margin-top: 16px;
 }
 .compact-booking > form.appointment-actions {
-  border-top: 1px solid #edf1f6;
+  border-top: 1px solid var(--trait);
   padding-top: 18px;
 }
 </style>
@@ -692,20 +692,20 @@ onMounted(() =>
 }
 .detail-person {
   padding: 20px;
-  background: #f2edfa;
+  background: var(--fond-fonce);
   border-radius: 15px;
   margin-bottom: 22px;
 }
 .detail-person strong {
   display: block;
   font-size: 17px;
-  color: #79608f;
+  color: var(--encre-claire);
 }
 .detail-person span {
   display: block;
   font-size: 12px;
   margin-top: 7px;
-  color: #9a86aa;
+  color: var(--encre-claire);
 }
 .appointment-detail dl {
   display: grid;
@@ -717,15 +717,15 @@ onMounted(() =>
   grid-template-columns: 110px 1fr;
   gap: 16px;
   padding: 14px 0;
-  border-bottom: 1px solid #eae4f0;
+  border-bottom: 1px solid var(--trait);
 }
 .appointment-detail dt {
   font-size: 11px;
-  color: #a18faa;
+  color: var(--encre-claire);
 }
 .appointment-detail dd {
   font-size: 12px;
-  color: #786483;
+  color: var(--encre-claire);
   line-height: 1.7;
   margin: 0;
 }
@@ -733,7 +733,7 @@ onMounted(() =>
   font-size: 11px;
 }
 .appointment-detail-mode > section {
-  border-top: 1px solid #e4dced;
+  border-top: 1px solid var(--trait);
   margin-top: 25px;
   padding-top: 15px;
 }
@@ -746,7 +746,7 @@ onMounted(() =>
 }
 .appointment-detail-mode h4 {
   font-size: 15px;
-  color: #816f94;
+  color: var(--encre-claire);
 }
 .appointment-detail-mode .booking-feedback {
   font-size: 12px;
@@ -762,8 +762,8 @@ onMounted(() =>
   display: inline-flex;
   padding: 5px 9px;
   border-radius: 7px;
-  background: #edf3fc;
-  color: #7893b6;
+  background: var(--rose-pale);
+  color: var(--encre-claire);
   font-size: 11px;
   line-height: 1.6;
 }
@@ -778,11 +778,11 @@ onMounted(() =>
 }
 .appointment-business-status.rescheduled,
 .appointment-business-status.report_due {
-  background: #f1ebfa;
-  color: #a089bc;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
 }
 .appointment-business-status.cancelled {
-  background: #f1eff4;
-  color: #a39aa9;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
 }
 </style>

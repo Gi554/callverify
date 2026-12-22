@@ -330,11 +330,11 @@ onMounted(load);
 
 <style scoped>
 section {
-  color: #465876;
+  color: var(--encre-claire);
 }
 article {
-  background: #f8faff;
-  border: 1px solid #e6edf8;
+  background: var(--fond);
+  border: 1px solid var(--trait);
   border-radius: 12px;
   padding: 18px;
   margin: 10px 0 20px;
@@ -345,7 +345,7 @@ h4 {
 p {
   font-size: 12px;
   line-height: 1.7;
-  color: #8290a6;
+  color: var(--encre-claire);
 }
 form {
   display: grid;
@@ -356,17 +356,17 @@ label {
   display: grid;
   gap: 8px;
   font-size: 12px;
-  color: #7988a2;
+  color: var(--encre-claire);
 }
 input,
 textarea,
 select {
   box-sizing: border-box;
   width: 100%;
-  border: 1px solid #dde6f2;
+  border: 1px solid var(--trait);
   border-radius: 9px;
   padding: 11px;
-  color: #415674;
+  color: var(--encre-claire);
   font: inherit;
 }
 textarea {

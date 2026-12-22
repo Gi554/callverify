@@ -649,10 +649,10 @@ onBeforeUnmount(() => {
 <style scoped>
 .prospects-board {
   padding: 28px;
-  background: #f6f7fb;
+  background: var(--fond);
   min-height: calc(100dvh - 78px);
   box-sizing: border-box;
-  color: #26364d;
+  color: var(--encre);
 }
 .prospects-heading {
   display: flex;
@@ -670,7 +670,7 @@ onBeforeUnmount(() => {
   padding: 12px 16px;
   border-radius: 12px;
   background: #fff;
-  border: 1px solid #cfe0ff;
+  border: 1px solid var(--trait);
 }
 .call-session > span {
   flex: 1 1 200px;
@@ -697,13 +697,13 @@ onBeforeUnmount(() => {
   display: inline-flex;
   padding: 3px;
   border-radius: 10px;
-  background: #eef1f6;
+  background: var(--fond-fonce);
 }
 .prospects-view-switch button {
   border: 0;
   border-radius: 8px;
   background: none;
-  color: #5b6b82;
+  color: var(--encre-claire);
   padding: 9px 15px;
   font-size: 12px;
   font-weight: 600;
@@ -711,24 +711,24 @@ onBeforeUnmount(() => {
 }
 .prospects-view-switch button.is-active {
   background: white;
-  color: #26364d;
+  color: var(--encre);
   box-shadow: 0 1px 4px #26364d18;
 }
 .prospects-heading span {
   font-size: 10px;
   letter-spacing: 1.3px;
-  color: #8a97ad;
+  color: var(--encre-claire);
   font-weight: 700;
 }
 .prospects-heading h1 {
   font-size: 26px;
   letter-spacing: -0.7px;
   margin: 8px 0;
-  color: #203249;
+  color: var(--encre);
 }
 .prospects-heading p {
   font-size: 13px;
-  color: #8693a5;
+  color: var(--encre-claire);
   margin: 0;
   line-height: 1.6;
 }
@@ -742,7 +742,7 @@ onBeforeUnmount(() => {
   display: flex !important;
   align-items: center;
   background: white;
-  border: 1px solid #e1e6f0;
+  border: 1px solid var(--trait);
   border-radius: 7px;
   padding-right: 12px;
 }
@@ -751,24 +751,24 @@ onBeforeUnmount(() => {
   background: none;
   border: 0;
   padding: 12px 30px 12px 13px;
-  color: #6d7b90;
+  color: var(--encre-claire);
   min-width: 170px;
   font-size: 12px;
 }
 .prospects-count {
   font-size: 11px;
-  color: #8794a7;
+  color: var(--encre-claire);
 }
 .prospects-toolbar form {
   display: flex;
   align-items: center;
   gap: 10px;
   background: white;
-  border: 1px solid #e1e6f0;
+  border: 1px solid var(--trait);
   border-radius: 7px;
   padding: 0 10px;
   margin-left: auto;
-  color: #94a0b1;
+  color: var(--encre-claire);
 }
 .prospects-toolbar input {
   border: 0 !important;
@@ -780,10 +780,10 @@ onBeforeUnmount(() => {
 .prospects-toolbar form button {
   background: none;
   border: 0;
-  border-left: 1px solid #edf0f5;
+  border-left: 1px solid var(--trait);
   padding: 8px 0 8px 10px;
   font-size: 11px;
-  color: #527fe0;
+  color: var(--encre);
   cursor: pointer;
 }
 .prospects-columns {
@@ -825,20 +825,20 @@ onBeforeUnmount(() => {
   font-weight: 600;
   margin: 0;
   flex: 1;
-  color: #5f6c83;
+  color: var(--encre-claire);
 }
 .prospect-column h2 small {
   display: block;
-  color: #9aa4b3;
+  color: var(--encre-claire);
   font-size: 10px;
   margin-top: 3px;
 }
 .column-count {
   font-size: 10px;
   padding: 4px 7px;
-  background: #f0f4fa;
+  background: var(--rose-pale);
   border-radius: 4px;
-  color: #78869b;
+  color: var(--encre-claire);
 }
 .prospect-stack {
   display: flex;
@@ -851,7 +851,7 @@ onBeforeUnmount(() => {
 }
 .prospects-board .prospect-column .prospect-card {
   margin: 0 !important;
-  border: 1px solid #edf0f5 !important;
+  border: 1px solid var(--trait) !important;
   border-radius: 8px !important;
   background: #fff;
   padding: 17px !important;
@@ -862,7 +862,7 @@ onBeforeUnmount(() => {
   display: block;
   font-size: 13px;
   font-weight: 600;
-  color: #2d3b50;
+  color: var(--encre);
   text-align: left;
   border: 0;
   background: none;
@@ -872,21 +872,21 @@ onBeforeUnmount(() => {
   overflow-wrap: anywhere;
 }
 .prospect-title:hover {
-  color: #4378d8;
+  color: var(--encre);
 }
 .prospect-updated {
   display: block;
-  color: #9aa3b2;
+  color: var(--encre-claire);
   font-size: 10px !important;
   margin: 7px 0 14px !important;
 }
 .prospect-phone {
-  border-top: 1px solid #f0f2f6;
+  border-top: 1px solid var(--trait);
   padding-top: 12px;
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #8a95a7;
+  color: var(--encre-claire);
   font-size: 11px;
 }
 .prospect-phone > svg {
@@ -909,8 +909,8 @@ onBeforeUnmount(() => {
   height: 27px;
   border: 0;
   border-radius: 6px;
-  background: #f1f4fa;
-  color: #8593ac;
+  background: var(--rose-pale);
+  color: var(--encre-claire);
   cursor: pointer;
 }
 .number-actions button.phone-button {
@@ -924,7 +924,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #8a95a7;
+  color: var(--encre-claire);
   font-size: 11px;
   margin: 9px 0 14px !important;
 }
@@ -939,13 +939,13 @@ onBeforeUnmount(() => {
   display: inline-block;
   border-radius: 4px;
   background: color-mix(in srgb, var(--stage-tone) 14%, white);
-  color: #68768d;
+  color: var(--encre-claire);
   padding: 5px 8px;
   font-size: 10px;
 }
 .board-empty {
   font-size: 12px;
-  color: #a1aabc;
+  color: var(--encre-claire);
   text-align: center;
   padding: 24px 10px;
 }
@@ -965,7 +965,7 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: 15px;
   box-shadow: 0 22px 100px #15274244;
-  color: #26364d;
+  color: var(--encre);
   overflow: auto;
 }
 .prospect-dialog::backdrop {
@@ -977,7 +977,7 @@ onBeforeUnmount(() => {
   border-radius: 0;
 }
 .prospects-board button:focus-visible {
-  outline: 3px solid #b3cbf8;
+  outline: 3px solid var(--trait);
   outline-offset: 2px;
 }
 @media (max-width: 720px) {
@@ -1017,7 +1017,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #536b91;
+  color: var(--encre-claire);
 }
 </style>
 <style scoped>
@@ -1052,10 +1052,10 @@ onBeforeUnmount(() => {
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
-  color: #8190a7;
+  color: var(--encre-claire);
 }
 .prospects-board .stage-filter:focus-within {
-  outline: 3px solid #81b3ed;
+  outline: 3px solid var(--encre);
   outline-offset: 2px;
 }
 .prospects-board .prospects-toolbar .stage-filter select:focus-visible {
@@ -1105,7 +1105,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #536b91;
+  color: var(--encre-claire);
 }
 </style>
 

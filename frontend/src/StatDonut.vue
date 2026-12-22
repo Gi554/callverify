@@ -64,14 +64,14 @@ const share = (value: number) =>
   gap: 14px;
   align-content: start;
   padding: 18px;
-  border: 1px solid #e6e9f0;
+  border: 1px solid var(--trait);
   border-radius: 14px;
   background: white;
 }
 .donut-card h3 {
   margin: 0;
   font-size: 15px;
-  color: #101828;
+  color: var(--encre);
 }
 .donut {
   position: relative;
@@ -100,10 +100,10 @@ const share = (value: number) =>
 }
 .donut-center strong {
   font-size: 24px;
-  color: #2f6fed;
+  color: var(--encre);
 }
 .donut-center span {
-  color: #667085;
+  color: var(--encre-claire);
   font-size: 11px;
 }
 .donut-card ul {
@@ -113,7 +113,7 @@ const share = (value: number) =>
   padding: 0;
   list-style: none;
   font-size: 12px;
-  color: #475467;
+  color: var(--encre-claire);
 }
 .donut-card li {
   display: flex;
@@ -128,7 +128,7 @@ const share = (value: number) =>
 }
 .donut-card li b {
   margin-left: auto;
-  color: #101828;
+  color: var(--encre);
   font-weight: 600;
   white-space: nowrap;
 }

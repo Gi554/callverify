@@ -328,13 +328,13 @@ onMounted(load);
 }
 .extensions-head h3 {
   margin: 0;
-  color: #101828;
+  color: var(--encre);
   font-size: 18px;
 }
 .extensions-head p {
   max-width: 640px;
   margin: 6px 0 0;
-  color: #475467;
+  color: var(--encre-claire);
   font-size: 14px;
 }
 .extensions-count {
@@ -366,10 +366,10 @@ onMounted(load);
   align-items: center;
   gap: 8px;
   padding: 0 12px;
-  border: 1px solid #d0d5dd;
+  border: 1px solid var(--trait);
   border-radius: 10px;
   background: white;
-  color: #667085;
+  color: var(--encre-claire);
 }
 .extensions .extensions-search input {
   flex: 1;
@@ -383,7 +383,7 @@ onMounted(load);
 }
 .extensions-hint {
   margin: 0;
-  color: #475467;
+  color: var(--encre-claire);
   font-size: 13px;
 }
 .extensions-hint.warning {
@@ -408,7 +408,7 @@ onMounted(load);
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid #e6e9f0;
+  border: 1px solid var(--trait);
   border-radius: 14px;
   background: white;
   overflow: hidden;
@@ -419,7 +419,7 @@ onMounted(load);
   align-items: center;
   gap: 12px 16px;
   padding: 14px 18px;
-  border-top: 1px solid #eef1f5;
+  border-top: 1px solid var(--trait);
 }
 .extension-row:first-child {
   border-top: 0;
@@ -437,14 +437,14 @@ onMounted(load);
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #eef4ff;
-  color: #3538cd;
+  background: var(--rose-pale);
+  color: var(--encre);
   font-size: 13px;
   font-weight: 700;
 }
 .extension-person strong {
   display: block;
-  color: #101828;
+  color: var(--encre);
   overflow-wrap: anywhere;
 }
 .extension-person small {
@@ -454,7 +454,7 @@ onMounted(load);
   color: #067647;
 }
 .extension-person small.off {
-  color: #98a2b3;
+  color: var(--encre-claire);
 }
 .extension-value {
   display: grid;
@@ -467,17 +467,17 @@ onMounted(load);
   gap: 6px;
   padding: 4px 10px;
   border-radius: 8px;
-  background: #eff8ff;
-  color: #175cd3;
+  background: var(--rose-pale);
+  color: var(--encre);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .extension-empty {
-  color: #98a2b3;
+  color: var(--encre-claire);
   font-size: 13px;
 }
 .extension-status {
-  color: #475467;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .extension-actions {
@@ -503,7 +503,7 @@ button.primary.danger {
   gap: 12px;
   padding: 14px;
   border-radius: 12px;
-  background: #f5f8ff;
+  background: var(--rose-pale);
 }
 .extension-confirm {
   align-items: center;
@@ -515,7 +515,7 @@ button.primary.danger {
 .extension-editor label {
   display: grid;
   gap: 4px;
-  color: #344054;
+  color: var(--encre);
   font-size: 13px;
   font-weight: 600;
 }
@@ -535,14 +535,14 @@ button.primary.danger {
 }
 .extensions-empty {
   padding: 24px;
-  color: #667085;
+  color: var(--encre-claire);
   text-align: center;
 }
 .extensions-pages {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #475467;
+  color: var(--encre-claire);
   font-size: 13px;
 }
 .extensions-pages span {
@@ -551,13 +551,13 @@ button.primary.danger {
 .extensions-advanced {
   padding: 12px 16px;
   border-radius: 12px;
-  background: #f6f8fb;
-  color: #475467;
+  background: var(--fond);
+  color: var(--encre-claire);
   font-size: 13px;
 }
 .extensions-advanced summary {
   cursor: pointer;
-  color: #344054;
+  color: var(--encre);
   font-weight: 600;
 }
 @media (max-width: 720px) {

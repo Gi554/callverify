@@ -143,7 +143,7 @@ form {
 }
 select {
   padding: 12px;
-  border: 1px solid #dedfce;
+  border: 1px solid var(--trait);
   border-radius: 8px;
 }
 input[type='checkbox'] {

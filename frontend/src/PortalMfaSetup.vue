@@ -132,13 +132,13 @@ onMounted(start);
   display: grid;
   place-items: center;
   padding: 28px 18px;
-  background: #f6f5ed;
+  background: var(--fond-fonce);
 }
 .portal-mfa-card {
   width: min(100%, 560px);
   box-sizing: border-box;
   padding: 34px;
-  border: 1px solid #e3e3d8;
+  border: 1px solid var(--trait);
   border-radius: 22px;
   background: #fff;
   box-shadow: 0 16px 46px #20271e12;
@@ -149,24 +149,24 @@ onMounted(start);
   width: 48px;
   height: 48px;
   border-radius: 15px;
-  background: #edf0dc;
-  color: #53661c;
+  background: var(--fond-fonce);
+  color: var(--encre);
 }
 .portal-mfa-eyebrow {
   margin: 22px 0 8px;
-  color: #69715a;
+  color: var(--encre-claire);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.12em;
 }
 .portal-mfa-card h1 {
   margin: 0;
-  color: #20271e;
+  color: var(--encre);
   font-size: clamp(23px, 5vw, 30px);
   line-height: 1.2;
 }
 .portal-mfa-lead {
-  color: #62685d;
+  color: var(--encre-claire);
   line-height: 1.6;
 }
 .portal-mfa-enrollment {
@@ -179,7 +179,7 @@ onMounted(start);
   width: 210px;
   height: 210px;
   padding: 10px;
-  border: 1px solid #e3e3d8;
+  border: 1px solid var(--trait);
   border-radius: 12px;
   background: white;
 }
@@ -188,11 +188,11 @@ onMounted(start);
   padding: 15px;
   box-sizing: border-box;
   border-radius: 12px;
-  background: #f8f8f4;
+  background: var(--fond);
 }
 .portal-mfa-manual p {
   margin: 7px 0;
-  color: #62685d;
+  color: var(--encre-claire);
   line-height: 1.5;
 }
 .portal-mfa-manual code {
@@ -208,7 +208,7 @@ onMounted(start);
   box-sizing: border-box;
   width: 100%;
   padding: 12px;
-  border: 1px solid #c9cebd;
+  border: 1px solid var(--trait-champ);
   border-radius: 10px;
   font: inherit;
   font-size: 20px;
@@ -232,9 +232,9 @@ onMounted(start);
   width: 100%;
   padding: 16px 16px 16px 38px;
   box-sizing: border-box;
-  border: 1px solid #e3e3d8;
+  border: 1px solid var(--trait);
   border-radius: 12px;
-  background: #f8f8f4;
+  background: var(--fond);
   font-family: ui-monospace, monospace;
 }
 .portal-mfa-success {
@@ -242,7 +242,7 @@ onMounted(start);
   align-items: center;
   gap: 8px;
   margin: 20px 0;
-  color: #36520d;
+  color: var(--encre);
   font-weight: 700;
 }
 .portal-mfa-error {
@@ -251,7 +251,7 @@ onMounted(start);
 .portal-mfa-loading,
 .portal-mfa-footnote {
   margin-top: 22px;
-  color: #69715a;
+  color: var(--encre-claire);
   font-size: 13px;
 }
 @media (max-width: 480px) {

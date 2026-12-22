@@ -1428,10 +1428,10 @@ onMounted(async () => {
   width: 100%;
   min-height: 40px;
   padding: 0.5rem 0.65rem;
-  border: 1px solid #d7dbe3;
+  border: 1px solid var(--trait);
   border-radius: 8px;
   background: #fff;
-  color: #20271e;
+  color: var(--encre);
 }
 .portal-support-search,
 .portal-support-switch-actions {
@@ -1449,15 +1449,15 @@ onMounted(async () => {
 }
 .amx-root {
   min-height: 100vh;
-  background: #f6f5ed;
-  color: #20271e;
+  background: var(--fond-fonce);
+  color: var(--encre);
 }
 .amx-header {
   height: 86px;
   display: flex;
   align-items: center;
   gap: 25px;
-  border-bottom: 1px solid #e6e5d9;
+  border-bottom: 1px solid var(--trait);
   padding: 0 6vw;
 }
 .amx-brand {
@@ -1466,16 +1466,16 @@ onMounted(async () => {
   align-items: center;
   font-size: 26px;
   font-weight: 800;
-  color: #303d20;
+  color: var(--encre);
   text-decoration: none;
 }
 .amx-brand span {
   font-size: 12px;
   letter-spacing: 2px;
-  color: #7c806d;
+  color: var(--encre-claire);
 }
 .amx-header-note {
-  color: #7c806d;
+  color: var(--encre-claire);
   font-size: 13px;
   flex: 1;
 }
@@ -1499,7 +1499,7 @@ onMounted(async () => {
   margin: 10px 0 15px;
 }
 .amx-eyebrow {
-  color: #777f65;
+  color: var(--encre-claire);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.8px;
@@ -1511,9 +1511,9 @@ onMounted(async () => {
 .crm-legacy-link {
   margin-top: 26px;
   padding: 16px;
-  border-top: 1px solid #e5e8dc;
+  border-top: 1px solid var(--trait);
   font-size: 12px;
-  color: #7b876b;
+  color: var(--encre-claire);
 }
 .crm-legacy-link summary {
   cursor: pointer;
@@ -1535,16 +1535,16 @@ onMounted(async () => {
 }
 .amx-root input {
   padding: 13px 15px;
-  border: 1px solid #dedfce;
+  border: 1px solid var(--trait);
   border-radius: 11px;
   background: #fff;
   width: 100%;
-  color: #20271e;
+  color: var(--encre);
 }
 .amx-footnote,
 .amx-footer {
   font-size: 12px;
-  color: #868c77;
+  color: var(--encre-claire);
   line-height: 1.7;
 }
 .amx-footnote {
@@ -1566,7 +1566,7 @@ onMounted(async () => {
   font-size: 32px;
 }
 .amx-count span {
-  color: #777f65;
+  color: var(--encre-claire);
 }
 .amx-contact-form {
   display: grid;

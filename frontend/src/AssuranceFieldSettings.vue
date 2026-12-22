@@ -242,13 +242,13 @@ onMounted(load);
   justify-self: start;
   padding: 3px;
   border-radius: 10px;
-  background: #eef1f6;
+  background: var(--fond-fonce);
 }
 .settings-tabs button {
   border: 0;
   border-radius: 8px;
   background: none;
-  color: #5b6b82;
+  color: var(--encre-claire);
   padding: 9px 16px;
   font-size: 13px;
   font-weight: 600;
@@ -256,7 +256,7 @@ onMounted(load);
 }
 .settings-tabs button.is-active {
   background: white;
-  color: #1f2f45;
+  color: var(--encre);
   box-shadow: 0 1px 4px #1f2f4518;
 }
 .business-settings :deep(.settings-block) {
@@ -269,7 +269,7 @@ onMounted(load);
 }
 .business-settings :deep(.settings-hint) {
   margin: 0;
-  color: #6b7686;
+  color: var(--encre-claire);
   font-size: 13px;
 }
 .business-settings :deep(.settings-error) {
@@ -291,15 +291,15 @@ onMounted(load);
   align-items: start;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px solid #e3e7ee;
+  border: 1px solid var(--trait);
   border-radius: 12px;
   background: white;
 }
 .business-settings :deep(.settings-list > li.inactive) {
-  background: #f8f9fb;
+  background: var(--fond);
 }
 .business-settings :deep(.settings-list > li.inactive input:not([type='checkbox'])) {
-  color: #6b7686;
+  color: var(--encre-claire);
 }
 .business-settings :deep(.position) {
   display: grid;
@@ -307,8 +307,8 @@ onMounted(load);
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #eef1f6;
-  color: #5b6b82;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
   font-size: 12px;
   font-weight: 700;
 }
@@ -327,12 +327,12 @@ onMounted(load);
 .business-settings :deep(.settings-main textarea),
 .business-settings :deep(.settings-save input) {
   padding: 9px 10px;
-  border: 1px solid #dfe4ec;
+  border: 1px solid var(--trait);
   border-radius: 8px;
   background: white;
 }
 .business-settings :deep(.settings-key) {
-  color: #8a96a8;
+  color: var(--encre-claire);
   font-family: ui-monospace, monospace;
   font-size: 11px;
 }
@@ -346,7 +346,7 @@ onMounted(load);
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #3d4b60;
+  color: var(--encre-claire);
   white-space: nowrap;
 }
 .business-settings :deep(.switch input) {
@@ -363,7 +363,7 @@ onMounted(load);
   border: 0;
   box-shadow: none;
   border-radius: 99px;
-  background: #cfd6e0;
+  background: var(--trait-champ);
   cursor: pointer;
   transition: background 0.15s;
 }
@@ -397,10 +397,10 @@ onMounted(load);
   place-items: center;
   width: 30px;
   height: 30px;
-  border: 1px solid #dfe4ec;
+  border: 1px solid var(--trait);
   border-radius: 8px;
   background: white;
-  color: #5b6b82;
+  color: var(--encre-claire);
   cursor: pointer;
 }
 .business-settings :deep(button.icon:disabled) {
@@ -415,7 +415,7 @@ onMounted(load);
 }
 .business-settings :deep(.settings-empty) {
   display: block;
-  color: #6b7686;
+  color: var(--encre-claire);
   text-align: center;
 }
 .business-settings :deep(.settings-save) {
@@ -426,10 +426,10 @@ onMounted(load);
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  border: 1px solid #e3e7ee;
+  border: 1px solid var(--trait);
   border-radius: 12px;
-  background: #f8f9fb;
-  color: #6b7686;
+  background: var(--fond);
+  color: var(--encre-claire);
   font-size: 13px;
 }
 .business-settings :deep(.settings-save.dirty) {
@@ -443,8 +443,8 @@ onMounted(load);
 .settings-notes {
   padding: 12px 16px;
   border-radius: 12px;
-  background: #f6f8fb;
-  color: #5b6b82;
+  background: var(--fond);
+  color: var(--encre-claire);
   font-size: 13px;
 }
 .settings-notes summary {
@@ -453,7 +453,7 @@ onMounted(load);
   gap: 6px;
   cursor: pointer;
   font-weight: 600;
-  color: #1f2f45;
+  color: var(--encre);
 }
 @media (max-width: 700px) {
   .business-settings :deep(.settings-list > li) {

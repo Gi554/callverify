@@ -174,7 +174,7 @@ onMounted(load);
 </template>
 <style scoped>
 .advisor-prospects {
-  color: #27384f;
+  color: var(--encre);
   padding: 24px;
 }
 .advisor-prospects header {
@@ -189,12 +189,12 @@ onMounted(load);
 }
 .advisor-prospects header p,
 .advisor-prospects .muted {
-  color: #718099;
+  color: var(--encre-claire);
 }
 .advisor-prospects .eyebrow {
   font-size: 11px;
   font-weight: 700;
-  color: #7c68c8;
+  color: var(--encre);
   letter-spacing: 2px;
 }
 .advisor-prospects button {
@@ -203,10 +203,10 @@ onMounted(load);
   justify-content: center;
   gap: 7px;
   padding: 10px 14px;
-  border: 1px solid #dbe3f0;
+  border: 1px solid var(--trait);
   border-radius: 9px;
   background: white;
-  color: #3058a0;
+  color: var(--encre);
   cursor: pointer;
 }
 .advisor-prospects button:disabled {
@@ -223,25 +223,25 @@ onMounted(load);
   gap: 10px;
   padding: 24px;
   border-radius: 18px;
-  background: #eaf1ff;
+  background: var(--rose-pale);
 }
 .prospect-counters article.mint {
   background: #e7f5ee;
 }
 .prospect-counters article.lavender {
-  background: #f0eafb;
+  background: var(--fond-fonce);
 }
 .prospect-counters strong {
   font-size: 34px;
 }
 .prospect-counters small {
-  color: #64758c;
+  color: var(--encre-claire);
 }
 .count-rule {
   margin: 20px 0;
   font-size: 12px;
   line-height: 1.7;
-  color: #6b7d94;
+  color: var(--encre-claire);
 }
 .advisor-prospects .prospect-search {
   display: flex;
@@ -254,7 +254,7 @@ onMounted(load);
   gap: 9px;
   align-items: center;
   background: white;
-  border: 1px solid #dbe3f0;
+  border: 1px solid var(--trait);
   border-radius: 9px;
   padding: 0 13px;
 }
@@ -266,11 +266,11 @@ onMounted(load);
 }
 .prospect-search span {
   margin-left: auto;
-  color: #718099;
+  color: var(--encre-claire);
 }
 .prospect-table {
   overflow-x: auto;
-  border: 1px solid #e2e8f1;
+  border: 1px solid var(--trait);
   border-radius: 12px;
   background: white;
 }
@@ -280,14 +280,14 @@ onMounted(load);
 }
 .prospect-table th {
   text-align: left;
-  background: #f7f9fd;
-  color: #6c7d92;
+  background: var(--fond);
+  color: var(--encre-claire);
   font-weight: 500;
 }
 .prospect-table td,
 .prospect-table th {
   padding: 16px;
-  border-bottom: 1px solid #eef1f6;
+  border-bottom: 1px solid var(--trait);
 }
 .attendance {
   display: inline-block;
@@ -295,7 +295,7 @@ onMounted(load);
   text-align: center;
   padding: 6px;
   border-radius: 8px;
-  background: #f1f3f8;
+  background: var(--fond);
 }
 .attendance.done {
   color: #277454;
@@ -310,7 +310,7 @@ onMounted(load);
 }
 .advisor-prospects footer span {
   margin-right: auto;
-  color: #718099;
+  color: var(--encre-claire);
 }
 @media (max-width: 760px) {
   .advisor-prospects {
@@ -351,7 +351,7 @@ onMounted(load);
   .prospect-table tr {
     margin-bottom: 10px;
     padding: 12px 14px;
-    border: 1px solid #e2e8f1;
+    border: 1px solid var(--trait);
     border-radius: 12px;
     background: white;
   }
@@ -368,7 +368,7 @@ onMounted(load);
   .prospect-table td[data-label]::before {
     content: attr(data-label);
     flex-shrink: 0;
-    color: #6c7d92;
+    color: var(--encre-claire);
     font-size: 12px;
   }
   .prospect-table td:first-child {

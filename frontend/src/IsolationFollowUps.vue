@@ -246,7 +246,7 @@ onMounted(() => {
   display: grid;
   gap: 8px;
   font-size: 12px;
-  color: #75819b;
+  color: var(--encre-claire);
 }
 .isolation-followups input,
 .isolation-followups select,
@@ -254,11 +254,11 @@ onMounted(() => {
   width: 100%;
   box-sizing: border-box;
   padding: 11px;
-  border: 1px solid #e0e6f0;
+  border: 1px solid var(--trait);
   background: #fff;
   border-radius: 9px;
   font: inherit;
-  color: #3d516f;
+  color: var(--encre-claire);
 }
 .isolation-followups textarea {
   min-height: 110px;
@@ -266,10 +266,10 @@ onMounted(() => {
 .isolation-followups p {
   font-size: 12px;
   line-height: 1.7;
-  color: #7a889c;
+  color: var(--encre-claire);
 }
 .isolation-followups h4 {
   font-size: 16px;
-  color: #455677;
+  color: var(--encre-claire);
 }
 </style>

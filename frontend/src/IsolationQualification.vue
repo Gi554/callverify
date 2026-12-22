@@ -520,27 +520,27 @@ onMounted(load);
 .qualification-tabs {
   display: flex;
   gap: 24px;
-  border-bottom: 1px solid #dce4ee;
+  border-bottom: 1px solid var(--trait);
   padding: 0 20px;
 }
 .qualification-tabs button {
   background: transparent;
   border: 0;
   padding: 15px 1px 12px;
-  color: #64748b;
+  color: var(--encre-claire);
   font-weight: 650;
   cursor: pointer;
 }
 .qualification-tabs button.active {
-  color: #1676d2;
-  border-bottom: 3px solid #1685e5;
+  color: var(--encre);
+  border-bottom: 3px solid var(--encre);
 }
 .qualification-intro {
   display: flex;
   gap: 8px;
   align-items: center;
-  background: #eff6ff;
-  color: #37536f;
+  background: var(--rose-pale);
+  color: var(--encre-claire);
   padding: 12px 20px;
   margin: 0;
   font-size: 13px;
@@ -550,13 +550,13 @@ onMounted(load);
   justify-content: flex-end;
   gap: 10px;
   padding: 18px 20px;
-  border-bottom: 1px solid #edf1f6;
+  border-bottom: 1px solid var(--trait);
 }
 .search {
   display: flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid #d9e1eb;
+  border: 1px solid var(--trait);
   border-radius: 5px;
   padding: 0 9px;
   min-width: 250px;
@@ -572,8 +572,8 @@ onMounted(load);
   grid-template-columns: 1.2fr 1fr 150px auto;
   gap: 12px;
   padding: 18px 20px;
-  background: #f7f9fc;
-  border-bottom: 1px solid #e2e9f2;
+  background: var(--fond);
+  border-bottom: 1px solid var(--trait);
 }
 .new-campaign label,
 .import-panel label,
@@ -582,12 +582,12 @@ onMounted(load);
   gap: 6px;
   font-size: 12px;
   font-weight: 650;
-  color: #526579;
+  color: var(--encre-claire);
 }
 .new-campaign input,
 .import-panel input,
 .import-panel select {
-  border: 1px solid #d5dfeb;
+  border: 1px solid var(--trait);
   border-radius: 5px;
   padding: 9px;
   background: white;
@@ -605,20 +605,20 @@ onMounted(load);
   text-transform: none;
   font-size: 11px;
   font-weight: 650;
-  color: #718096;
-  background: #f6f9fc;
+  color: var(--encre-claire);
+  background: var(--fond);
   padding: 13px 20px;
-  border-bottom: 1px solid #dfe7f0;
+  border-bottom: 1px solid var(--trait);
 }
 .qualification-table td {
   padding: 14px 20px;
-  border-bottom: 1px solid #edf1f5;
+  border-bottom: 1px solid var(--trait);
   font-size: 13px;
   vertical-align: middle;
 }
 .qualification-table small {
   display: block;
-  color: #8291a3;
+  color: var(--encre-claire);
   margin-top: 4px;
 }
 .actions {
@@ -627,14 +627,14 @@ onMounted(load);
 .text-button {
   border: 0;
   background: transparent;
-  color: #1474d3;
+  color: var(--encre);
   padding: 5px;
   cursor: pointer;
   font-weight: 650;
   text-decoration: none;
 }
 .text-button:disabled {
-  color: #9da9b7;
+  color: var(--encre-claire);
   cursor: not-allowed;
 }
 .progress {
@@ -642,20 +642,20 @@ onMounted(load);
   width: 150px;
   height: 4px;
   border-radius: 4px;
-  background: #e3eaf3;
+  background: var(--fond-fonce);
   margin-top: 7px;
 }
 .progress i {
   display: block;
   height: 100%;
-  background: #2196e5;
+  background: var(--encre);
   border-radius: 4px;
 }
 .import-panel {
   max-width: 720px;
   margin: 28px auto;
   padding: 28px;
-  border: 1px solid #dce5ef;
+  border: 1px solid var(--trait);
   border-radius: 8px;
   display: grid;
   gap: 18px;
@@ -667,12 +667,12 @@ onMounted(load);
   margin: 0;
 }
 .import-panel p {
-  color: #65758a;
+  color: var(--encre-claire);
   margin: 0;
   font-size: 13px;
 }
 .busy-indicator {
-  color: #2467a8;
+  color: var(--encre);
   font-weight: 600;
   animation: isolation-pulse 1.2s ease-in-out infinite;
 }
@@ -690,8 +690,8 @@ onMounted(load);
   min-width: 0;
 }
 .preview {
-  color: #526579;
-  background: #f5f8fc;
+  color: var(--encre-claire);
+  background: var(--fond);
   padding: 11px;
   overflow: auto;
   font-size: 12px;
@@ -731,8 +731,8 @@ onMounted(load);
   color: #9c6c16;
 }
 .crm-badge.neutral {
-  background: #edf2f7;
-  color: #586a80;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
 }
 @media (max-width: 800px) {
   .new-campaign {
