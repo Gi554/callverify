@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { CalendarDays, Check, FilePenLine, Phone, Save, UserRound } from 'lucide-vue-next';
+import { Check, FilePenLine, Save, UserRound } from 'lucide-vue-next';
+import FicheTete from './FicheTete.vue';
 import AssuranceQualificationSnapshot from './AssuranceQualificationSnapshot.vue';
 
 const props = defineProps<{
@@ -196,19 +197,19 @@ onMounted(load);
 
 <template>
   <section class="advisor-detail" :aria-busy="busy">
-    <div v-if="appointment" class="advisor-summary">
-      <span class="summary-icon"><CalendarDays :size="24" /></span>
-      <div>
-        <strong>{{ stamp(appointment.starts_at) }}</strong>
-        <small>{{ appointment.timezone }} · {{ appointment.advisor.name }}</small>
-        <small v-if="appointment.meeting_type">{{
+    <FicheTete
+      v-if="appointment"
+      :when="stamp(appointment.starts_at)"
+      :name="appointment.contact.name || client?.name || 'Fiche client'"
+      :phone="appointment.contact.phone"
+      ><p v-if="appointment.meeting_type">
+        {{
           appointment.meeting_type === 'video'
             ? 'Rendez-vous par vidéoconférence'
             : 'Rendez-vous par appel téléphonique'
-        }}</small>
-        <span><Phone :size="13" /> {{ appointment.contact.phone }}</span>
-      </div>
-    </div>
+        }}
+      </p></FicheTete
+    >
     <nav aria-label="Dossier du rendez-vous" class="advisor-tabs">
       <button :class="{ active: tab === 'client' }" @click="tab = 'client'">
         <UserRound :size="16" />Fiche client
@@ -446,38 +447,11 @@ onMounted(load);
 .advisor-detail {
   color: var(--encre);
 }
-.advisor-detail .advisor-summary {
-  display: flex;
-  gap: 14px;
-  padding: 20px;
-  background: var(--rose-pale);
-  border-radius: 16px;
-  margin-bottom: 20px;
-}
-.advisor-detail .summary-icon {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
-  background: #fff;
-  color: var(--encre);
-  flex-shrink: 0;
-}
-.advisor-detail .advisor-summary strong,
-.advisor-detail .advisor-summary small,
-.advisor-detail .advisor-summary span:not(.summary-icon) {
-  display: block;
-}
-.advisor-detail .advisor-summary small {
-  margin: 5px 0 9px;
-  color: var(--encre-claire);
-}
 .advisor-detail .advisor-tabs {
   display: flex;
   gap: 5px;
   border-bottom: 1px solid var(--trait);
-  margin-bottom: 24px;
+  margin: 26px 0 24px;
   flex-wrap: wrap;
 }
 .advisor-detail .advisor-tabs button {
@@ -493,7 +467,7 @@ onMounted(load);
 .advisor-detail .advisor-tabs button.active {
   background: var(--rose-pale);
   color: var(--encre);
-  box-shadow: inset 0 -3px #326ef0;
+  box-shadow: inset 0 -3px var(--rouge);
 }
 .advisor-detail .advisor-section-title h3 {
   margin: 0 0 7px;
@@ -551,8 +525,8 @@ onMounted(load);
 }
 .advisor-detail .answer-group label.chosen {
   border-color: var(--encre);
-  background: var(--rose-pale);
-  color: var(--encre);
+  background: var(--encre);
+  color: #fff;
 }
 .advisor-detail .answer-group small {
   display: block;

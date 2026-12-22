@@ -12,8 +12,8 @@
 | Menu et cadre du CRM | Fait |
 | Pages du setter, Isolation et Assurance (accueil, prospects, appel, rendez-vous, tâches, chiffres) | Fait, à essayer avec un vrai compte |
 | Fiche prospect en plein écran, Isolation et Assurance | Fait, à essayer avec un vrai appel |
-| Pages du représentant et du client Isolation | À faire |
-| Pages du conseiller Assurance | À faire |
+| Pages du représentant et du client Isolation | Livré dans staging : visites du jour et résultats attendus, fiche à côté de la liste, résultat saisi avec de gros boutons, fiches clients avec leur histoire. À essayer avec un vrai compte |
+| Pages du conseiller Assurance | Livré dans staging : rendez-vous du jour, prospects et objectif restant, fiche à côté de la liste. Calendrier, agenda et export restent accessibles depuis l’accueil. À essayer avec un vrai compte |
 | Administrateur : accueil du jour, équipe, points à régler et attribution des lots | Livré dans staging (PR 449) |
 | Administrateur : rendez-vous de la semaine avec filtre par setter | Livré dans staging (PR 450) |
 | Administrateur : équipe, comparaison des setters, rapports et heures d’appel | Livré dans staging |

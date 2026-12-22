@@ -32,6 +32,7 @@ import AssuranceAgreementAlerts from './AssuranceAgreementAlerts.vue';
 import AssuranceAssignments from './AssuranceAssignments.vue';
 import CrmAppointmentsCalendar from './CrmAppointmentsCalendar.vue';
 import AssuranceAppointments from './AssuranceAppointments.vue';
+import AssuranceAdvisorDay from './AssuranceAdvisorDay.vue';
 import AssuranceAdvisorProspects from './AssuranceAdvisorProspects.vue';
 import IsolationVisits from './IsolationVisits.vue';
 import IsolationTasksBoard from './IsolationTasksBoard.vue';
@@ -1266,8 +1267,15 @@ onMounted(async () => {
                       v-else-if="assuranceModule === 'fields' && role === 'administrator'"
                       :request="assurance"
                     />
+                    <AssuranceAdvisorDay
+                      v-else-if="role === 'advisor'"
+                      :appointment-id="appointmentFocus"
+                      :request="assurance"
+                      :portal="portal"
+                      :username="user.username"
+                    />
                     <CrmAppointmentsCalendar
-                      v-else-if="['setter', 'administrator', 'advisor'].includes(role)"
+                      v-else-if="['setter', 'administrator'].includes(role)"
                       workspace="assurance"
                       :appointment-id="appointmentFocus"
                       :request="assurance"
