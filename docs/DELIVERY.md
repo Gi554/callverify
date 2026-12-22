@@ -18,7 +18,8 @@
 | Administrateur : rendez-vous de la semaine avec filtre par setter | Livré dans staging (PR 450) |
 | Administrateur : équipe, comparaison des setters, rapports et heures d’appel | Livré dans staging |
 | Administrateur : dossiers clients, affectations, mandats, paramètres métier, alertes, journal et recherche ; page « Mes conseillers » du setter | Livré dans staging (PR 454 et suivante). À essayer avec un vrai compte |
-| Mon compte, fenêtres secondaires, super administration, relances et agenda du représentant, calendrier mensuel | À faire : couleurs communes seulement |
+| Mon compte, connexion des agendas, double authentification et contenu des fenêtres latérales | Livré dans staging. Les confirmations du navigateur (« Quitter sans enregistrer ? ») restent inchangées. À essayer avec un vrai compte |
+| Super administration, invitation et mot de passe oublié, relances et agenda du représentant, calendrier mensuel | À faire : couleurs communes seulement |
 | Site de présentation et pages légales | À faire |
 | Logo définitif et icône du navigateur | À choisir |
 

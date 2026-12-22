@@ -78,7 +78,7 @@ test('the Isolation client sees the field, empty by default, and saves a number'
   const f = fixture({ available: true, mobile: '' })
   try {
     await flush()
-    assert.match(text(f.root), /Numéro mobile pour les rappels/)
+    assert.match(text(f.root), /Rappels par SMS/)
     const form = all(f.root).find((n) => n.tag === 'form')
     await form.props.onSubmit({ preventDefault() {} })
     await flush()

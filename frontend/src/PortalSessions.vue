@@ -24,30 +24,34 @@ async function revoke() {
 }
 </script>
 <template>
-  <section>
-    <h3>Déconnecter mes autres appareils</h3>
-    <p>
-      Cette action concerne toutes vos autres sessions du portail Orvia, dans les deux espaces.
-      Confirmez avec votre mot de passe actuel ; cette session reste ouverte.
-    </p>
-    <p v-if="error" role="alert">{{ error }}</p>
-    <p v-if="message" role="status">{{ message }}</p>
-    <form @submit.prevent="revoke">
-      <fieldset :disabled="busy">
-        <label
-          >Mot de passe actuel<input
-            v-model="password"
-            type="password"
-            autocomplete="current-password"
-            required
-            maxlength="256" /></label
-        ><button class="secondary">Confirmer la déconnexion des autres sessions</button>
-      </fieldset>
-    </form>
-    <p>
-      Les autorisations métier déjà délivrées peuvent rester valides deux minutes. Les requêtes déjà
-      en cours et la session de l’application historique ne sont pas interrompues. Si la connexion
-      est perdue pendant cette action, reconnectez-vous.
-    </p>
+  <section class="compte-ligne">
+    <div>
+      <h2>Mes autres appareils</h2>
+      <p>
+        Vous avez laissé Orvia ouvert ailleurs ? Déconnectez toutes vos autres sessions, dans les
+        deux espaces. Celle-ci reste ouverte.
+      </p>
+    </div>
+    <div>
+      <p v-if="error" role="alert">{{ error }}</p>
+      <p v-if="message" role="status">{{ message }}</p>
+      <form @submit.prevent="revoke">
+        <fieldset :disabled="busy">
+          <label
+            >Mot de passe actuel<input
+              v-model="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              maxlength="256" /></label
+          ><button class="secondary">Déconnecter mes autres appareils</button>
+        </fieldset>
+      </form>
+      <p class="compte-note">
+        Les autorisations métier déjà délivrées peuvent rester valides deux minutes. Les requêtes
+        déjà en cours et la session de l’application historique ne sont pas interrompues. Si la
+        connexion est perdue pendant cette action, reconnectez-vous.
+      </p>
+    </div>
   </section>
 </template>

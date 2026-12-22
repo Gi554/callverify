@@ -37,26 +37,30 @@ async function save() {
 onMounted(load);
 </script>
 <template>
-  <section v-if="available" class="reminder-phone">
-    <h3>Numéro mobile pour les rappels</h3>
-    <p>
-      Si un rendez-vous n’est toujours pas mis à jour 24 h après la visite, un SMS de rappel est
-      envoyé à ce numéro. Laissez le champ vide pour ne recevoir aucun SMS.
-    </p>
-    <p v-if="error" role="alert">{{ error }}</p>
-    <p v-if="message" role="status">{{ message }}</p>
-    <form @submit.prevent="save">
-      <fieldset :disabled="busy">
-        <label
-          >Numéro mobile<input
-            v-model="mobile"
-            type="tel"
-            inputmode="tel"
-            autocomplete="tel"
-            maxlength="40"
-            placeholder="514 555 0123" /></label
-        ><button class="primary">Enregistrer le numéro</button>
-      </fieldset>
-    </form>
+  <section v-if="available" class="compte-ligne">
+    <div>
+      <h2>Rappels par SMS</h2>
+      <p>
+        Si un rendez-vous n’est toujours pas mis à jour 24 h après la visite, un SMS de rappel est
+        envoyé à ce numéro. Laissez le champ vide pour ne recevoir aucun SMS.
+      </p>
+    </div>
+    <div>
+      <p v-if="error" role="alert">{{ error }}</p>
+      <p v-if="message" role="status">{{ message }}</p>
+      <form @submit.prevent="save">
+        <fieldset :disabled="busy">
+          <label
+            >Numéro mobile<input
+              v-model="mobile"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              maxlength="40"
+              placeholder="514 555 0123" /></label
+          ><button class="primary">Enregistrer le numéro</button>
+        </fieldset>
+      </form>
+    </div>
   </section>
 </template>

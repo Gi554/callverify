@@ -97,9 +97,7 @@ onMounted(() => run(load));
 <template>
   <section class="calendly-panel" :aria-busy="busy" aria-labelledby="calendly-title">
     <div class="calendly-heading">
-      <div class="calendly-icon"><Link2 :size="25" /></div>
       <div>
-        <span class="eyebrow">VOTRE COMPTE, VOTRE AGENDA</span>
         <h3 id="calendly-title">Calendly</h3>
         <p>Reliez votre compte personnel et choisissez votre page de réservation.</p>
       </div>
@@ -146,7 +144,7 @@ onMounted(() => run(load));
             </select>
             <button
               type="submit"
-              class="calendly-primary"
+              class="primary"
               :disabled="busy || selected === account.selected_event_type"
             >
               Enregistrer
@@ -185,7 +183,7 @@ onMounted(() => run(load));
         </p>
         <button
           type="button"
-          class="calendly-primary"
+          class="primary"
           :disabled="busy || !account.configured"
           @click="connect"
         >
@@ -234,145 +232,3 @@ onMounted(() => run(load));
     <button v-else-if="!busy" type="button" @click="run(load)">Réessayer</button>
   </section>
 </template>
-
-<style scoped>
-.calendly-panel {
-  margin-top: 24px;
-  padding: 26px;
-  border: 1px solid var(--trait);
-  border-radius: 22px;
-  background: var(--rose-pale);
-  color: var(--encre);
-}
-.calendly-heading,
-.calendly-account,
-.calendly-actions,
-.selection-controls {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.calendly-icon {
-  display: grid;
-  place-items: center;
-  background: var(--encre);
-  color: white;
-  width: 52px;
-  height: 52px;
-  border-radius: 17px;
-}
-.eyebrow {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--encre-claire);
-}
-h3 {
-  margin: 3px 0;
-  font-size: 24px;
-}
-p {
-  line-height: 1.65;
-  margin: 6px 0 16px;
-}
-.connection-state {
-  margin-left: auto;
-  background: var(--fond-fonce);
-  border-radius: 30px;
-  padding: 8px 12px;
-  font-size: 12px;
-}
-.connection-state.connected {
-  background: #e1f6ec;
-  color: #16704d;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.calendly-account {
-  margin: 18px 0;
-}
-a,
-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-a {
-  color: var(--encre);
-}
-button {
-  min-height: 40px;
-  padding: 10px 15px;
-  border: 1px solid var(--trait);
-  border-radius: 12px;
-  background: white;
-  color: var(--encre);
-  cursor: pointer;
-}
-button.calendly-primary {
-  background: var(--encre);
-  border-color: var(--encre);
-  color: white;
-}
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-label {
-  display: block;
-  font-weight: 600;
-  margin-bottom: 9px;
-}
-select {
-  flex: 1 1 260px;
-  width: 100%;
-  min-width: 0;
-  min-height: 42px;
-  padding: 9px 12px;
-  border: 1px solid var(--trait);
-  border-radius: 10px;
-  background: white;
-  color: inherit;
-}
-.calendly-actions {
-  margin-top: 20px;
-}
-.booking-link {
-  margin-top: 16px;
-  font-weight: 600;
-}
-small,
-.calendly-note {
-  font-size: 12px;
-  color: var(--encre-claire);
-}
-.calendly-connect small {
-  display: block;
-  margin-top: 10px;
-}
-.calendly-note {
-  border-top: 1px solid var(--trait);
-  margin: 22px 0 0;
-  padding-top: 16px;
-}
-.calendly-error {
-  color: #aa3141;
-}
-.calendly-message {
-  color: #16704d;
-}
-:is(button, a, select):focus-visible {
-  outline: 3px solid var(--encre);
-  outline-offset: 3px;
-}
-@media (max-width: 600px) {
-  .calendly-panel {
-    padding: 18px;
-  }
-  .connection-state {
-    margin-left: 0;
-  }
-}
-</style>
