@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue';
 import { Search } from 'lucide-vue-next';
-import IsolationPageHeader from './IsolationPageHeader.vue';
 import ProspectExport from './ProspectExport.vue';
 const props = defineProps<{ workspace: string; request: (path: string) => Promise<any> }>();
 const emit = defineEmits<{ open: [value: { id: number; mode: 'edit' }] }>();
@@ -25,6 +24,10 @@ const applied = ref<Record<string, string>>({}),
   exporting = ref(false),
   error = ref('');
 let version = 0;
+const extra = computed(
+  () =>
+    Object.entries(form.value).filter(([key, v]) => v && !['name', 'phone'].includes(key)).length,
+);
 const blocked = computed(() => busy.value || exporting.value);
 const label = (list: any[], value: any) =>
   list?.find((item: any) => String(item.id) === String(value))?.name || value || '—';
@@ -64,15 +67,9 @@ onMounted(() => load());
 onBeforeUnmount(() => version++);
 </script>
 <template>
-  <div class="iso-page admin-search">
-    <IsolationPageHeader
-      title="Recherche avancée"
-      subtitle="Retrouvez une fiche et son rendez-vous avec des critères combinés. Heure du Québec."
-      :eyebrow="'ADMINISTRATION · ' + workspace.toUpperCase()"
-      :busy="blocked"
-      @refresh="load()"
-    />
-    <form class="iso-panel search-filters" @submit.prevent="load(true)">
+  <div class="admin-search">
+    <header class="page-tete"><h1>Recherche</h1></header>
+    <form class="recherche" @submit.prevent="load(true)">
       <label
         >Nom du prospect<input
           v-model="form.name"
@@ -86,103 +83,108 @@ onBeforeUnmount(() => version++);
           :disabled="blocked"
           placeholder="Numéro complet ou partiel"
       /></label>
-      <label
-        >Setter actuel<select v-model="form.owner_id" :disabled="blocked">
-          <option value="">Tous</option>
-          <option
-            v-for="item in data?.options.setters || []"
-            :key="item.id"
-            :value="String(item.id)"
-          >
-            {{ item.name }}
-          </option>
-        </select></label
-      >
-      <label
-        >Setter à la réservation<select v-model="form.setter_id" :disabled="blocked">
-          <option value="">Tous</option>
-          <option
-            v-for="item in data?.options.setters || []"
-            :key="item.id"
-            :value="String(item.id)"
-          >
-            {{ item.name }}
-          </option>
-        </select></label
-      >
-      <label
-        >{{ workspace === 'assurance' ? 'Conseiller du rendez-vous' : 'Client de la visite'
-        }}<select v-model="form.target_id" :disabled="blocked">
-          <option value="">Tous</option>
-          <option
-            v-for="item in data?.options.targets || []"
-            :key="item.id"
-            :value="String(item.id)"
-          >
-            {{ item.name }}
-          </option>
-        </select></label
-      >
-      <label
-        >{{ workspace === 'assurance' ? 'Campagne / lot importé' : 'Campagne'
-        }}<select v-model="form.campaign_id" :disabled="blocked">
-          <option value="">Toutes</option>
-          <option
-            v-for="item in data?.options.campaigns || []"
-            :key="item.id"
-            :value="String(item.id)"
-          >
-            {{ item.name }}
-          </option>
-        </select></label
-      >
-      <label
-        >Référence du rendez-vous<input
-          v-model="form.appointment_id"
-          type="number"
-          min="1"
-          :disabled="blocked"
-      /></label>
-      <label
-        >Statut de la fiche<select v-model="form.contact_status" :disabled="blocked">
-          <option value="">Tous</option>
-          <option
-            v-for="item in data?.options.contact_statuses || []"
-            :key="item.id"
-            :value="item.id"
-          >
-            {{ item.name }}
-          </option>
-        </select></label
-      >
-      <label
-        >Résultat du rendez-vous<select v-model="form.appointment_status" :disabled="blocked">
-          <option value="">Tous</option>
-          <option
-            v-for="item in data?.options.appointment_statuses || []"
-            :key="item.id"
-            :value="item.id"
-          >
-            {{ item.name }}
-          </option>
-        </select></label
-      >
-      <label
-        >Début du rendez-vous : du<input
-          v-model="form.from_date"
-          type="date"
-          :disabled="blocked" /></label
-      ><label>Au inclus<input v-model="form.to_date" type="date" :disabled="blocked" /></label>
       <div class="search-actions">
         <button class="primary" :disabled="blocked"><Search :size="16" />Rechercher</button
         ><button type="button" class="secondary" :disabled="blocked" @click="reset">
           Réinitialiser
         </button>
       </div>
+      <details class="replie">
+        <summary>Plus de critères{{ extra ? ` (${extra})` : '' }}</summary>
+        <div class="criteres">
+          <label
+            >Setter actuel<select v-model="form.owner_id" :disabled="blocked">
+              <option value="">Tous</option>
+              <option
+                v-for="item in data?.options.setters || []"
+                :key="item.id"
+                :value="String(item.id)"
+              >
+                {{ item.name }}
+              </option>
+            </select></label
+          >
+          <label
+            >Setter à la réservation<select v-model="form.setter_id" :disabled="blocked">
+              <option value="">Tous</option>
+              <option
+                v-for="item in data?.options.setters || []"
+                :key="item.id"
+                :value="String(item.id)"
+              >
+                {{ item.name }}
+              </option>
+            </select></label
+          >
+          <label
+            >{{ workspace === 'assurance' ? 'Conseiller du rendez-vous' : 'Client de la visite'
+            }}<select v-model="form.target_id" :disabled="blocked">
+              <option value="">Tous</option>
+              <option
+                v-for="item in data?.options.targets || []"
+                :key="item.id"
+                :value="String(item.id)"
+              >
+                {{ item.name }}
+              </option>
+            </select></label
+          >
+          <label
+            >{{ workspace === 'assurance' ? 'Campagne / lot importé' : 'Campagne'
+            }}<select v-model="form.campaign_id" :disabled="blocked">
+              <option value="">Toutes</option>
+              <option
+                v-for="item in data?.options.campaigns || []"
+                :key="item.id"
+                :value="String(item.id)"
+              >
+                {{ item.name }}
+              </option>
+            </select></label
+          >
+          <label
+            >Référence du rendez-vous<input
+              v-model="form.appointment_id"
+              type="number"
+              min="1"
+              :disabled="blocked"
+          /></label>
+          <label
+            >Statut de la fiche<select v-model="form.contact_status" :disabled="blocked">
+              <option value="">Tous</option>
+              <option
+                v-for="item in data?.options.contact_statuses || []"
+                :key="item.id"
+                :value="item.id"
+              >
+                {{ item.name }}
+              </option>
+            </select></label
+          >
+          <label
+            >Résultat du rendez-vous<select v-model="form.appointment_status" :disabled="blocked">
+              <option value="">Tous</option>
+              <option
+                v-for="item in data?.options.appointment_statuses || []"
+                :key="item.id"
+                :value="item.id"
+              >
+                {{ item.name }}
+              </option>
+            </select></label
+          >
+          <label
+            >Début du rendez-vous : du<input
+              v-model="form.from_date"
+              type="date"
+              :disabled="blocked" /></label
+          ><label>Au inclus<input v-model="form.to_date" type="date" :disabled="blocked" /></label>
+        </div>
+      </details>
     </form>
     <p v-if="error" role="alert" class="error">{{ error }}</p>
-    <section v-if="data" class="iso-panel">
-      <header class="iso-panel-heading">
+    <section v-if="data">
+      <header class="page-tete">
         <div>
           <h2>{{ data.count }} fiche(s) trouvée(s)</h2>
           <p>Les exports reprennent la dernière recherche appliquée, sur toutes ses pages.</p>
@@ -196,7 +198,7 @@ onBeforeUnmount(() => version++);
           @busy="exporting = $event"
         />
       </header>
-      <div class="search-table">
+      <div class="lignes">
         <table>
           <thead>
             <tr>
@@ -246,7 +248,7 @@ onBeforeUnmount(() => version++);
           </tbody>
         </table>
       </div>
-      <footer class="iso-pagination">
+      <footer class="carnet-pages">
         <span>Page {{ page }}</span
         ><button
           class="secondary"
@@ -272,84 +274,3 @@ onBeforeUnmount(() => version++);
     </section>
   </div>
 </template>
-<style scoped>
-.search-filters {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-.search-filters label {
-  display: grid;
-  gap: 8px;
-  font-size: 12px;
-}
-.search-actions {
-  display: flex;
-  gap: 8px;
-  align-items: end;
-}
-.search-table {
-  overflow: auto;
-}
-.search-table table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.search-table th,
-.search-table td {
-  padding: 14px;
-  text-align: left;
-  border-bottom: 1px solid var(--trait);
-  font-size: 12px;
-}
-.search-table th {
-  background: var(--fond);
-  color: var(--encre-claire);
-}
-.search-table small {
-  display: block;
-  font-size: 11px;
-  color: var(--encre-claire);
-  margin-top: 5px;
-}
-.search-definition {
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--encre-claire);
-}
-@media (max-width: 1000px) {
-  .search-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 650px) {
-  .search-filters {
-    grid-template-columns: 1fr;
-  }
-  .search-table thead {
-    display: none;
-  }
-  .search-table tr {
-    display: block;
-    border: 1px solid var(--trait);
-    border-radius: 14px;
-    margin: 12px 0;
-    padding: 12px;
-  }
-  .search-table td {
-    display: block;
-    padding: 9px 0;
-    border: 0;
-  }
-  .search-table td:before {
-    content: attr(data-label);
-    display: block;
-    font-size: 10px;
-    color: var(--encre-claire);
-    margin-bottom: 6px;
-  }
-  .search-table td button {
-    width: 100%;
-  }
-}
-</style>
