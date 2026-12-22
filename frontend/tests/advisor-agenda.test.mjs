@@ -315,12 +315,12 @@ test('calendar connection shows missing OAuth configuration and uses local dates
   app.mount(root)
   try {
     await flush()
-    const google = all(root).find((n) => n.tag === 'button' && text(n).includes('Agenda connecté'))
-    assert.equal(google.props.disabled, true)
-    const unavailable = all(root).find(
-      (n) => n.tag === 'button' && text(n).includes('Disponible prochainement'),
-    )
-    assert.equal(unavailable.props.disabled, true)
+    const labels = all(root)
+      .filter((n) => n.tag === 'button')
+      .map((n) => text(n).trim())
+    assert.equal(labels.includes('Connecter'), false)
+    assert.equal(labels.filter((label) => label === 'Déconnecter').length, 1)
+    assert.match(text(root), /Connecté · synchronisation non activée/)
     assert.match(text(root), /La connexion à ce service n’est pas encore activée/)
     const dates = all(root).filter((n) => n.tag === 'input' && n.props.type === 'datetime-local')
     assert.equal(dates.length, 2)
