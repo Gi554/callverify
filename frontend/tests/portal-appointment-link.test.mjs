@@ -170,13 +170,12 @@ test('an administrator with both spaces sees the chooser before access managemen
 test('authenticated adviser reminder overrides the remembered workspace and opens the appointment', async () => {
   const f = await fixture({ loggedIn: true })
   try {
-    const calendar = find(f, 'CrmAppointmentsCalendar')
+    const day = find(f, 'AssuranceAdvisorDay')
     assert.deepEqual(
       find(f, 'CrmShell').props.items.map((item) => item.id),
       ['appointments', 'contacts'],
     )
-    assert.equal(calendar.props.workspace, 'assurance')
-    assert.equal(calendar.props['appointment-id'], 42)
+    assert.equal(day.props['appointment-id'], 42)
     assert.equal(f.address.search, '')
   } finally {
     f.close()
@@ -191,9 +190,8 @@ test('login preserves the appointment intention for an adviser with several work
     assert.equal(f.address.searchParams.get('appointment'), '42')
     await login.props.onSubmit({ username: 'advisor', password: 'local-test' })
     await flush()
-    const calendar = find(f, 'CrmAppointmentsCalendar')
-    assert.equal(calendar.props.workspace, 'assurance')
-    assert.equal(calendar.props['appointment-id'], 42)
+    const day = find(f, 'AssuranceAdvisorDay')
+    assert.equal(day.props['appointment-id'], 42)
   } finally {
     f.close()
   }
@@ -202,7 +200,7 @@ test('login preserves the appointment intention for an adviser with several work
 test('an adviser link grants no appointment focus to a setter', async () => {
   const f = await fixture({ loggedIn: true, role: 'setter' })
   try {
-    assert.equal(find(f, 'CrmAppointmentsCalendar'), undefined)
+    assert.equal(find(f, 'AssuranceAdvisorDay'), undefined)
   } finally {
     f.close()
   }
