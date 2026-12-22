@@ -361,3 +361,12 @@
   padding: 0;
   border: 0;
 }
+
+/* Compte à rebours entre deux appels. */
+.crm-shell.crm-connected .crm-stage .amx-main .call-countdown-modal h2 {
+  font-size: 46px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .countdown-actions button {
+  min-height: 50px;
+  font-size: 16px !important;
+}

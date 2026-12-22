@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, useId } from 'vue';
-import { PhoneForwarded } from 'lucide-vue-next';
 defineProps<{ seconds: number; prospect?: string; simulated?: boolean }>();
 const emit = defineEmits<{ stop: [] }>();
 const dialog = ref<HTMLDialogElement | null>(null);
@@ -16,15 +15,13 @@ onBeforeUnmount(() => dialog.value?.close());
     @cancel.prevent="emit('stop')"
     @click="$event.target === dialog && emit('stop')"
   >
-    <span class="countdown-icon"><PhoneForwarded :size="26" /></span>
-    <p class="countdown-eyebrow">
-      {{ simulated ? 'SIMULATION · AUCUN APPEL RÉEL' : 'SESSION D’APPELS' }}
-    </p>
-    <h2 :id="titleId">Le prochain échange arrive.</h2>
-    <p v-if="prospect" class="countdown-prospect">{{ prospect }}</p>
-    <p class="countdown-counter">
-      Prochain appel dans <strong>{{ seconds }}</strong> s
-    </p>
+    <div class="countdown-photo">
+      <p class="countdown-counter">
+        <span>Prochain appel dans</span> <strong>{{ seconds }}</strong> <span>s</span>
+      </p>
+    </div>
+    <p v-if="simulated" class="countdown-eyebrow">Simulation, aucun appel réel</p>
+    <h2 :id="titleId">{{ prospect || 'On enchaîne' }}</h2>
     <p class="countdown-help">
       Laissez cette fenêtre ouverte : à zéro, l’appel démarre automatiquement après les contrôles.
       Échap ou un clic à l’extérieur arrête la session.
@@ -34,84 +31,87 @@ onBeforeUnmount(() => dialog.value?.close());
 </template>
 <style scoped>
 .call-countdown-modal {
-  width: min(480px, calc(100vw - 32px));
+  width: min(520px, calc(100vw - 32px));
   max-height: calc(100dvh - 40px);
   overflow: auto;
-  padding: 32px;
-  border: 1px solid var(--trait);
-  border-radius: 24px;
+  padding: 0 0 28px;
+  border: 0;
+  border-radius: 6px;
   background: #fff;
   color: var(--encre);
-  text-align: center;
-  box-shadow: 0 25px 90px #17283c30;
+  box-shadow: 0 25px 90px #1f235055;
 }
 .call-countdown-modal::backdrop {
-  background: #14223873;
-  backdrop-filter: blur(4px);
+  background: #1f2350b8;
 }
-.countdown-icon {
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  margin: 0 auto 20px;
-  border-radius: 18px;
-  color: var(--encre);
-  background: var(--rose-pale);
-}
-.countdown-eyebrow {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  color: var(--encre-claire);
-}
-.call-countdown-modal h2 {
-  font-size: 23px;
-  margin: 12px 0;
-}
-.countdown-prospect {
-  font-size: 14px;
-  color: var(--encre-claire);
-  overflow-wrap: anywhere;
+.countdown-photo {
+  display: flex;
+  align-items: flex-end;
+  height: 270px;
+  background: #c4121c url('./assets/brand/prochain-appel.webp') 50% 12% / cover no-repeat;
 }
 .countdown-counter {
-  display: grid;
-  justify-items: center;
-  gap: 5px;
-  margin: 22px 0;
-  font-size: 13px;
-  color: var(--encre-claire);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 18px 4px 28px;
+  background: #fff;
+  font-size: 16px;
+  font-weight: 600;
 }
 .countdown-counter strong {
-  display: grid;
-  place-items: center;
-  width: 94px;
-  height: 94px;
-  border: 5px solid var(--trait);
-  border-radius: 50%;
-  background: var(--rose-pale);
-  font-size: 40px;
-  color: var(--encre);
+  min-width: 0.9em;
+  font: 800 76px/0.9 var(--police-titre);
+  color: var(--rouge);
+  text-align: center;
   font-variant-numeric: tabular-nums;
 }
+.countdown-eyebrow,
+.call-countdown-modal h2,
+.countdown-help,
+.countdown-actions {
+  margin-inline: 28px;
+}
+.countdown-eyebrow {
+  margin-top: 14px;
+  font-weight: 700;
+}
+.call-countdown-modal h2 {
+  margin-block: 14px 10px;
+  font: 800 46px/0.92 var(--police-titre) !important;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
 .countdown-help {
-  font-size: 12px;
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--encre-claire);
 }
 .countdown-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  align-items: center;
   gap: 10px;
-  margin-top: 24px;
+  margin-top: 20px;
 }
-.call-countdown-modal :deep(button) {
-  min-height: 42px;
+.countdown-actions :deep(button) {
+  min-height: 50px !important;
+  font-size: 16px !important;
+}
+.countdown-actions :deep(.session-countdown-status) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 @media (max-width: 480px) {
-  .call-countdown-modal {
-    padding: 25px 20px;
+  .countdown-photo {
+    height: 210px;
+  }
+  .countdown-actions :deep(button) {
+    flex: 1 1 100%;
   }
 }
 </style>
