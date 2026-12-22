@@ -9,7 +9,7 @@
 | Couleurs, polices et logo provisoire | Fait |
 | Connexion et code de sécurité | Fait |
 | Choix entre Assurance et Isolation | Fait |
-| Menu et cadre du CRM | À faire |
+| Menu et cadre du CRM | Fait |
 | Pages Isolation (accueil, prospects, appel, rendez-vous, chiffres) | À faire |
 | Pages Assurance | À faire |
 | Administration, compte et super administration | À faire |
