@@ -926,3 +926,427 @@
     white-space: normal;
   }
 }
+
+/* Administrateur : accueil. */
+.pastille {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--rose);
+  color: var(--encre);
+  font: 800 20px/1 var(--police-titre);
+}
+.crm-stage .amx-main .admin-accueil {
+  margin: 0;
+  background: #fff;
+}
+.crm-shell.crm-connected .crm-stage .amx-main :is(.admin-accueil, .lots) h2 {
+  margin: 0 0 14px;
+  font: 800 38px/1 var(--police-titre) !important;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--encre);
+}
+.crm-connected .crm-stage :is(.admin-accueil, .lots) :is(p, td, th, li, small) {
+  font-size: 15px;
+  color: var(--encre);
+}
+.admin-tete {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 18px 34px;
+  padding: 34px 32px 28px;
+  background: var(--rose);
+}
+.admin-grand,
+.lots-grand {
+  display: block;
+  color: var(--rouge);
+  font: 800 clamp(130px, 17vw, 230px) / 0.74 var(--police-titre);
+  letter-spacing: -0.03em;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .admin-tete h1 {
+  margin: 0;
+  font: 800 clamp(38px, 4.6vw, 66px) / 0.95 var(--police-titre) !important;
+  text-transform: uppercase;
+  color: var(--encre);
+}
+.crm-connected .crm-stage .admin-chiffres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 14px 0 0;
+  font-size: 18px;
+}
+.admin-chiffres b {
+  margin-right: 6px;
+  font: 800 28px/1 var(--police-titre);
+}
+.admin-tete-actions {
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.admin-tete .primary, .admin-regler .primary, .lots form > .primary) {
+  min-height: 50px;
+  border-color: var(--encre);
+  background: var(--encre);
+  color: #fff;
+  font-family: var(--police-titre);
+  font-size: 22px !important;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .admin-actualiser {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  border: 0;
+  background: none;
+  color: var(--encre);
+  font-size: 14px !important;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-colonnes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+.admin-equipe,
+.admin-regler,
+.admin-agenda,
+.admin-alertes {
+  min-width: 0;
+  padding: 32px;
+}
+.admin-equipe table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .admin-equipe :is(th, td) {
+  height: auto;
+  padding: 12px 14px 12px 0;
+  color: var(--encre);
+  font-size: 16px !important;
+  border: 0;
+  border-bottom: 1px solid var(--trait);
+  background: none !important;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .admin-equipe thead th {
+  padding-top: 0;
+  color: var(--encre-claire);
+  font-size: 14px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .admin-equipe tbody th {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.admin-equipe .pastille {
+  margin-right: 14px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .admin-equipe tbody .admin-rdv {
+  font: 800 34px/1 var(--police-titre) !important;
+}
+.admin-lot progress {
+  width: calc(100% - 54px);
+  height: 10px;
+  margin-right: 8px;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--trait);
+  appearance: none;
+  vertical-align: middle;
+}
+.admin-lot progress::-webkit-progress-bar {
+  background: var(--trait);
+}
+.admin-lot progress::-webkit-progress-value {
+  background: var(--rouge);
+}
+.admin-lot progress::-moz-progress-bar {
+  background: var(--rouge);
+}
+.admin-lot small {
+  display: block;
+  margin-top: 4px;
+}
+.admin-regler {
+  background: var(--rose-pale);
+}
+.admin-regler ul,
+.admin-agenda ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-regler li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-top: 2px solid var(--encre);
+}
+.admin-regler li strong {
+  display: block;
+  font-size: 18px;
+  line-height: 1.25;
+}
+.admin-agenda {
+  border-top: 1px solid var(--trait);
+}
+.admin-agenda header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+.crm-stage .admin-accueil .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--encre);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.admin-agenda li {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 20px;
+  padding: 14px 0;
+  border-top: 1px solid var(--trait);
+}
+.admin-agenda time {
+  font: 800 28px/1 var(--police-titre);
+}
+.admin-agenda li strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.crm-stage .admin-accueil .admin-activity {
+  margin: 0;
+  padding: 32px;
+  border: 0;
+  border-top: 1px solid var(--trait);
+  border-radius: 0;
+}
+.crm-stage .admin-alertes {
+  border-top: 1px solid var(--trait);
+}
+.admin-alertes > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 18px;
+}
+
+/* Administrateur : attribuer un lot. */
+.lots {
+  margin: 0 0 26px;
+}
+.lots-tete {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 34px 5vw;
+  padding: 34px 32px;
+  background: var(--rose);
+}
+.lots-grand {
+  font-size: clamp(96px, 13vw, 180px);
+  line-height: 0.8;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lots-tete h2 {
+  margin: 14px 0 12px;
+  font-size: clamp(34px, 4vw, 56px) !important;
+}
+.crm-stage .amx-main .lots-tete form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lots-tete h3 {
+  margin: 0;
+  font: 800 32px/1 var(--police-titre) !important;
+  text-transform: uppercase;
+  color: var(--encre);
+}
+.lots-equipe {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lots-equipe button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  padding: 12px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--rose-pale);
+  color: var(--encre);
+  font-size: 14px !important;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.lots-equipe .choisi .pastille {
+  background: var(--rouge);
+  color: #fff;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lots-equipe button.choisi {
+  background: var(--encre);
+  color: #fff;
+}
+.crm-connected .crm-stage .lots-equipe .choisi small {
+  color: #fff;
+}
+.lots-nombre {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px;
+  align-items: end;
+  gap: 16px;
+}
+.crm-stage .amx-main .lots label {
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--encre);
+}
+.crm-stage .amx-main .lots input[type='range'] {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  accent-color: var(--rouge);
+}
+.crm-stage .lots-suivi {
+  margin: 0;
+  padding: 14px 32px;
+  border: 0;
+  border-bottom: 1px solid var(--trait);
+  border-radius: 0;
+  background: #fff;
+}
+.lots-setters {
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.lots-setters li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--trait);
+}
+.lots-setters li > span:first-child {
+  flex: 1 1 140px;
+  font-weight: 700;
+}
+@media (max-width: 860px) {
+  .admin-tete {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 16px 18px;
+    padding: 24px 20px;
+  }
+  .admin-grand {
+    font-size: 120px;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .admin-tete h1 {
+    font-size: 34px !important;
+  }
+  .admin-chiffres {
+    grid-column: 1 / -1;
+  }
+  .admin-tete-actions {
+    grid-column: 1 / -1;
+    justify-items: stretch;
+  }
+  .crm-stage .amx-main .admin-tete-actions .admin-actualiser {
+    justify-content: center;
+  }
+  .admin-colonnes,
+  .lots-tete {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-equipe,
+  .admin-regler,
+  .admin-agenda,
+  .admin-alertes,
+  .crm-stage .admin-accueil .admin-activity {
+    padding: 26px 20px;
+  }
+  .admin-equipe thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .admin-equipe tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 44px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--trait);
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .admin-equipe tbody :is(th, td) {
+    padding: 0 10px 0 0;
+    border: 0;
+  }
+  .admin-equipe tbody td:nth-child(2)::after {
+    content: ' appels';
+  }
+  .admin-equipe tbody .admin-lot {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+  }
+  .admin-agenda li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lots-tete {
+    padding: 26px 20px;
+  }
+  .lots-equipe {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    max-height: 330px;
+  }
+  .crm-stage .amx-main .lots-tete form {
+    padding: 18px;
+  }
+  .crm-stage .lots-suivi {
+    padding: 14px 20px;
+  }
+}

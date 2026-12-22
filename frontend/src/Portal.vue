@@ -1101,6 +1101,7 @@ onMounted(async () => {
                 :summary="summary"
                 :username="user.username"
                 :request="workspace === 'assurance' ? assurance : isolation"
+                :portal="portal"
                 @navigate="selectModule"
                 @refresh="refreshWorkspace"
               >

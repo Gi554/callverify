@@ -38,8 +38,7 @@ const callResults = [
   ['unreachable', 'Injoignable'],
   ['other', 'Autre résultat'],
 ];
-const lotsOpen = ref(false),
-  adminTools = ref(false),
+const adminTools = ref(false),
   callPending = ref(false),
   workflow = ref<'edit' | 'call'>('edit'),
   listManagement = ref(false);
@@ -96,6 +95,7 @@ const props = defineProps<{
   // Prospect to open on arrival, e.g. from the calls module.
   focus?: { id: number; mode: 'edit' | 'call' } | null;
 }>();
+const lotsOpen = ref(props.role === 'administrator');
 const activityPanel = ref<any>(null),
   activityBusy = ref(false);
 const visitsPanel = ref<any>(null),
@@ -647,6 +647,12 @@ onBeforeUnmount(() => {
         </button>
       </div>
     </header>
+    <IsolationLots
+      v-if="lotsOpen && !session && role === 'administrator'"
+      :request="request"
+      :portal="portal"
+      @changed="load"
+    />
     <IsolationQualification v-if="listManagement && role === 'administrator'" :request="request" />
     <template v-else>
       <div class="prospects-toolbar">
@@ -747,12 +753,6 @@ onBeforeUnmount(() => {
         {{ loadingStep || 'Chargement du prochain prospect…' }}
       </p>
       <p v-else-if="sessionNote" class="call-session" role="status">{{ sessionNote }}</p>
-      <IsolationLots
-        v-if="lotsOpen && role === 'administrator'"
-        :request="request"
-        :portal="portal"
-        @changed="load"
-      />
       <section v-if="adminTools && role === 'administrator'" class="admin-tools">
         <h2>Répartition et affectation</h2>
         <p>

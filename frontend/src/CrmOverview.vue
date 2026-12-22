@@ -1,17 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue';
-import CrmAdminActivity from './CrmAdminActivity.vue';
+import AdminHome from './AdminHome.vue';
 import {
   Users,
   ListTodo,
   CalendarCheck,
   ArrowUpRight,
   PhoneCall,
-  UserRoundCheck,
   ArrowRight,
-  RefreshCw,
-  Clock3,
-  BarChart3,
 } from 'lucide-vue-next';
 const props = defineProps<{
   workspace: string;
@@ -19,6 +15,7 @@ const props = defineProps<{
   summary: any;
   username: string;
   request: (path: string) => Promise<any>;
+  portal?: (path: string) => Promise<any>;
 }>();
 defineEmits<{ navigate: [value: string]; refresh: [] }>();
 const assurance = computed(() => props.workspace === 'assurance');
@@ -42,16 +39,6 @@ const metrics = computed(() => [
         icon: props.role === 'client' ? CalendarCheck : PhoneCall,
         tone: 'purple',
       },
-  ...(!assurance.value && props.role === 'administrator'
-    ? [
-        {
-          label: 'Prospects sans affectation',
-          value: props.summary.unassigned,
-          icon: UserRoundCheck,
-          tone: 'orange',
-        },
-      ]
-    : []),
 ]);
 const waiting = computed(
   () => (assurance.value ? props.summary.open_follow_ups : props.summary.callbacks_due) ?? 0,
@@ -127,45 +114,12 @@ const activityPeriod = computed(() =>
     ? `${activity.value.from.split('-').reverse().join('/')} – ${activity.value.to.split('-').reverse().join('/')}`
     : '30 derniers jours',
 );
-const admin = computed(() => props.role === 'administrator');
-// Isolation exposes no task summary endpoint: open tasks come from the dashboard summary.
-const teamTasks = ref<{ open: number | null; overdue: number } | null>(null),
-  teamTasksLoading = ref(false),
-  teamTasksError = ref('');
-const teamOpen = computed(() =>
-  assurance.value ? teamTasks.value?.open : props.summary.open_follow_ups,
-);
-let teamTasksVersion = 0;
-async function loadTeamTasks() {
-  if (!admin.value) return;
-  const version = ++teamTasksVersion;
-  teamTasksLoading.value = true;
-  teamTasksError.value = '';
-  try {
-    let counts: { open: number | null; overdue: number };
-    if (assurance.value) {
-      const data = await props.request('follow-ups/summary/');
-      counts = { open: data.open, overdue: data.overdue };
-    } else {
-      const data = await props.request('follow-ups/?state=overdue');
-      counts = { open: null, overdue: data.count };
-    }
-    if (version === teamTasksVersion) teamTasks.value = counts;
-  } catch (e: any) {
-    if (version === teamTasksVersion) {
-      teamTasks.value = null;
-      teamTasksError.value = e.message;
-    }
-  } finally {
-    if (version === teamTasksVersion) teamTasksLoading.value = false;
-  }
-}
-function refreshHome() {
+onMounted(() => {
+  // The administrator home loads its own team data.
+  if (props.role === 'administrator') return;
   void loadUpcoming();
   void loadActivity();
-  void loadTeamTasks();
-}
-onMounted(refreshHome);
+});
 </script>
 <template>
   <section v-if="role === 'setter'" class="setter-homepage accueil">
@@ -308,149 +262,16 @@ onMounted(refreshHome);
       <div class="home-alerts-grid"><slot /></div>
     </section>
   </section>
-  <section v-else-if="admin" class="setter-homepage admin-homepage">
-    <div class="home-topline">
-      <span class="home-workspace"
-        ><span></span>{{ assurance ? 'Assurance' : 'Isolation' }} · Administration</span
-      ><button
-        class="home-refresh"
-        :disabled="loading || teamTasksLoading"
-        @click="
-          $emit('refresh');
-          refreshHome();
-        "
-      >
-        <RefreshCw :size="15" />Actualiser
-      </button>
-    </div>
-    <CrmAdminActivity :workspace="workspace" :request="request" />
-    <div class="home-hero">
-      <div class="home-main-snapshot">
-        <header class="home-welcome">
-          <h1>Bonjour {{ username }} <span aria-hidden="true">✦</span></h1>
-          <p>Le pilotage de votre équipe, en un coup d’œil.</p>
-        </header>
-        <div class="home-highlights">
-          <button class="home-highlight peach" @click="$emit('navigate', 'contacts')">
-            <span class="highlight-label">Prospects</span
-            ><small>Tout le périmètre de l’équipe</small
-            ><Users class="metric-decoration" :size="40" /><strong>{{
-              summary.contacts ?? summary.prospects ?? 0
-            }}</strong
-            ><span class="metric-arrow"><ArrowUpRight :size="21" /></span>
-          </button>
-          <button class="home-highlight blue" @click="$emit('navigate', 'followups')">
-            <span class="highlight-label">Tâches ouvertes</span
-            ><small>Les suivis en cours de l’équipe</small
-            ><ListTodo class="metric-decoration" :size="40" /><strong>{{
-              teamOpen ?? (teamTasksError ? 'Indisponible' : '…')
-            }}</strong
-            ><span class="metric-arrow"><ArrowUpRight :size="21" /></span>
-          </button>
-          <button class="home-highlight lilac" @click="$emit('navigate', 'followups')">
-            <span class="highlight-label">Tâches en retard</span
-            ><small>À relancer ou réattribuer</small
-            ><Clock3 class="metric-decoration" :size="40" /><strong>{{
-              teamTasksError ? 'Indisponible' : teamTasks ? teamTasks.overdue : '…'
-            }}</strong
-            ><span class="metric-arrow"><ArrowUpRight :size="21" /></span>
-          </button>
-        </div>
-        <p v-if="teamTasksError" class="panel-feedback" role="alert">
-          Compteurs de tâches indisponibles : {{ teamTasksError }}
-          <button class="home-refresh" @click="loadTeamTasks">Réessayer</button>
-        </p>
-      </div>
-      <aside class="home-hero-side">
-        <button
-          v-if="assurance"
-          class="home-status-pill dark"
-          @click="$emit('navigate', 'assignments')"
-        >
-          <span class="pill-icon"><UserRoundCheck :size="19" /></span
-          ><span><strong>Affectations</strong><small>Setters et conseillers</small></span
-          ><ArrowUpRight :size="19" />
-        </button>
-        <button v-else class="home-status-pill dark" @click="$emit('navigate', 'contacts')">
-          <span class="pill-icon"><UserRoundCheck :size="19" /></span
-          ><span
-            ><strong>{{ summary.unassigned ?? 0 }} prospect(s)</strong
-            ><small>Sans affectation</small></span
-          ><ArrowUpRight :size="19" />
-        </button>
-        <button class="home-status-pill" @click="$emit('navigate', 'appointments')">
-          <span class="pill-icon"><CalendarCheck :size="19" /></span
-          ><span
-            ><strong>Agenda de l’équipe</strong
-            ><small>{{ assurance ? 'Rendez-vous' : 'Visites' }} planifiés</small></span
-          ><ArrowUpRight :size="19" />
-        </button>
-        <button class="home-feature" @click="$emit('navigate', 'statistics')">
-          <span class="feature-tag"><BarChart3 :size="13" />PILOTAGE</span
-          ><strong>Suivez l’activité<br />de votre équipe.</strong
-          ><span>Ouvrir les statistiques <ArrowUpRight :size="19" /></span>
-        </button>
-      </aside>
-    </div>
-    <section class="home-panel home-agenda">
-      <header class="panel-heading">
-        <div>
-          <h2>
-            {{ assurance ? 'Prochains rendez-vous de l’équipe' : 'Prochaines visites de l’équipe' }}
-          </h2>
-          <p>Les trois prochains créneaux prévus</p>
-        </div>
-        <CalendarCheck :size="21" />
-      </header>
-      <p v-if="loading" class="panel-feedback" role="status">Chargement de l’agenda…</p>
-      <div v-else-if="error" class="panel-feedback" role="alert">
-        <p>{{ error }}</p>
-        <button class="home-refresh" @click="loadUpcoming">Réessayer</button>
-      </div>
-      <div v-else-if="!upcoming.length" class="agenda-empty">
-        <span><CalendarCheck :size="24" /></span>
-        <div>
-          <h3>Agenda libre</h3>
-          <p>Aucun {{ assurance ? 'rendez-vous' : 'créneau' }} à venir dans l’équipe.</p>
-        </div>
-      </div>
-      <div v-else class="agenda-table-wrap">
-        <table class="home-agenda-table">
-          <thead>
-            <tr>
-              <th>Prospect</th>
-              <th>Date et heure</th>
-              <th>Fuseau</th>
-              <th>Statut</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in upcoming" :key="row.id">
-              <td>{{ (assurance ? row.contact : row.prospect)?.name || 'Dossier sans nom' }}</td>
-              <td>
-                <time>{{ date(row) }}</time>
-              </td>
-              <td>{{ row.timezone || 'America/Toronto' }}</td>
-              <td><span class="appointment-status">Prévu</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <button class="text-link" @click="$emit('navigate', 'appointments')">
-        Voir l’agenda de l’équipe<ArrowRight :size="16" />
-      </button>
-    </section>
-    <section v-if="assurance" class="home-alerts" aria-labelledby="home-alerts-title-team">
-      <header class="home-alerts-head">
-        <span class="followup-summary-icon"><ListTodo :size="18" /></span>
-        <div>
-          <h2 id="home-alerts-title-team">Alertes et notifications</h2>
-          <p>Échéances des mandats et suivis de l’équipe, en un coup d’œil.</p>
-        </div>
-      </header>
-      <div class="home-alerts-grid"><slot /></div>
-    </section>
-  </section>
+  <AdminHome
+    v-else-if="role === 'administrator'"
+    :workspace="workspace"
+    :summary="summary"
+    :request="request"
+    :portal="portal"
+    @navigate="$emit('navigate', $event)"
+    @refresh="$emit('refresh')"
+    ><slot
+  /></AdminHome>
   <section v-else class="crm-overview">
     <div class="crm-metrics">
       <div v-for="metric in metrics" :key="metric.label" class="crm-metric">
@@ -531,46 +352,6 @@ onMounted(refreshHome);
   </section>
 </template>
 <style scoped>
-.crm-welcome {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--rose-pale);
-  border: 1px solid var(--trait);
-  border-radius: 15px;
-  padding: 30px 34px;
-  margin-bottom: 22px;
-}
-.crm-welcome > div > span {
-  color: var(--encre-claire);
-  font-size: 10px;
-  font-weight: 650;
-  letter-spacing: 1.5px;
-}
-.crm-welcome h2 {
-  font-size: 30px;
-  letter-spacing: -1px;
-  margin: 12px 0;
-  color: #2e3c27;
-}
-.crm-welcome h2 .welcome-dot {
-  color: var(--encre-claire);
-}
-.crm-welcome p {
-  font-size: 13px;
-  color: var(--encre-claire);
-  margin: 0;
-}
-.welcome-mark {
-  width: 84px;
-  height: 84px;
-  display: grid;
-  place-items: center;
-  border-radius: 24px;
-  background: var(--fond-fonce);
-  color: var(--encre-claire);
-  transform: rotate(-8deg);
-}
 .crm-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -718,12 +499,6 @@ onMounted(refreshHome);
   margin-top: 25px;
   padding-top: 18px;
 }
-.note-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--encre);
-}
 .crm-dashboard-details {
   margin-top: 24px;
   display: grid;
@@ -798,15 +573,6 @@ onMounted(refreshHome);
   }
 }
 @media (max-width: 650px) {
-  .crm-welcome {
-    padding: 24px;
-  }
-  .crm-welcome h2 {
-    font-size: 24px;
-  }
-  .welcome-mark {
-    display: none;
-  }
   .crm-metrics {
     grid-template-columns: 1fr;
   }
@@ -884,26 +650,6 @@ onMounted(refreshHome);
   outline: 3px solid var(--encre);
   outline-offset: 4px;
 }
-.home-topline {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 18px;
-}
-.home-workspace {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--encre-claire);
-}
-.home-workspace > span {
-  width: 7px;
-  height: 7px;
-  background: var(--trait-champ);
-  border-radius: 50%;
-}
 .home-refresh {
   display: inline-flex;
   align-items: center;
@@ -914,233 +660,6 @@ onMounted(refreshHome);
   padding: 10px 16px;
   font-size: 12px;
   color: var(--encre-claire);
-}
-.home-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(270px, 1fr);
-  gap: 24px;
-  background: #ffffffa6;
-  border: 1px solid #fff;
-  border-radius: 26px;
-  padding: 24px;
-  margin-bottom: 20px;
-  box-shadow: 0 10px 40px #65558605;
-}
-.home-welcome h1 {
-  font-size: 30px !important;
-  font-weight: 650;
-  letter-spacing: -1px;
-  line-height: 1.25;
-  color: var(--encre) !important;
-  margin: 0 0 8px;
-  overflow-wrap: anywhere;
-}
-.home-welcome h1 > span {
-  color: var(--encre);
-  font-size: 25px;
-}
-.home-welcome p {
-  font-size: 12px;
-  color: var(--home-muted);
-  margin: 0;
-  line-height: 1.6;
-}
-.home-highlights {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 24px;
-}
-.home-highlight {
-  position: relative;
-  container-type: inline-size;
-  text-align: left;
-  border: 0;
-  border-radius: 23px;
-  min-height: 205px;
-  padding: 20px 18px 55px;
-  color: var(--encre);
-  overflow: hidden;
-  transition:
-    transform 0.18s,
-    box-shadow 0.18s;
-}
-.home-highlight:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 25px #372a6310;
-}
-.home-highlight.peach {
-  background: #fceacd;
-}
-.home-highlight.blue {
-  background: var(--rose-pale);
-}
-.home-highlight.lilac {
-  background: var(--fond-fonce);
-}
-.highlight-label {
-  display: block;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.3px;
-}
-.home-highlight small {
-  display: block;
-  font-size: 10px;
-  line-height: 1.5;
-  margin-top: 6px;
-  color: var(--encre-claire);
-}
-.home-highlight strong {
-  position: absolute;
-  bottom: 21px;
-  left: 18px;
-  /* Shrinks with narrow cards so large counts never slide under the arrow button. */
-  font-size: min(31px, 19cqi);
-  line-height: 1.2;
-  letter-spacing: -1px;
-  white-space: nowrap;
-  max-width: calc(100% - 72px);
-}
-.home-highlight strong.next-slot {
-  white-space: normal;
-  font-size: 17px;
-  letter-spacing: -0.4px;
-}
-.metric-decoration {
-  position: absolute;
-  right: 20px;
-  top: 83px;
-  opacity: 0.13;
-}
-.metric-arrow {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  display: grid;
-  place-items: center;
-  background: var(--encre);
-  color: white;
-  width: 43px;
-  height: 43px;
-  border-radius: 50%;
-  border: 7px solid var(--trait);
-  box-sizing: content-box;
-}
-.home-hero-side {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 8px;
-}
-.home-status-pill {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border: 0;
-  background: #fff;
-  border-radius: 50px;
-  padding: 10px 14px;
-  color: var(--encre);
-  text-align: left;
-}
-.home-status-pill.dark {
-  background: var(--encre);
-  color: white;
-  transform: rotate(-3deg);
-  margin-bottom: 3px;
-}
-.pill-icon {
-  display: grid;
-  place-items: center;
-  background: var(--fond-fonce);
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.dark .pill-icon {
-  background: var(--trait-champ);
-}
-.home-status-pill > span:nth-child(2) {
-  flex: 1;
-  min-width: 0;
-}
-.home-status-pill strong {
-  display: block;
-  font-size: 17px;
-  font-weight: 600;
-}
-.home-status-pill small {
-  display: block;
-  font-size: 10px;
-  opacity: 0.65;
-  margin-top: 3px;
-}
-.home-feature {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  flex: 1;
-  min-height: 135px;
-  text-align: left;
-  border: 0;
-  border-radius: 20px;
-  background: var(--encre);
-  color: white;
-  padding: 20px;
-  margin-top: 10px;
-}
-.home-feature:before,
-.home-feature:after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  width: 220px;
-  height: 220px;
-  border: 25px solid #ffffff0d;
-  transform: rotate(35deg);
-  right: -80px;
-  top: -100px;
-}
-.home-feature:after {
-  right: -20px;
-  top: -130px;
-  border-width: 1px;
-}
-.feature-tag {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 9px;
-  letter-spacing: 1px;
-  color: #eee8ff;
-}
-.home-feature strong {
-  font-size: 21px;
-  line-height: 1.25;
-  letter-spacing: -0.5px;
-}
-.home-feature > span:last-child {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11px;
-  color: #f0edfb;
-}
-.home-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(270px, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-.home-left {
-  display: grid;
-  gap: 20px;
-  min-width: 0;
 }
 .home-panel {
   border-radius: 23px;
@@ -1269,33 +788,6 @@ onMounted(refreshHome);
   padding: 12px 0;
   line-height: 1.7;
 }
-.agenda-empty {
-  display: flex;
-  align-items: center;
-  gap: 17px;
-  padding: 15px 0 25px;
-}
-.agenda-empty > span {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 55px;
-  height: 55px;
-  background: var(--fond-fonce);
-  color: var(--encre-claire);
-  border-radius: 18px;
-}
-.agenda-empty h3 {
-  font-size: 14px !important;
-  color: var(--encre-claire);
-  margin: 0 0 7px;
-}
-.agenda-empty p {
-  font-size: 11px;
-  color: var(--encre-claire);
-  line-height: 1.6;
-  margin: 0;
-}
 .text-link {
   display: flex;
   align-items: center;
@@ -1305,103 +797,6 @@ onMounted(refreshHome);
   padding: 12px 0 0;
   color: var(--encre-claire);
   font-size: 11px;
-}
-.agenda-table-wrap {
-  overflow: auto;
-}
-.home-agenda-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: 11px;
-}
-.home-agenda-table th {
-  background: #fff;
-  color: var(--encre-claire);
-  font-size: 10px;
-  font-weight: 500;
-  padding: 10px 8px;
-  border: 0;
-}
-.home-agenda-table td {
-  padding: 16px 8px;
-  border: 0;
-  border-bottom: 1px solid var(--trait);
-  color: var(--encre-claire);
-  line-height: 1.6;
-}
-.appointment-status {
-  background: #edf6ed;
-  color: #52865a;
-  font-size: 10px;
-  border-radius: 15px;
-  padding: 4px 8px;
-  white-space: nowrap;
-}
-.home-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.home-actions .panel-heading {
-  margin-bottom: 4px;
-}
-.action-tile {
-  text-align: left;
-  padding: 0;
-  background: #fff;
-  border: 1px solid var(--trait);
-  border-radius: 15px;
-  overflow: hidden;
-  color: var(--encre);
-  transition: transform 0.15s;
-}
-.action-tile:hover {
-  transform: translateX(3px);
-}
-.action-tile-title {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  background: var(--fond);
-  padding: 12px;
-  font-size: 12px;
-  font-weight: 600;
-}
-.action-tile-title > svg {
-  margin-left: auto;
-  color: var(--encre-claire);
-}
-.action-bubble {
-  width: 27px;
-  height: 27px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--trait-champ);
-  color: white;
-  flex-shrink: 0;
-}
-.orange .action-bubble {
-  background: #ef9a5a;
-}
-.green .action-bubble {
-  background: #73b695;
-}
-.action-tile-body {
-  display: block;
-  font-size: 11px;
-  line-height: 1.7;
-  padding: 12px 15px;
-  color: var(--encre-claire);
-}
-.action-tile-body > span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--encre);
-  font-size: 10px;
-  margin-top: 12px;
 }
 .home-alerts {
   border: 1px solid #fff;
@@ -1442,35 +837,7 @@ onMounted(refreshHome);
   gap: 16px;
   align-items: start;
 }
-@media (min-width: 1550px) {
-  .home-highlight {
-    min-height: 230px;
-  }
-  .home-hero {
-    padding: 30px;
-  }
-  .home-feature {
-    min-height: 155px;
-  }
-}
 @media (max-width: 1150px) {
-  .home-hero,
-  .home-body {
-    grid-template-columns: minmax(0, 1.65fr) minmax(245px, 1fr);
-    gap: 16px;
-  }
-  .home-hero {
-    padding: 20px;
-  }
-  .home-highlight {
-    padding: 16px 13px 55px;
-  }
-  .highlight-label {
-    font-size: 13px;
-  }
-  .home-highlight strong {
-    left: 13px;
-  }
   .performance-content {
     gap: 14px;
   }
@@ -1482,71 +849,7 @@ onMounted(refreshHome);
     gap: 8px;
   }
 }
-@media (max-width: 950px) {
-  .home-hero,
-  .home-body {
-    grid-template-columns: 1fr;
-  }
-  .home-hero-side {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-  .home-feature {
-    grid-column: 1/-1;
-    min-height: 125px;
-  }
-  .home-status-pill.dark {
-    transform: none;
-    margin: 0;
-  }
-  .home-actions {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .home-actions > .panel-heading {
-    grid-column: 1/-1;
-  }
-  .action-tile-title {
-    flex-wrap: wrap;
-  }
-}
 @media (max-width: 600px) {
-  .home-hero {
-    padding: 18px;
-    border-radius: 22px;
-  }
-  .home-welcome h1 {
-    font-size: 25px !important;
-  }
-  .home-highlights {
-    gap: 9px;
-    grid-template-columns: 1fr;
-  }
-  .home-highlight {
-    min-height: 145px;
-    padding: 18px;
-  }
-  .home-highlight strong {
-    left: 18px;
-  }
-  .metric-decoration {
-    top: 50px;
-    right: 85px;
-  }
-  .home-highlight strong.next-slot {
-    font-size: 20px;
-    max-width: calc(100% - 85px);
-  }
-  .home-hero-side {
-    grid-template-columns: 1fr;
-  }
-  .home-feature {
-    grid-column: auto;
-  }
-  .home-actions {
-    grid-template-columns: 1fr;
-  }
   .home-panel {
     padding: 18px;
   }
@@ -1564,34 +867,18 @@ onMounted(refreshHome);
   .home-chart {
     gap: 20px;
   }
-  .home-topline {
-    gap: 8px;
-  }
   .home-refresh {
     font-size: 10px;
     padding: 9px 11px;
-  }
-  .home-workspace {
-    font-size: 10px;
   }
   .bar-track {
     height: 90px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-highlight,
-  .bar-track > span,
-  .action-tile {
+  .bar-track > span {
     transition: none;
   }
-  .home-highlight:hover,
-  .action-tile:hover {
-    transform: none;
-  }
-}
-.home-highlight {
-  display: block;
-  align-content: start;
 }
 </style>
 <style scoped>
