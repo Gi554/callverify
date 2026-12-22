@@ -79,7 +79,7 @@ function formatDuration(seconds: number | null | undefined) {
   return `${Math.floor(rounded / 60)} min ${String(rounded % 60).padStart(2, '0')} s`;
 }
 function teamCallCount(row: any, key: string) {
-  return row.phone?.totals?.[key] ?? 0;
+  return row.phone?.[key] ?? 0;
 }
 function callUserKey(value: unknown) {
   return String(value ?? '')
@@ -278,8 +278,8 @@ onBeforeUnmount(() => version++);
               <td>{{ teamCallCount(row, 'calls') }}</td>
               <td>{{ teamCallCount(row, 'uncertain') }}</td>
               <td>{{ teamCallCount(row, 'calls_over_minute') }}</td>
-              <td>{{ formatDuration(row.phone?.totals?.duration_total_seconds) }}</td>
-              <td>{{ formatDuration(row.phone?.totals?.duration_average_seconds) }}</td>
+              <td>{{ formatDuration(row.phone?.duration_total_seconds) }}</td>
+              <td>{{ formatDuration(row.phone?.duration_average_seconds) }}</td>
               <td>{{ row.performance?.totals?.booked ?? '—' }}</td>
               <td>{{ row.performance?.totals?.held ?? '—' }}</td>
               <td>{{ row.performance?.totals?.closed ?? '—' }}</td>

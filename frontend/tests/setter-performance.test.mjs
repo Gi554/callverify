@@ -139,3 +139,27 @@ test('business performance remains usable on call source failure and never inven
     f.app.unmount()
   }
 })
+
+test('team report shows the calls sent by the server for each setter', async () => {
+  const root = { children: [] }
+  const app = renderer.createApp(component, {
+    workspace: 'isolation',
+    role: 'administrator',
+    request: async (path) =>
+      path.startsWith('setter-performance/?')
+        ? { agents: [{ id: 21, name: 'Alice' }] }
+        : { agent_name: 'Alice', totals: { booked: 4, held: 3, closed: 1 }, daily: [] },
+    portal: async () => ({
+      team: [{ user_id: 21, user__username: 'alice', attempts: 57, calls: 49, uncertain: 1 }],
+      totals: { calls: 1, attempts: 1, uncertain: 0 },
+      daily: [],
+    }),
+  })
+  app.mount(root)
+  try {
+    for (let i = 0; i < 4; i++) await flush()
+    assert.match(text(root), /Alice\s*57\s*49/)
+  } finally {
+    app.unmount()
+  }
+})
