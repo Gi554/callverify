@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
-import { RefreshCw, SlidersHorizontal } from 'lucide-vue-next';
+import { RefreshCw } from 'lucide-vue-next';
 import StatKpi from './StatKpi.vue';
 const props = defineProps<{ workspace: string; request: (path: string) => Promise<any> }>();
 const today = new Intl.DateTimeFormat('en-CA', {
@@ -86,11 +86,7 @@ onBeforeUnmount(() => {
   <section class="admin-activity" aria-label="Pilotage de l’activité">
     <header>
       <div>
-        <span class="activity-eyebrow"
-          ><SlidersHorizontal :size="14" />PILOTAGE ·
-          {{ assurance ? 'ASSURANCE' : 'ISOLATION' }}</span
-        >
-        <h2>L’activité de votre équipe</h2>
+        <h2>Le mois de l’équipe</h2>
         <p>Les rendez-vous et les suivis, dans votre espace uniquement.</p>
       </div>
       <button class="secondary" :disabled="busy" aria-label="Actualiser l’activité" @click="load">

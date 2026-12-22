@@ -14,28 +14,32 @@ const url = (code) =>
       compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
     }).outputText,
   ).toString('base64')
-let code = compileScript(
-  parse(readFileSync(new URL('../src/CrmOverview.vue', import.meta.url), 'utf8')).descriptor,
-  {
-    id: 'admin-home',
-    inlineTemplate: true,
-    templateOptions: { compilerOptions: { hoistStatic: false } },
-  },
-).content
-code = code
-  .replace(/import \{([^}]+)\} from 'lucide-vue-next'/g, (_, names) =>
-    names
-      .split(',')
-      .filter((name) => name.trim())
-      .map((name) => `const ${name.trim()}={render:()=>null}`)
-      .join(';'),
+function compile(file) {
+  return compileScript(
+    parse(readFileSync(new URL('../src/' + file, import.meta.url), 'utf8')).descriptor,
+    {
+      id: 'admin-home',
+      inlineTemplate: true,
+      templateOptions: { compilerOptions: { hoistStatic: false } },
+    },
   )
-  .replace(/from ['"]vue['"]/g, `from '${pathToFileURL(require.resolve('vue')).href}'`)
-code = code.replace(
-  /import CrmAdminActivity from ['"]\.\/CrmAdminActivity\.vue['"]/g,
-  `const CrmAdminActivity={render:()=>null}`,
-)
-const component = (await import(url(code))).default
+    .content.replace(/import \{([^}]+)\} from 'lucide-vue-next'/g, (_, names) =>
+      names
+        .split(',')
+        .filter((name) => name.trim())
+        .map((name) => `const ${name.trim()}={render:()=>null}`)
+        .join(';'),
+    )
+    .replace(/from ['"]vue['"]/g, `from '${pathToFileURL(require.resolve('vue')).href}'`)
+    .replace(
+      /import CrmAdminActivity from ['"]\.\/CrmAdminActivity\.vue['"]/g,
+      `const CrmAdminActivity={render:()=>null}`,
+    )
+}
+const home = url(compile('AdminHome.vue'))
+const component = (
+  await import(url(compile('CrmOverview.vue').replace("'./AdminHome.vue'", `'${home}'`)))
+).default
 const renderer = createRenderer({
   createElement: (tag) => ({
     tag,
@@ -94,6 +98,10 @@ function fixture({
   role = 'administrator',
   summary = {},
   fail = '',
+  agents = [
+    { id: 5, name: 'Awa' },
+    { id: 6, name: 'Koffi' },
+  ],
 } = {}) {
   const root = { children: [] },
     requests = [],
@@ -101,6 +109,14 @@ function fixture({
   const request = async (path) => {
     requests.push(path)
     if (fail && path.startsWith(fail)) throw new Error('Service indisponible')
+    if (path === 'setter-performance/') return { agents }
+    if (path.startsWith('setter-performance/'))
+      return { totals: { booked: path.includes('/5/') ? 4 : 2 } }
+    if (path === 'lots/')
+      return { available: 12, setters: [{ id: 5, name: 'Awa', assigned: 80 }], imports: [] }
+    if (path === 'work-queue/lots/')
+      return { available: 3, setters: [{ id: 5, name: 'Awa', assigned: 100, callable: 25 }] }
+    if (path === 'visits/?period=missing_updates') return { count: 1, results: [] }
     if (path === 'follow-ups/summary/') return { open: 7, overdue: 2, closed: 4, total: 11 }
     if (path.startsWith('follow-ups/?state=overdue')) return { count: 4, results: [] }
     if (path === 'statistics/')
@@ -132,6 +148,15 @@ function fixture({
           username: 'Admin de recette',
           summary: { contacts: 40, prospects: 40, ...summary },
           request,
+          portal: async (path) => {
+            requests.push(path)
+            return {
+              team: [
+                { user_id: 5, user__username: 'awa', attempts: 96, calls: 90 },
+                { user_id: 6, user__username: 'koffi', attempts: 30, calls: 28 },
+              ],
+            }
+          },
           onNavigate: (value) => navigations.push(value),
         },
         { default: () => h('div', 'Alertes des mandats') },
@@ -161,18 +186,23 @@ test('Assurance administrator home shows team counters, agenda and alerts withou
   try {
     await flush()
     const page = text(f.root)
-    assert.match(page, /Assurance · Administration/)
-    assert.match(page, /Prospects.*40/)
-    assert.match(page, /Tâches ouvertes.*7/)
-    assert.match(page, /Tâches en retard.*2/)
+    assert.match(page, /^6Rendez-vous pris aujourd’hui/)
+    assert.match(page, /126appels lancés/)
+    assert.match(page, /40prospects/)
+    assert.match(page, /7tâches ouvertes/)
+    assert.match(page, /2 tâches en retard/)
+    assert.match(page, /12 prospects sans setter/)
+    assert.match(page, /AWAwa96480/)
     assert.match(page, /Prochains rendez-vous de l’équipe/)
     assert.match(page, /Dossier Alpha/)
     assert.match(page, /Alertes des mandats/)
     assert.ok(f.requests.includes('follow-ups/summary/'))
     assert.ok(!f.requests.includes('statistics/'))
-    button(f, 'Tâches en retard').props.onClick()
-    button(f, 'Affectations').props.onClick()
-    assert.deepEqual(f.navigations, ['followups', 'assignments'])
+    all(f.root)
+      .find((n) => n.props?.['aria-label'] === 'Voir : tâches en retard')
+      .props.onClick()
+    button(f, 'Attribuer un lot').props.onClick()
+    assert.deepEqual(f.navigations, ['followups', 'contacts'])
   } finally {
     f.close()
   }
@@ -183,10 +213,11 @@ test('Isolation administrator home counts overdue reminders and unassigned prosp
   try {
     await flush()
     const page = text(f.root)
-    assert.match(page, /Isolation · Administration/)
-    assert.match(page, /Tâches ouvertes.*5/)
-    assert.match(page, /Tâches en retard.*4/)
-    assert.match(page, /3 prospect\(s\).*Sans affectation/)
+    assert.match(page, /5tâches ouvertes/)
+    assert.match(page, /4 tâches en retard/)
+    assert.match(page, /1 visite sans résultat/)
+    assert.match(page, /3 prospects sans setter/)
+    assert.match(page, /75 %25 à appeler sur 100/)
     assert.match(page, /Prochaines visites de l’équipe/)
     assert.doesNotMatch(page, /Alertes des mandats/)
     assert.ok(f.requests.includes('follow-ups/?state=overdue'))
@@ -201,10 +232,21 @@ test('failed task counters are shown as unavailable rather than zero', async () 
   try {
     await flush()
     const page = text(f.root)
-    assert.match(page, /Tâches ouvertes.*Indisponible/)
-    assert.match(page, /Tâches en retard.*Indisponible/)
-    assert.match(page, /Compteurs de tâches indisponibles : Service indisponible/)
+    assert.match(page, /–tâches ouvertes/)
+    assert.doesNotMatch(page, /tâches? en retard|Rien à régler/)
+    assert.match(page, /Tâches indisponibles : Service indisponible/)
     assert.match(page, /Dossier Alpha/)
+  } finally {
+    f.close()
+  }
+})
+
+test('today’s bookings stay unknown when one setter cannot be read', async () => {
+  const f = fixture({ fail: 'setter-performance/6/' })
+  try {
+    await flush()
+    assert.match(text(f.root), /^–Rendez-vous pris aujourd’hui/)
+    assert.match(text(f.root), /KOKoffi30–/)
   } finally {
     f.close()
   }
@@ -214,7 +256,7 @@ test('setter home keeps its own view and loads no team counters', async () => {
   const f = fixture({ role: 'setter' })
   try {
     await flush()
-    assert.doesNotMatch(text(f.root), /Administration/)
+    assert.doesNotMatch(text(f.root), /L’équipe/)
     assert.ok(!f.requests.some((path) => path.startsWith('follow-ups/')))
   } finally {
     f.close()
