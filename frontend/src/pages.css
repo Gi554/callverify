@@ -370,3 +370,85 @@
   min-height: 50px;
   font-size: 16px !important;
 }
+
+/* Tâches et rendez-vous. */
+.crm-shell.crm-connected .crm-stage :is(.setter-tasks, .appointment-calendar) {
+  padding: 28px;
+}
+@media (max-width: 720px) {
+  .crm-shell.crm-connected .crm-stage :is(.setter-tasks, .appointment-calendar) {
+    padding: 20px 14px;
+  }
+}
+.crm-connected .crm-stage .appointment-calendar .calendar-weekdays > .weekday-today,
+.crm-connected .crm-stage .appointment-calendar .is-today .calendar-day {
+  background: var(--rouge);
+  color: #fff;
+}
+.crm-connected .crm-stage .appointment-calendar .calendar-event {
+  border-left: 4px solid var(--encre);
+  background: var(--fond-fonce);
+  color: var(--encre);
+}
+.crm-connected .crm-stage .appointment-calendar .calendar-event strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+.crm-connected .crm-stage .appointment-calendar .calendar-event :is(small, span) {
+  font-size: 12px;
+}
+.crm-connected .crm-stage .appointment-calendar .calendar-event.cancelled {
+  border-left-color: var(--trait-champ);
+  color: var(--encre-claire);
+}
+.crm-shell.crm-connected .crm-stage .task-column {
+  --column-tone: var(--rouge);
+}
+.crm-shell.crm-connected .crm-stage .task-column.violet {
+  --column-tone: var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .task-column.mint {
+  --column-tone: var(--corail);
+}
+.crm-connected .crm-stage .task-column .task-column-heading {
+  padding-bottom: 10px;
+  border-bottom-width: 5px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .task-column-heading h2 {
+  font: 800 26px/1 var(--police-titre) !important;
+  color: var(--encre);
+}
+.crm-connected .crm-stage .task-column .task-column-heading > span {
+  padding: 0;
+  background: none;
+  color: var(--encre);
+  font: 800 26px/1 var(--police-titre);
+}
+.crm-connected .crm-stage .task-column-hint,
+.crm-connected .crm-stage .task-card :is(p, small, time, .task-deadline) {
+  font-size: 13px;
+}
+.crm-connected .crm-stage .task-card {
+  padding: 16px;
+  border-radius: 5px;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .task-card :is(.task-title, .task-card-top > button) {
+  font-size: 17px !important;
+  font-weight: 700;
+  color: var(--encre);
+}
+.crm-connected .crm-stage .task-priority {
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.crm-connected .crm-stage .calendar-surface {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-month-nav h2 {
+  font: 800 26px/1 var(--police-titre) !important;
+  text-transform: uppercase;
+}
