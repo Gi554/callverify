@@ -99,6 +99,8 @@ test('administrator sees the hours rules, the current state and the exclusion li
     await flush()
     const page = text(f.root)
     assert.match(page, /appels interdits/)
+    assert.match(page, /Montreal9 h 30 à 21 h 30/)
+    assert.match(page, /Cotonou1[45] h 30 à [23] h 30/)
     assert.match(page, /15145550101/)
     assert.match(page, /Demande du client/)
     assert.deepEqual(
