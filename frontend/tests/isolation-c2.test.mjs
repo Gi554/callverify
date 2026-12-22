@@ -135,10 +135,9 @@ test('C2 defaults stay distinct from unknown yes/no, and a saved draft supplies 
   const f = fixture()
   try {
     await flush()
-    set(
-      all(f.root).find((n) => n.tag === 'select'),
-      false,
-    )
+    all(f.root)
+      .find((n) => n.tag === 'button' && n.text?.trim() === 'Non')
+      .props.onClick()
     await flush()
     await f.exposed().ensureSaved()
     assert.equal(f.writes.length, 1)
@@ -170,9 +169,7 @@ test('a conflicting C2 save rejects booking preparation and retains the dirty dr
     assert.equal(f.writes[0].body.c2.full_name, 'Autre nom')
     assert.equal(f.dirty.at(-1), true)
     assert.deepEqual(f.saved, [3])
-    const reload = all(f.root).find(
-      (n) => n.tag === 'button' && n.text === 'Recharger la qualification',
-    )
+    const reload = all(f.root).find((n) => n.tag === 'button' && n.text === 'Recharger')
     await reload.props.onClick()
     await flush()
     assert.equal(f.exposed().dirty, true)
@@ -200,10 +197,9 @@ test('known import fields prefill qualification while saved values and explicit 
   })
   try {
     await flush()
-    set(
-      all(f.root).find((n) => n.tag === 'select'),
-      false,
-    )
+    all(f.root)
+      .find((n) => n.tag === 'button' && n.text?.trim() === 'Non')
+      .props.onClick()
     await flush()
     await f.exposed().ensureSaved()
     const fields = f.writes[0].body.c2
@@ -216,13 +212,13 @@ test('known import fields prefill qualification while saved values and explicit 
   }
 })
 
-test('optional email is visible above qualification fields and does not block saving', async () => {
+test('optional email sits with the contact details and does not block saving', async () => {
   const f = fixture({ defaults: { email: 'client@example.test' } })
   try {
     await flush()
     const inputs = all(f.root).filter((n) => n.tag === 'input')
     const email = inputs.find((n) => n.props.type === 'email')
-    assert.equal(inputs[0], email)
+    assert.ok(email)
     assert.notEqual(email.props['aria-required'], 'true')
     assert.ok(!email.props.required)
     assert.equal(f.exposed().getEmail(), 'client@example.test')

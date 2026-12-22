@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import { bookingInterval } from './booking-time';
 import type { FollowUpReference } from './follow-up';
 const props = defineProps<{
@@ -7,6 +7,8 @@ const props = defineProps<{
   request: (path: string, body?: any) => Promise<any>;
   blocked?: boolean;
   followUp?: FollowUpReference;
+  // Saves the answers typed beside the result, so that one button keeps the whole call.
+  beforeSave?: () => Promise<void>;
 }>();
 const emit = defineEmits<{
   saved: [result: string];
@@ -54,6 +56,8 @@ async function save() {
   error.value = '';
   message.value = '';
   try {
+    await props.beforeSave?.();
+    await nextTick();
     const body: any = {
       request_id: requestId,
       revision: props.prospect.revision,
@@ -80,7 +84,7 @@ async function save() {
 </script>
 <template>
   <section class="resultat">
-    <h3 id="resultat-titre" class="resultat-titre">Comment s’est passé l’appel ?</h3>
+    <h3 id="resultat-titre" class="resultat-titre">Comment ça finit ?</h3>
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-if="message" role="status">{{ message }}</p>
     <form @submit.prevent="save" @input="changed" @change="changed">
@@ -106,7 +110,7 @@ async function save() {
               <option value="America/Toronto">Toronto / Montréal</option>
             </select></label
           ></template
-        ><label>Note facultative<textarea v-model="note" maxlength="3000"></textarea></label
+        ><label>Note sur l’appel<textarea v-model="note" maxlength="3000"></textarea></label
         ><button class="primary resultat-enregistrer" :disabled="!result">
           {{
             result === 'callback'

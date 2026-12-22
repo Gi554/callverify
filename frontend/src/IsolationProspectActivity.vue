@@ -7,7 +7,9 @@ import IsolationFollowUps from './IsolationFollowUps.vue';
 import IsolationC2 from './IsolationC2.vue';
 import CallAction from './CallAction.vue';
 import type { FollowUpReference } from './follow-up';
-const tab = ref('call');
+const tab = ref('qualification');
+const c2 = ref<InstanceType<typeof IsolationC2> | null>(null),
+  c2Key = ref(0);
 const callBusy = ref(false),
   taskBusy = ref(false),
   c2Busy = ref(false),
@@ -25,6 +27,8 @@ const props = defineProps<{
   externalCallControl?: boolean;
   followUp?: FollowUpReference;
   taskReadOnly?: boolean;
+  // Where the call controls go when the panel offers a place for them beside the name.
+  callTarget?: string;
 }>();
 const emit = defineEmits<{
   saved: [];
@@ -32,6 +36,7 @@ const emit = defineEmits<{
   book: [];
   taskCompleted: [];
   busy: [value: boolean];
+  place: [value: string];
 }>();
 const prospect = ref<any>(null),
   rows = ref<any[]>([]),
@@ -102,6 +107,24 @@ async function callSaved(result: string) {
     close();
   }
 }
+async function saveAnswers() {
+  if (!c2Dirty.value) return;
+  await c2.value?.ensureSaved();
+  await refreshContact();
+}
+async function book() {
+  try {
+    await saveAnswers();
+  } catch {
+    tab.value = 'qualification';
+    return;
+  }
+  if (!props.followUp || canClose()) emit('book');
+}
+function reload() {
+  if (!c2Dirty.value) c2Key.value++;
+  return load();
+}
 async function refreshContact() {
   prospect.value = await props.request(`work-queue/${props.prospectId}/`);
 }
@@ -138,6 +161,7 @@ async function save() {
     changed();
     page.value = 1;
     await load();
+    if (!error.value) c2.value?.acceptRevision(prospect.value.revision);
     emit('saved');
   } catch (e: any) {
     error.value = e.message;
@@ -165,7 +189,7 @@ function canClose() {
 function close() {
   if (canClose()) emit('close');
 }
-defineExpose({ close, canClose, reload: load });
+defineExpose({ close, canClose, reload });
 onMounted(load);
 const activityLabels: Record<string, string> = {
   note: 'Note',
@@ -195,7 +219,11 @@ const resultLabels: Record<string, string> = {
       ><small>{{
         prospect.callback_at
           ? 'Rappel : ' +
-            new Date(prospect.callback_at).toLocaleString('fr-CA', { timeZone: 'America/Toronto' })
+            new Date(prospect.callback_at).toLocaleString('fr-CA', {
+              timeZone: 'America/Toronto',
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            })
           : 'Aucun rappel programmé'
       }}</small>
     </div>
@@ -215,182 +243,196 @@ const resultLabels: Record<string, string> = {
       />
     </div>
     <div v-if="followUp && prospect" class="sheet-section">
-      <strong>{{ prospect.name || 'Prospect sans nom' }}</strong>
       <p>{{ prospect.phone || prospect.raw_phone || 'Numéro non renseigné' }}</p>
-      <CallAction
-        v-if="!taskReadOnly"
-        workspace="isolation"
-        :resource-id="prospectId"
-        :phone="prospect.phone || prospect.raw_phone"
-        label="Appeler le prospect"
-        :portal="portal"
-        :prepare="prepareTaskCall"
-        :before-open="refreshContact"
-        :disabled="busy || callBusy || taskBusy || c2Busy"
-        @busy="commandBusy = $event"
-      />
+      <Teleport defer :to="callTarget || 'body'" :disabled="!callTarget">
+        <CallAction
+          v-if="!taskReadOnly"
+          workspace="isolation"
+          :resource-id="prospectId"
+          :phone="prospect.phone || prospect.raw_phone"
+          label="Appeler le prospect"
+          :portal="portal"
+          :prepare="prepareTaskCall"
+          :before-open="refreshContact"
+          :disabled="busy || callBusy || taskBusy || c2Busy"
+          @busy="commandBusy = $event"
+      /></Teleport>
     </div>
-    <nav class="sheet-tabs" aria-label="Rubriques du prospect">
-      <button
-        v-for="item in [
-          { id: 'call', label: 'Résultat d’appel' },
-          { id: 'qualification', label: 'Qualification' },
-          { id: 'notes', label: 'Notes et statut' },
-          { id: 'tasks', label: 'Rappels' },
-          { id: 'history', label: 'Historique' },
-        ]"
-        :key="item.id"
-        :class="{ active: tab === item.id }"
-        :aria-pressed="tab === item.id"
-        @click="tab = item.id"
-      >
-        {{ item.label }}
-      </button>
-    </nav>
-    <div v-if="!taskReadOnly" v-show="tab === 'call'" class="sheet-section">
-      <IsolationCallResult
-        v-if="prospect"
-        :prospect="prospect"
-        :request="request"
-        :follow-up="followUp"
-        :blocked="busy || taskBusy || commandBusy"
-        @busy="callBusy = $event"
-        @dirty="callDirty = $event"
-        @saved="callSaved"
-        @book="(!followUp || canClose()) && emit('book')"
-      />
-    </div>
-    <div class="sheet-section" v-show="tab === 'qualification'">
-      <IsolationC2
-        :prospect-id="prospectId"
-        :request="request"
-        :blocked="busy || callBusy || taskBusy || commandBusy || taskReadOnly"
-        @busy="c2Busy = $event"
-        @dirty="c2Dirty = $event"
-        @saved="
-          load();
-          emit('saved');
-        "
-      />
-    </div>
-    <div class="sheet-section" v-show="tab === 'notes'">
-      <form
-        v-if="prospect && !taskReadOnly"
-        @submit.prevent="save"
-        @input="changed"
-        @change="changed"
-      >
-        <fieldset :disabled="busy || callBusy || taskBusy">
-          <label
-            >Action<select v-model="kind">
-              <option value="note">Ajouter une note</option>
-              <option value="qualification">Renseigner le résultat commercial</option>
-            </select></label
-          ><template v-if="kind === 'qualification'"
-            ><label
-              >Résultat<select v-model="status">
-                <option v-for="(label, key) in statuses" :key="key" :value="key">
-                  {{ label }}
-                </option>
-              </select></label
-            ><label v-if="status === 'callback'"
-              >Rappel ISO 8601 avec décalage (ex. 2026-12-01T10:00:00-05:00)<input
-                v-model="callback"
-                required
-            /></label>
-            <p>
-              Un résultat autre que « À rappeler » retire le rappel courant, dont la date reste
-              conservée dans l’historique.
-            </p></template
-          ><label
-            >Note ou justification<textarea
-              v-model="body"
-              required
-              maxlength="3000"
-            ></textarea></label
-          ><button class="primary">Enregistrer dans l’historique</button>
-        </fieldset>
-      </form>
-      <button class="secondary" :disabled="busy" @click="load">
-        Recharger la fiche et sa version
-      </button>
-    </div>
-    <div class="sheet-section" v-show="tab === 'tasks'">
-      <IsolationFollowUps
-        :prospect-id="prospectId"
-        :request="request"
-        :blocked="busy || callBusy || commandBusy || taskReadOnly"
-        @busy="taskBusy = $event"
-        @dirty="taskDirty = $event"
-        @saved="
-          load();
-          emit('saved');
-        "
-      />
-    </div>
-    <div class="sheet-section" v-show="tab === 'history'">
-      <h4>Historique des observations</h4>
-      <article v-for="row in rows" :key="row.id">
-        <small
-          >{{ new Date(row.created_at).toLocaleString('fr-CA', { timeZone: 'America/Toronto' }) }} ·
-          {{ row.author_role }} {{ names[row.author_portal_id] || 'Compte' }} (n°
-          {{ row.author_portal_id }}) · {{ activityLabels[row.kind] || row.kind }}</small
-        >
-        <p style="white-space: pre-wrap">{{ row.body }}</p>
-        <p v-if="row.kind === 'call_result'">
-          {{ resultLabels[row.changes.result]
-          }}<span v-if="row.changes.task_id"> · Rappel {{ row.changes.task_id }}</span
-          ><span v-if="row.changes.appointment_id"> · RDV {{ row.changes.appointment_id }}</span>
-        </p>
-        <p v-if="row.changes.task_id && row.kind !== 'call_result'">
-          Rappel {{ row.changes.task_id }} · {{ row.changes.after?.due_at || row.changes.due_at }}
-        </p>
-        <p v-if="row.kind === 'qualification' && row.changes.after">
-          {{ statuses[row.changes.before.status] || row.changes.before.status }} →
-          {{ statuses[row.changes.after.status] || row.changes.after.status }} · Rappel :
-          {{
-            row.changes.after.callback_at
-              ? new Date(row.changes.after.callback_at).toLocaleString('fr-CA', {
+    <div class="fiche-colonnes">
+      <div class="fiche-reponses">
+        <nav class="sheet-tabs" aria-label="Rubriques du prospect">
+          <button
+            v-for="item in [
+              { id: 'qualification', label: 'Ses réponses' },
+              { id: 'notes', label: 'Notes et statut' },
+              { id: 'tasks', label: 'Rappels' },
+              { id: 'history', label: 'Historique' },
+            ]"
+            :key="item.id"
+            :class="{ active: tab === item.id }"
+            :aria-pressed="tab === item.id"
+            @click="tab = item.id"
+          >
+            {{ item.label }}
+          </button>
+        </nav>
+        <div class="sheet-section" v-show="tab === 'qualification'">
+          <IsolationC2
+            ref="c2"
+            :key="c2Key"
+            :prospect-id="prospectId"
+            :request="request"
+            :blocked="busy || callBusy || taskBusy || commandBusy || taskReadOnly"
+            @busy="c2Busy = $event"
+            @dirty="c2Dirty = $event"
+            @place="emit('place', $event)"
+            @saved="
+              load();
+              emit('saved');
+            "
+          />
+        </div>
+        <div class="sheet-section" v-show="tab === 'notes'">
+          <form
+            v-if="prospect && !taskReadOnly"
+            @submit.prevent="save"
+            @input="changed"
+            @change="changed"
+          >
+            <fieldset :disabled="busy || callBusy || taskBusy">
+              <label
+                >Action<select v-model="kind">
+                  <option value="note">Ajouter une note</option>
+                  <option value="qualification">Renseigner le résultat commercial</option>
+                </select></label
+              ><template v-if="kind === 'qualification'"
+                ><label
+                  >Résultat<select v-model="status">
+                    <option v-for="(label, key) in statuses" :key="key" :value="key">
+                      {{ label }}
+                    </option>
+                  </select></label
+                ><label v-if="status === 'callback'"
+                  >Rappel ISO 8601 avec décalage (ex. 2026-12-01T10:00:00-05:00)<input
+                    v-model="callback"
+                    required
+                /></label>
+                <p>
+                  Un résultat autre que « À rappeler » retire le rappel courant, dont la date reste
+                  conservée dans l’historique.
+                </p></template
+              ><label
+                >Note ou justification<textarea
+                  v-model="body"
+                  required
+                  maxlength="3000"
+                ></textarea></label
+              ><button class="primary">Enregistrer dans l’historique</button>
+            </fieldset>
+          </form>
+          <button class="secondary" :disabled="busy" @click="load">
+            Recharger la fiche et sa version
+          </button>
+        </div>
+        <div class="sheet-section" v-show="tab === 'tasks'">
+          <IsolationFollowUps
+            :prospect-id="prospectId"
+            :request="request"
+            :blocked="busy || callBusy || commandBusy || taskReadOnly"
+            @busy="taskBusy = $event"
+            @dirty="taskDirty = $event"
+            @saved="
+              reload();
+              emit('saved');
+            "
+          />
+        </div>
+        <div class="sheet-section" v-show="tab === 'history'">
+          <h4>Historique des observations</h4>
+          <article v-for="row in rows" :key="row.id">
+            <small
+              >{{
+                new Date(row.created_at).toLocaleString('fr-CA', { timeZone: 'America/Toronto' })
+              }}
+              · {{ row.author_role }} {{ names[row.author_portal_id] || 'Compte' }} (n°
+              {{ row.author_portal_id }}) · {{ activityLabels[row.kind] || row.kind }}</small
+            >
+            <p style="white-space: pre-wrap">{{ row.body }}</p>
+            <p v-if="row.kind === 'call_result'">
+              {{ resultLabels[row.changes.result]
+              }}<span v-if="row.changes.task_id"> · Rappel {{ row.changes.task_id }}</span
+              ><span v-if="row.changes.appointment_id">
+                · RDV {{ row.changes.appointment_id }}</span
+              >
+            </p>
+            <p v-if="row.changes.task_id && row.kind !== 'call_result'">
+              Rappel {{ row.changes.task_id }} ·
+              {{ row.changes.after?.due_at || row.changes.due_at }}
+            </p>
+            <p v-if="row.kind === 'qualification' && row.changes.after">
+              {{ statuses[row.changes.before.status] || row.changes.before.status }} →
+              {{ statuses[row.changes.after.status] || row.changes.after.status }} · Rappel :
+              {{
+                row.changes.after.callback_at
+                  ? new Date(row.changes.after.callback_at).toLocaleString('fr-CA', {
+                      timeZone: 'America/Toronto',
+                    })
+                  : 'Aucun'
+              }}
+            </p>
+            <p v-if="row.kind === 'qualification' && row.changes.before?.callback_at">
+              Ancien rappel :
+              {{
+                new Date(row.changes.before.callback_at).toLocaleString('fr-CA', {
                   timeZone: 'America/Toronto',
                 })
-              : 'Aucun'
-          }}
-        </p>
-        <p v-if="row.kind === 'qualification' && row.changes.before?.callback_at">
-          Ancien rappel :
-          {{
-            new Date(row.changes.before.callback_at).toLocaleString('fr-CA', {
-              timeZone: 'America/Toronto',
-            })
-          }}
-        </p>
-      </article>
-      <p>{{ count }} observation(s) · page {{ page }}</p>
-      <button
-        class="secondary"
-        :disabled="busy || page === 1"
-        @click="
-          page--;
-          load();
-        "
-      >
-        Précédent</button
-      ><button
-        class="secondary"
-        :disabled="busy || page * 25 >= count"
-        @click="
-          page++;
-          load();
-        "
-      >
-        Suivant
-      </button>
+              }}
+            </p>
+          </article>
+          <p>{{ count }} observation(s) · page {{ page }}</p>
+          <button
+            class="secondary"
+            :disabled="busy || page === 1"
+            @click="
+              page--;
+              load();
+            "
+          >
+            Précédent</button
+          ><button
+            class="secondary"
+            :disabled="busy || page * 25 >= count"
+            @click="
+              page++;
+              load();
+            "
+          >
+            Suivant
+          </button>
+        </div>
+      </div>
+      <div class="fiche-resultat">
+        <div v-if="!taskReadOnly" class="sheet-section">
+          <IsolationCallResult
+            v-if="prospect"
+            :prospect="prospect"
+            :before-save="saveAnswers"
+            :request="request"
+            :follow-up="followUp"
+            :blocked="busy || taskBusy || commandBusy"
+            @busy="callBusy = $event"
+            @dirty="callDirty = $event"
+            @saved="callSaved"
+            @book="book"
+          />
+        </div>
+        <footer v-if="!followUp" class="sheet-footer">
+          <button class="secondary" :disabled="busy || callBusy || taskBusy" @click="close">
+            {{ session ? 'Terminer · prospect suivant' : 'Fermer la fiche' }}
+          </button>
+        </footer>
+      </div>
     </div>
-    <footer v-if="!followUp" class="sheet-footer">
-      <button class="secondary" :disabled="busy || callBusy || taskBusy" @click="close">
-        {{ session ? 'Terminer · prospect suivant' : 'Fermer la fiche' }}
-      </button>
-    </footer>
   </section>
 </template>
 <style scoped>

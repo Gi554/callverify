@@ -15,6 +15,7 @@ import {
 import AssuranceContactEditor from './AssuranceContactEditor.vue';
 import AssuranceContacts from './AssuranceContacts.vue';
 import SidePanel from './SidePanel.vue';
+import ProspectsSuivants from './ProspectsSuivants.vue';
 import CallCountdownModal from './CallCountdownModal.vue';
 import ProspectExport from './ProspectExport.vue';
 import AssuranceLots from './AssuranceLots.vue';
@@ -623,15 +624,20 @@ onBeforeUnmount(() => {
       </div>
     </template>
     <SidePanel
+      full
       :scrollable="false"
       :open="!!selected"
       :title="selected?.name || 'Prospect sans nom'"
-      :subtitle="selected?.status_label || selected?.status"
-      eyebrow="FICHE PROSPECT"
+      :subtitle="[selected?.phone, selected?.email].filter(Boolean).join(', ')"
+      :eyebrow="selected?.status_label || 'Prospect'"
       :close-disabled="panelBusy"
       @request-close="editor?.close()"
-      ><AssuranceContactEditor
+      ><ProspectsSuivants
         v-if="selected"
+        :current="selected"
+        :rows="visible.flatMap((column) => column.rows)" /><AssuranceContactEditor
+        v-if="selected"
+        call-target="#fiche-appel"
         ref="editor"
         :key="selected.id"
         :contact="selected"

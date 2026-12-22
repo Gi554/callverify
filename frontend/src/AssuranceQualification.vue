@@ -73,8 +73,10 @@ async function load() {
     if (current === version && !disposed) busy.value = false;
   }
 }
-async function ensureSaved() {
-  if (props.combined) return;
+// Combined with a booking, the answers normally leave with the appointment. A call that ends
+// otherwise saves them on their own.
+async function ensureSaved(alone = false) {
+  if (props.combined && !alone) return;
   if (pendingSave) return pendingSave;
   if (readonly.value) return;
   if (!loaded.value) throw new Error('Chargez la qualification Assurance avant de réserver.');
@@ -183,7 +185,7 @@ const contactLabels: Record<string, string> = {
     <header>
       <span><ClipboardCheck :size="21" /></span>
       <div>
-        <h3>Qualification Assurance</h3>
+        <h3>{{ combined ? 'Ses réponses' : 'Qualification Assurance' }}</h3>
         <p>
           {{
             readonly
@@ -200,7 +202,7 @@ const contactLabels: Record<string, string> = {
           readonly
             ? 'Copie conservée lors de la réservation. Les modifications internes ultérieures ne changent pas cette transmission.'
             : combined
-              ? 'La qualification et les notes utiles seront enregistrées avec le bouton « Envoyer le rendez-vous » et transmises au conseiller choisi.'
+              ? 'Ces réponses sont enregistrées avec le résultat de l’appel. Si vous prenez un rendez-vous, elles sont transmises au conseiller.'
               : 'Ces informations, y compris les notes ci-dessous, seront transmises au conseiller assigné lors de la réservation. Les notes internes de l’échange restent séparées.'
         }}
       </p>

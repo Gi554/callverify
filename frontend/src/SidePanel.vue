@@ -38,6 +38,8 @@ const props = withDefaults(
     closeDisabled?: boolean;
     scrollable?: boolean;
     backLabel?: string;
+    // Prospect file: full screen, red heading, call controls beside the name.
+    full?: boolean;
   }>(),
   { eyebrow: 'MON ESPACE', scrollable: true },
 );
@@ -54,6 +56,8 @@ watch(
     await nextTick();
     if (open && props.open && !dialog.value?.open) {
       dialog.value?.showModal();
+      // The browser focuses the first free field, which may sit far down a full-screen file.
+      if (props.full && dialog.value) dialog.value.scrollTop = 0;
       if (dialog.value?.open) releasePageScrollLock = acquirePageScrollLock();
     } else if (!props.open && dialog.value?.open) {
       dialog.value.close();
@@ -73,7 +77,7 @@ onBeforeUnmount(() => {
   <dialog
     ref="dialog"
     class="side-panel"
-    :class="{ 'panel-with-back': backLabel }"
+    :class="{ 'panel-with-back': backLabel, 'panel-full': full }"
     :aria-labelledby="headingId"
     @cancel.prevent="requestClose"
   >
@@ -95,6 +99,10 @@ onBeforeUnmount(() => {
         <h2 :id="headingId">{{ title }}</h2>
         <p v-if="subtitle">{{ subtitle }}</p>
       </div>
+      <template v-if="full"
+        ><span class="panel-cordon" aria-hidden="true"></span>
+        <div id="fiche-appel" class="panel-call"><slot name="actions" /></div
+      ></template>
       <button
         v-if="!backLabel"
         type="button"

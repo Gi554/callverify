@@ -39,7 +39,7 @@ code = code
   .replace(
     /import (\w+) from ['"]\.\/[^'"]+\.vue['"]/g,
     (_, name) =>
-      `const ${name}={props:['open','title','role'],setup(p,{slots}){return()=>(${JSON.stringify(name)}==='SidePanel'&&!p.open)?null:stubH('div',{'data-component':${JSON.stringify(name)}},slots.default?.())}}`,
+      `const ${name}={props:['open','title','role'],setup(p,{slots}){return()=>(${JSON.stringify(name)}==='SidePanel'&&!p.open)?null:stubH('div',{'data-component':${JSON.stringify(name)}},[slots.actions?.(),slots.default?.()])}}`,
   )
 code =
   `import {h as stubH} from '${vue}';` +

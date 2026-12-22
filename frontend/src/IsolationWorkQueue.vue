@@ -16,6 +16,7 @@ import CallAction from './CallAction.vue';
 import IsolationProspectActivity from './IsolationProspectActivity.vue';
 import IsolationVisits from './IsolationVisits.vue';
 import SidePanel from './SidePanel.vue';
+import ProspectsSuivants from './ProspectsSuivants.vue';
 import CallCountdownModal from './CallCountdownModal.vue';
 import ProspectExport from './ProspectExport.vue';
 import IsolationBulkAssignment from './IsolationBulkAssignment.vue';
@@ -280,8 +281,8 @@ let timer: ReturnType<typeof setInterval> | null = null;
 function isCurrentSession(id: number) {
   return session.value && id === sessionId && !disposed;
 }
-let plan: { id: number; name: string }[] | null = null;
-let planIndex = 0;
+const plan = ref<{ id: number; name: string }[] | null>(null);
+const planIndex = ref(0);
 const starting = ref(false);
 let prepared: Promise<any> | null = null;
 function stopTimer() {
@@ -323,8 +324,8 @@ async function advance() {
 async function startSession() {
   if (session.value || actionBusy.value || activity.value || starting.value) return;
   starting.value = true;
-  plan = null;
-  planIndex = 0;
+  plan.value = null;
+  planIndex.value = 0;
   transitionStart = null;
   sessionNote.value = '';
   sessionId++;
@@ -369,13 +370,13 @@ async function prepareNext(first = false) {
   const id = sessionId;
   try {
     if (!isCurrentSession(id)) return;
-    if (plan === null) {
+    if (plan.value === null) {
       loadingStep.value = 'Préparation du lot de prospects…';
       const result = await props.request('work-queue/session-plan/', {}, 'POST');
       if (!isCurrentSession(id)) return;
-      plan = result.prospects as { id: number; name: string }[];
+      plan.value = result.prospects as { id: number; name: string }[];
     }
-    const row = plan[planIndex++];
+    const row = plan.value[planIndex.value++];
     if (row) {
       nextInSession.value = row;
       if (first) await advance();
@@ -416,12 +417,17 @@ function startCountdown() {
     else countdown.value -= 1;
   }, 1000);
 }
+const place = ref('');
+const activityPlace = computed(() =>
+  [activity.value?.phone || activity.value?.raw_phone, place.value].filter(Boolean).join(', '),
+);
 async function openActivity(row: any, mode: 'edit' | 'call' = 'edit', id?: number) {
   if (starting.value || activity.value || (session.value && id === undefined)) return;
   await run(async () => {
     const prospect = await props.request(`work-queue/${row.id}/`);
     if (disposed || (id !== undefined && !isCurrentSession(id))) return;
     workflow.value = mode;
+    place.value = '';
     activity.value = prospect;
   });
 }
@@ -431,6 +437,7 @@ async function openSessionProspect(row: any, id: number, pending: Promise<any> |
     const prospect = (await pending) ?? (await props.request(`work-queue/${row.id}/`));
     if (!isCurrentSession(id)) return;
     workflow.value = 'call';
+    place.value = '';
     activity.value = prospect;
     if (transitionStart !== null) {
       const started = transitionStart;
@@ -898,27 +905,41 @@ onBeforeUnmount(() => {
         </section>
       </div>
       <SidePanel
+        full
+        :subtitle="activityPlace"
         :open="!!activity"
         :title="activity?.name || 'Fiche et suivi'"
-        eyebrow="ISOLATION"
+        eyebrow="Fiche prospect"
         :close-disabled="activityBusy || callPending"
         @request-close="activityPanel?.close()"
-        ><CallAction
-          v-if="activity && ['setter', 'administrator'].includes(role)"
-          workspace="isolation"
-          :resource-id="activity.id"
-          :phone="activity.phone || activity.raw_phone"
-          :auto-open="workflow === 'call'"
-          :auto-send="session && !recovering"
-          :before-open="
-            async () => {
-              activity = await request(`work-queue/${activity.id}/`);
-            }
-          "
-          :portal="portal"
-          :prepare="(id: string) => callIntent(activity, id)"
-          :disabled="activityBusy"
-          @busy="callPending = $event" /><IsolationProspectActivity
+        ><template #actions
+          ><CallAction
+            v-if="activity && ['setter', 'administrator'].includes(role)"
+            workspace="isolation"
+            :resource-id="activity.id"
+            :phone="activity.phone || activity.raw_phone"
+            :auto-open="workflow === 'call'"
+            :auto-send="session && !recovering"
+            :before-open="
+              async () => {
+                activity = await request(`work-queue/${activity.id}/`);
+              }
+            "
+            :portal="portal"
+            :prepare="(id: string) => callIntent(activity, id)"
+            :disabled="activityBusy"
+            @busy="callPending = $event" /></template
+        ><ProspectsSuivants
+          v-if="activity"
+          :current="{
+            id: activity.id,
+            name: activity.name,
+            phone: activity.phone || activity.raw_phone,
+          }"
+          :rows="session && plan ? plan.slice(planIndex) : visible.flatMap((column) => column.rows)"
+          :done="planIndex"
+          :total="session && plan ? plan.length : 0" /><IsolationProspectActivity
+          @place="place = $event"
           v-if="activity"
           ref="activityPanel"
           :key="activity.id"

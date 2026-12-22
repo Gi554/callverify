@@ -11,13 +11,16 @@
 | Choix entre Assurance et Isolation | Fait |
 | Menu et cadre du CRM | Fait |
 | Pages du setter, Isolation et Assurance (accueil, prospects, appel, rendez-vous, tâches, chiffres) | Fait, à essayer avec un vrai compte |
+| Fiche prospect en plein écran, Isolation et Assurance | Fait, à essayer avec un vrai appel |
 | Pages du représentant et du client Isolation | À faire |
 | Pages du conseiller Assurance | À faire |
 | Administration, compte et super administration | À faire |
 | Site de présentation et pages légales | À faire |
 | Logo définitif et icône du navigateur | À choisir |
 
-Seule l’apparence change : les droits, les règles métier et les API restent identiques.
+Les droits, les règles métier et les API restent identiques.
+
+La fiche prospect réunit la liste, les réponses et le résultat sur un seul écran. « Enregistrer » conserve d’abord les réponses modifiées, puis le résultat de l’appel. Le chrono part du lancement de la commande : Phonetico ne signale ni le décrochage ni la fin, et Orvia ne peut pas raccrocher.
 
 ## Passage à la prochaine fiche Isolation
 
