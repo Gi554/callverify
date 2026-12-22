@@ -31,6 +31,16 @@ code = code
     "'./booking-time'",
     JSON.stringify(url(readFileSync(new URL('../src/booking-time.ts', import.meta.url), 'utf8'))),
   )
+const jour = (name) => readFileSync(new URL(`../src/${name}.ts`, import.meta.url), 'utf8')
+const grille = url(
+  jour('calendar-grid').replace("'./booking-time'", JSON.stringify(url(jour('booking-time')))),
+)
+const agendaJour = url(
+  readFileSync(new URL('../src/agenda-jour.ts', import.meta.url), 'utf8').replace(
+    "'./calendar-grid'",
+    JSON.stringify(grille),
+  ),
+)
 code = code
   .replace(
     "'./isolation-visit-display'",
@@ -54,6 +64,7 @@ code =
     .replace(/vModelSelect as _vModelSelect,?/g, '')
     .replace(/vModelDynamic as _vModelDynamic,?/g, '') +
   ';const _vModelText={},_vModelSelect={},_vModelDynamic={},_vShow={};'
+code = code.replace("'./agenda-jour'", JSON.stringify(agendaJour))
 const component = (await import(url(code))).default
 globalThis.document = { activeElement: null }
 globalThis.window = {
@@ -203,8 +214,8 @@ function fixture({
       }
     },
   })
-  app.mount(root)
-  return { root, writes, events, app, proofs, changes }
+  const view = app.mount(root)
+  return { root, view, writes, events, app, proofs, changes }
 }
 async function submit(f) {
   const input = all(f.root).find((n) => n.tag === 'input' && n.props.type === 'datetime-local')
@@ -382,36 +393,25 @@ test('a new Google booking accepts an empty prospect email and preserves a provi
   }
 })
 
-test('client result action opens a side panel and preserves unsaved edits on rejected close', async () => {
+test('client answers a due visit in the record itself and unsaved edits block closing', async () => {
   const f = fixture({ clientResults: true })
   try {
     await flush()
     assert.equal(globalThis.resultPanel.open, false)
-    const action = all(f.root).find(
-      (n) =>
-        n.tag === 'button' &&
-        all(n).some((child) => child.text?.includes('Renseigner le résultat')),
-    )
-    assert.ok(
-      action,
-      JSON.stringify(
-        all(f.root)
-          .filter((n) => n.tag === 'button' || n.props?.role === 'alert')
-          .map((n) => ({ tag: n.tag, text: n.text, children: n.children?.map((c) => c.text) })),
-      ),
-    )
-    action.props.onClick()
-    await flush()
-    assert.equal(globalThis.resultPanel.open, true)
     assert.equal(globalThis.resultForm.visit.id, 19)
     globalThis.resultForm.emit('dirty', true)
     await flush()
-    globalThis.resultPanel.close()
-    await flush()
-    assert.equal(globalThis.resultPanel.open, true)
+    let asked = 0
+    const confirm = globalThis.window.confirm
+    globalThis.window.confirm = () => {
+      asked++
+      return false
+    }
+    f.view.close()
+    globalThis.window.confirm = confirm
+    assert.equal(asked, 1)
     globalThis.resultForm.emit('saved')
     await flush()
-    assert.equal(globalThis.resultPanel.open, false)
     assert.equal(f.changes.length, 1)
   } finally {
     f.app.unmount()
