@@ -2204,3 +2204,978 @@
     font-size: 38px;
   }
 }
+
+/* Pages secondaires de l’administrateur. */
+.crm-connected .amx-main:has(.page-tete) > .amx-heading {
+  display: none;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.client-folders, .assignments, .registry, .admin-journal, .admin-search, .business-settings) {
+  padding: 12px 6px 24px;
+  color: var(--encre);
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(
+    .client-folders,
+    .assignments,
+    .registry,
+    .admin-alerts,
+    .admin-journal,
+    .admin-search,
+    .business-settings
+  )
+  :is(p, label, td, small, summary):where(:not(.side-panel *)) {
+  font-size: 16px !important;
+  line-height: 1.45;
+  color: var(--encre);
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(
+    .client-folders,
+    .assignments,
+    .registry,
+    .admin-alerts,
+    .admin-journal,
+    .admin-search,
+    .business-settings
+  )
+  :is(input, select, textarea):where(:not(.side-panel *)) {
+  min-height: 48px;
+  font-size: 16px !important;
+  border: 1px solid var(--trait-champ);
+  border-radius: 4px;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(
+    .client-folders,
+    .assignments,
+    .registry,
+    .admin-alerts,
+    .admin-journal,
+    .admin-search,
+    .business-settings
+  )
+  :is(input[type='checkbox']) {
+  min-height: 20px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .page-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 24px;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .page-tete h1 {
+  flex: 1 1 320px;
+  margin: 0;
+  font: 800 clamp(44px, 6vw, 84px) / 0.92 var(--police-titre) !important;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(
+    .client-folders,
+    .assignments,
+    .registry,
+    .admin-alerts,
+    .admin-journal,
+    .admin-search,
+    .business-settings
+  )
+  h2:where(:not(.side-panel *)) {
+  margin: 26px 0 12px;
+  font: 800 32px/1 var(--police-titre) !important;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .page-tete .lien:first-child {
+  flex-basis: 100%;
+  justify-content: flex-start;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lien {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--encre);
+  font-size: 15px !important;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .folder-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  max-width: none;
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .folder-search input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 0 14px;
+  background: #fff;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .folder-search :is(button, select) {
+  min-height: 48px;
+  padding: 0 18px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .folder-search > svg {
+  display: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 6px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossiers > :is(button, article) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 400px;
+  height: auto;
+  padding: 26px 24px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--encre);
+  box-shadow: none;
+  color: #fff;
+  text-align: left;
+  font-size: 16px !important;
+  white-space: normal;
+  transition: background 0.25s;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossiers > :is(button, article):nth-child(3n + 2) {
+  background: var(--rouge);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossiers > :is(button, article):nth-child(3n) {
+  background: var(--rose);
+  color: var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossiers > .inactif {
+  background: var(--fond-fonce);
+  color: var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossiers > button:hover {
+  background: var(--rouge-fonce);
+  color: #fff;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossiers :is(span, small) {
+  color: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossiers strong {
+  color: inherit;
+  font: 800 clamp(38px, 4vw, 54px) / 0.95 var(--police-titre);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossiers b {
+  margin-top: auto;
+  color: inherit;
+  font: 800 120px/0.8 var(--police-titre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossiers footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossiers footer button {
+  min-height: 48px;
+  height: auto;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--encre);
+  font-size: 16px !important;
+  font-weight: 700;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossiers footer a {
+  color: inherit;
+  font-size: 16px;
+  font-weight: 700;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossier-chiffres {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  align-items: end;
+  margin: 0 0 20px;
+  padding: 28px 26px;
+  border-radius: 6px;
+  background: var(--rose-pale);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossier-reste {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossier-reste strong {
+  color: var(--rouge);
+  font: 800 clamp(96px, 11vw, 150px) / 0.78 var(--police-titre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossier-reste span {
+  font-size: 16px;
+  line-height: 1.4;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossier-reste b {
+  display: block;
+  font-size: 19px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossier-chiffres p {
+  margin: 0;
+  line-height: 1.2;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .dossier-chiffres p b {
+  display: block;
+  font: 800 48px/1 var(--police-titre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .folder-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main button.status-pill {
+  min-height: 44px;
+  height: auto;
+  padding: 0 14px;
+  border: 1px solid var(--trait-champ);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--encre);
+  font-size: 15px !important;
+  font-weight: 600;
+}
+.crm-shell.crm-connected .crm-stage .amx-main button.status-pill[aria-pressed='true'],
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.segmented, .assignments-states, .settings-tabs)
+  button.is-active {
+  border-color: var(--encre);
+  background: var(--encre);
+  color: #fff;
+}
+.crm-shell.crm-connected .crm-stage .amx-main span.status-pill {
+  font-weight: 700;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .folder-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin: 28px 0 20px;
+  padding: 0;
+  border-bottom: 2px solid var(--encre);
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .folder-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-bottom: 5px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--encre);
+  font: 800 24px/1 var(--police-titre) !important;
+  text-transform: uppercase;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .folder-tabs button[aria-current] {
+  border-bottom-color: var(--rouge);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .folder-tabs button svg {
+  display: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .folder-tabs button span {
+  color: var(--rouge);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .replie {
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--trait);
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .replie summary {
+  min-height: 48px;
+  padding: 12px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .folder-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 20px;
+  padding-bottom: 14px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lignes {
+  overflow-x: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lignes table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lignes th {
+  padding: 0 14px 10px 0;
+  border: 0;
+  border-bottom: 2px solid var(--encre);
+  background: none;
+  color: var(--encre-claire);
+  font-size: 14px !important;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lignes td {
+  height: auto;
+  padding: 16px 14px 16px 0;
+  border: 0;
+  border-bottom: 1px solid var(--trait);
+  background: none;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lignes td:first-child strong,
+.crm-shell.crm-connected .crm-stage .amx-main .lignes .person {
+  font: 800 26px/1.05 var(--police-titre) !important;
+  text-transform: uppercase;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lignes td strong {
+  color: var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lignes td small {
+  display: block;
+  margin-top: 3px;
+  color: var(--encre-claire);
+  font-size: 15px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lignes .person {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lignes .pastille {
+  font-size: 15px;
+  flex: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lignes td button {
+  min-height: 44px;
+  height: auto;
+  margin: 3px 6px 3px 0;
+  padding: 6px 14px;
+  font-size: 15px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lignes tr.inactive .person {
+  opacity: 0.6;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lignes .quota b {
+  color: var(--rouge);
+  font: 800 36px/1 var(--police-titre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lignes .quota,
+.crm-shell.crm-connected .crm-stage .amx-main .lignes .state {
+  padding: 0;
+  background: none;
+  color: var(--encre);
+  font-size: 16px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .lignes .state.active {
+  font-weight: 700;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.folder-pagination, .assignments-pages, .registry-pages, .picker-pages, .carnet-pages) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main :is(.assignments-toolbar, .registry-toolbar) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main :is(.assignments-search, .registry-search) {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 8px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main :is(.assignments-search, .registry-search) input {
+  width: 100%;
+  padding: 0 14px;
+  background: #fff;
+}
+.crm-shell.crm-connected .crm-stage .amx-main :is(.assignments-search, .registry-search) svg {
+  display: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main :is(.segmented, .assignments-states, .settings-tabs) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.segmented, .assignments-states, .settings-tabs)
+  button {
+  min-height: 48px;
+  height: auto;
+  padding: 0 16px;
+  border: 1px solid var(--trait-champ);
+  border-radius: 4px;
+  box-shadow: none;
+  font-size: 16px !important;
+  font-weight: 700;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.assignments-toolbar, .registry-toolbar)
+  > button {
+  min-height: 48px;
+  font-size: 16px !important;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(
+    .assignments-new,
+    .registry-more,
+    .registry-export,
+    .registry-notes summary,
+    .attachments,
+    .settings-notes summary
+  ) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .registry-alerts {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .alert-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: end;
+  gap: 8px;
+  min-height: 180px;
+  height: auto;
+  padding: 20px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--rose-pale);
+  box-shadow: none;
+  color: var(--encre);
+  text-align: left;
+  font-size: 16px !important;
+  white-space: normal;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .alert-card strong {
+  color: inherit;
+  font: 800 88px/0.8 var(--police-titre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .alert-card span {
+  color: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .alert-card.overdue {
+  background: var(--rouge);
+  color: #fff;
+  transform: rotate(-1deg);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .alert-card.upcoming {
+  background: var(--rose);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .alert-card.is-active {
+  outline: 4px solid var(--encre);
+  outline-offset: 2px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .registry-states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .registry-states strong {
+  margin-right: 6px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .registry-advanced {
+  max-width: none;
+  margin: 0 0 20px;
+  padding: 20px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--rose-pale);
+}
+.crm-shell.crm-connected .crm-stage .amx-main :is(.registry-advanced fieldset, .criteres) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 16px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main :is(.registry-advanced, .criteres, .recherche) label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-weight: 600;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .criteres > button {
+  align-self: end;
+  min-height: 48px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .registry-advanced-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .deadline-badge.overdue {
+  color: var(--rouge-fonce);
+  font-weight: 700;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .registry-notes {
+  margin-top: 20px;
+  border: 0;
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .registry-empty {
+  padding: 40px 0;
+  font-size: 16px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .admin-alerts .alert-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .admin-alerts .alert-row strong {
+  font-size: 18px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .admin-alerts .alert-row p {
+  margin: 4px 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .admin-alerts .alert-row button {
+  min-height: 46px;
+  font-size: 16px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .admin-alerts .carnet ol b {
+  font-size: 54px;
+  color: var(--encre-claire);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .admin-alerts .carnet ol .attendue b {
+  color: var(--rouge);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .admin-alerts .carnet h2 {
+  margin: 0 0 10px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .recherche {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+  max-width: none;
+  margin: 0 0 26px;
+  padding: 28px 26px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--rose);
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .recherche > label input {
+  min-height: 62px;
+  padding: 0 16px;
+  border: 0;
+  font-size: 20px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .recherche .search-actions {
+  display: flex;
+  gap: 8px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .recherche .search-actions button {
+  min-height: 62px;
+  font-size: 17px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .recherche .replie {
+  grid-column: 1/-1;
+  margin: 0;
+  border-top-color: #fff;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .journal-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .settings-block form {
+  max-width: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .settings-list {
+  gap: 0;
+  border-top: 2px solid var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .settings-list > li {
+  grid-template-columns: 64px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border: 0;
+  border-bottom: 1px solid var(--trait);
+  border-radius: 0;
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .settings-list > li.inactive {
+  opacity: 0.65;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .settings-list .position {
+  width: auto;
+  height: auto;
+  justify-items: start;
+  background: none;
+  color: var(--rouge);
+  font: 800 46px/1 var(--police-titre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .settings-main > input {
+  font-size: 19px !important;
+  font-weight: 700;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .settings-list .settings-key {
+  font-size: 13px !important;
+  color: var(--encre-claire);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .settings-list button.icon {
+  width: 44px;
+  height: 44px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .settings-list .switch {
+  font-size: 16px;
+  color: var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .settings-add {
+  min-height: 48px;
+  justify-self: start;
+  font-size: 16px !important;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .amx-workspace:has(
+    :is(.client-folders, .assignments, .registry, .admin-journal, .admin-search, .business-settings)
+  ) {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .folder-search :is(button, select),
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.folder-pagination, .assignments-pages, .registry-pages, .picker-pages, .carnet-pages)
+  button,
+.crm-shell.crm-connected .crm-stage .amx-main .criteres > button {
+  width: auto;
+  min-height: 48px;
+  height: auto;
+  padding: 0 18px;
+  font-size: 16px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .folder-search button {
+  border: 1px solid var(--trait-champ);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--encre);
+  font-weight: 700;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .assignments .folder-search input {
+  width: auto;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .page-tete + p,
+.crm-shell.crm-connected .crm-stage .amx-main .assignments > p {
+  margin: 0 0 18px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .settings-save {
+  font-size: 16px;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.assignments, .admin-alerts, .admin-journal)
+  .side-panel-body
+  :is(p, label, legend, li, small, dt, dd, input, select, textarea) {
+  font-size: 16px !important;
+  line-height: 1.45;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.assignments, .admin-alerts, .admin-journal)
+  .side-panel-body
+  :is(h2, h3) {
+  margin: 0 0 8px;
+  font: 800 28px/1.05 var(--police-titre) !important;
+  text-transform: uppercase;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.assignments, .admin-alerts, .admin-journal)
+  .side-panel-body
+  :is(input, select, textarea) {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--trait-champ);
+  border-radius: 4px;
+  background: #fff;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.assignments, .admin-alerts, .admin-journal)
+  .side-panel-body
+  button {
+  min-height: 48px;
+  font-size: 16px !important;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.assignments, .admin-alerts, .admin-journal)
+  .side-panel-body
+  .iso-panel {
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .assignment-create {
+  display: grid;
+  gap: 26px;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .assignment-create fieldset {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .assignment-create legend {
+  padding: 0 0 8px;
+  font: 800 28px/1 var(--police-titre) !important;
+  text-transform: uppercase;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .picker-search {
+  display: flex;
+  gap: 8px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .picker-search input {
+  flex: 1;
+  min-width: 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .picker-pages {
+  margin: 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .history {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .history li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--trait);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .history :is(strong, small) {
+  display: block;
+  font-size: 16px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .alert-details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 18px;
+  margin: 14px 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .alert-details dd {
+  margin: 0;
+  font-weight: 700;
+}
+@media (max-width: 860px) {
+  .crm-shell.crm-connected .crm-stage .amx-main .dossiers > :is(button, article) {
+    min-height: 290px;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .dossiers b {
+    font-size: 96px;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .dossier-chiffres {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .dossier-reste {
+    grid-column: 1/-1;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .registry-alerts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .alert-card {
+    min-height: 150px;
+    padding: 16px;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .alert-card strong {
+    font-size: 66px;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .recherche {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 22px 18px;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .recherche .search-actions {
+    flex-wrap: wrap;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .recherche .search-actions button {
+    flex: 1 1 120px;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .lignes td,
+  .crm-shell.crm-connected .crm-stage .amx-main .lignes tr td {
+    border: 0 !important;
+    padding-left: 0 !important;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .lignes :is(table, tbody, tr, td) {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .lignes thead {
+    display: none;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .lignes tr {
+    margin: 0;
+    padding: 18px 0;
+    border: 0;
+    border-bottom: 1px solid var(--trait);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .lignes td {
+    display: block;
+    padding: 3px 0;
+    border: 0;
+    text-align: left;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .lignes td::before {
+    display: none;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .lignes td button {
+    margin-top: 8px;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .settings-list > li {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .crm-shell.crm-connected
+    .crm-stage
+    .amx-main
+    .settings-list
+    > li
+    > :is(.switch, .settings-order) {
+    grid-column: 2;
+  }
+}

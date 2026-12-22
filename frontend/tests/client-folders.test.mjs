@@ -174,7 +174,7 @@ test('admin opens client folder, sees confirmed presence countdown and pages the
   button(root, 'Synthetic Client').props.onClick()
   await flush()
   assert.ok(text(root).includes('Présences seules décomptées'))
-  const metric = all(root).find((n) => n.props?.class === 'metric-peach')
+  const metric = all(root).find((n) => n.props?.class === 'dossier-reste')
   assert.ok(text(metric).includes('5'))
   assert.ok(text(root).includes('Non honoré'))
   assert.ok(calls.some(([, path]) => path.includes('client-folders/31/?page=1')))
