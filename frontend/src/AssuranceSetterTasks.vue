@@ -575,6 +575,7 @@ onBeforeUnmount(() => {
       </aside>
     </div>
     <SidePanel
+      :full="!!linkedProspect"
       :open="!!selected"
       :title="selected?.contact_name || 'Tâche de suivi'"
       eyebrow="MON SUIVI PROSPECT"
@@ -607,6 +608,7 @@ onBeforeUnmount(() => {
       <AssuranceContactEditor
         v-if="selected && linkedProspect && portal"
         ref="prospectEditor"
+        call-target="#fiche-appel"
         :key="selected.id"
         :contact="linkedProspect"
         :role="role || 'setter'"
