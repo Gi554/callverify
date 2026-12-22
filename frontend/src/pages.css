@@ -1814,3 +1814,393 @@
     grid-column: 3;
   }
 }
+
+/* Representant et conseiller : la liste a gauche, la fiche a droite. */
+.crm-connected .amx-main:has(.carnet) > .amx-heading {
+  display: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-workspace:has(.carnet),
+.crm-stage .amx-workspace:has(.carnet) > .amx-content {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.carnet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  min-height: calc(100vh - 120px);
+  background: #fff;
+  color: var(--encre);
+  scroll-margin-top: 70px;
+}
+.carnet > div {
+  min-width: 0;
+  padding: 34px 32px;
+}
+.carnet-fiche {
+  background: var(--rose-pale);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet :is(h1, h2, h3) {
+  margin: 0;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--encre);
+  overflow-wrap: anywhere;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet h1 {
+  margin-bottom: 22px;
+  font: 800 clamp(42px, 4.6vw, 68px) / 0.95 var(--police-titre) !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet h2 {
+  font: 800 clamp(42px, 4.6vw, 64px) / 0.95 var(--police-titre) !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet h3 {
+  font: 800 28px/1 var(--police-titre) !important;
+}
+.crm-connected .crm-stage .carnet :is(p, dt, dd, li, label, legend, summary) {
+  color: var(--encre);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.carnet ol,
+.fiche-histoire {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet ol button {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: auto;
+  padding: 16px 14px;
+  border: 0;
+  border-top: 1px solid var(--trait);
+  border-radius: 0;
+  background: none;
+  color: var(--encre);
+  font-size: 16px !important;
+  text-align: left;
+  cursor: pointer;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet ol button.sans-heure {
+  grid-template-columns: minmax(0, 1fr);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet ol button:is(:hover, [aria-current]) {
+  background: var(--rose-pale);
+}
+.carnet ol b {
+  font: 800 32px/1 var(--police-titre);
+}
+.carnet ol strong {
+  display: block;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.carnet ol .sans-heure strong {
+  font: 800 28px/1 var(--police-titre);
+  text-transform: uppercase;
+}
+.crm-connected .crm-stage .carnet ol small {
+  color: inherit;
+  font-size: 15px;
+}
+.crm-connected .crm-stage .carnet ol .attendue small {
+  color: var(--rouge-fonce);
+  font-weight: 700;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet ol button.prochaine {
+  grid-template-columns: 130px minmax(0, 1fr);
+  margin-bottom: 8px;
+  padding: 24px 20px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--rouge);
+  color: #fff;
+  transform: rotate(-1deg);
+}
+.carnet ol .prochaine b {
+  font-size: 44px;
+}
+.carnet ol .prochaine strong {
+  font-size: 21px;
+}
+.crm-connected .crm-stage .carnet ol .prochaine small {
+  color: #fff;
+}
+.carnet-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-top: 26px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main :is(.carnet-liens button, .carnet-retour) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--encre);
+  font-size: 15px !important;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .carnet-retour {
+  display: none;
+}
+.carnet-recherche {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.carnet-recherche :is(input, button) {
+  min-height: 48px;
+}
+.carnet-filtre {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin-bottom: 10px;
+}
+.carnet-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+.fiche-tete p {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+.crm-connected .crm-stage .carnet .fiche-tete > p {
+  font-size: 18px;
+}
+.crm-connected .crm-stage .carnet .fiche-tete > :is(.fiche-quand, .fiche-etat) {
+  font-weight: 700;
+}
+.fiche-tete .fiche-quand {
+  margin: 0 0 10px;
+}
+.fiche-tete > div {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+.crm-stage .amx-main .fiche-tete a {
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+  border: 2px solid var(--encre);
+  border-radius: 4px;
+  color: var(--encre);
+  font: 800 22px/1 var(--police-titre);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.crm-stage .amx-main .fiche-tete a:first-child {
+  background: var(--encre);
+  color: #fff;
+}
+.fiche-bloc {
+  margin-top: 30px;
+}
+.fiche-savoir {
+  margin: 12px 0 0;
+  border-top: 2px solid var(--encre);
+}
+.fiche-savoir > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--rose);
+}
+.fiche-savoir dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.fiche-histoire {
+  margin-top: 12px;
+  border-top: 2px solid var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .fiche-histoire button {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 14px;
+  width: 100%;
+  height: auto;
+  padding: 13px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--rose);
+  border-radius: 0;
+  background: none;
+  color: var(--encre);
+  font-size: 15px !important;
+  text-align: left;
+  cursor: pointer;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .fiche-histoire [aria-current] {
+  background: #fff;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .carnet
+  :is(.iso-detail, .iso-visit-detail, .iso-result-form) {
+  max-width: none;
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .iso-result-form {
+  margin-top: 30px;
+}
+.crm-stage .carnet .iso-result-form fieldset {
+  display: grid;
+  gap: 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+.crm-stage .carnet .iso-visit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 26px;
+}
+.choix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+.crm-shell.crm-connected .crm-stage .choix button {
+  min-height: 52px;
+  height: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--trait-champ);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--encre);
+  font-size: 16px !important;
+  font-weight: 700;
+  cursor: pointer;
+}
+.crm-shell.crm-connected .crm-stage .choix button[aria-pressed='true'] {
+  border-color: var(--encre);
+  background: var(--encre);
+  color: #fff;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet form .primary {
+  width: 100%;
+  min-height: 54px;
+  font-family: var(--police-titre);
+  font-size: 22px !important;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet :is(input, select, textarea) {
+  font-size: 16px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .advisor-tabs button {
+  min-height: 44px;
+  font-size: 15px !important;
+}
+.crm-stage .amx-main .carnet .advisor-detail .answer-group {
+  padding: 0;
+  border: 0;
+}
+.crm-stage .amx-main .carnet .advisor-detail .answer-group label {
+  justify-content: center;
+  min-width: 120px;
+  min-height: 52px;
+  border-color: var(--trait-champ);
+  background: #fff;
+  font-weight: 700;
+}
+.crm-stage .amx-main .carnet .advisor-detail .answer-group label.chosen {
+  background: var(--encre);
+  color: #fff;
+}
+.crm-shell.crm-connected .crm-stage .amx-main:has(.carnet) {
+  max-width: none;
+  padding: 0;
+}
+@media (max-width: 860px) {
+  .crm-stage .amx-main .carnet .advisor-detail .advisor-client-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Dans un volet, le nom est deja le titre du volet. */
+.fiche-tete h2 {
+  display: none;
+}
+.carnet .fiche-tete h2 {
+  display: block;
+}
+.crm-connected .crm-stage .carnet .carnet-reste {
+  margin: 0 0 18px;
+  color: var(--encre-claire);
+}
+.carnet-objectif {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.carnet-objectif strong {
+  color: var(--rouge);
+  font: 800 96px/0.85 var(--police-titre);
+}
+.carnet-objectif p {
+  margin: 0;
+}
+.retour-jour {
+  margin: 18px;
+}
+@media (max-width: 860px) {
+  .carnet {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .carnet > div {
+    padding: 24px 18px;
+  }
+  .carnet:not(.ouvert) .carnet-fiche,
+  .carnet.ouvert .carnet-liste {
+    display: none;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .carnet .carnet-retour {
+    display: inline-flex;
+    margin-bottom: 8px;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .carnet ol button {
+    grid-template-columns: 88px minmax(0, 1fr);
+    padding: 15px 8px;
+  }
+  .carnet ol b {
+    font-size: 29px;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .carnet ol button.prochaine {
+    grid-template-columns: 108px minmax(0, 1fr);
+    padding: 22px 16px;
+  }
+  .carnet ol .prochaine b {
+    font-size: 38px;
+  }
+}
