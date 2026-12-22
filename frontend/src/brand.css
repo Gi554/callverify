@@ -1,0 +1,28 @@
+/* Identité Orvia : une seule source pour les couleurs et les polices.
+   Barlow Condensed et Archivo sont sous licence SIL Open Font License 1.1. */
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('./assets/brand/barlow-condensed-800.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Archivo;
+  src: url('./assets/brand/archivo-variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+:root {
+  --police-titre: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --police-texte: Archivo, 'Segoe UI', Arial, sans-serif;
+  --encre: #1f2350;
+  --encre-claire: #5a5d78;
+  --rouge: #d92e58;
+  --rouge-fonce: #b91f46;
+  --rose: #f6bcc4;
+  --rose-pale: #fdeef0;
+  --corail: #ff7a52;
+  --trait: #e3e1ea;
+  --trait-champ: #a9abc0;
+}

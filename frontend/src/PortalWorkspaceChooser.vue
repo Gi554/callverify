@@ -1,18 +1,4 @@
 <script setup lang="ts">
-import {
-  Phone,
-  ShieldCheck,
-  Home,
-  ArrowUpRight,
-  ArrowRight,
-  LogOut,
-  LockKeyhole,
-  ContactRound,
-  CalendarDays,
-  ChartNoAxesCombined,
-  Layers,
-} from 'lucide-vue-next';
-
 defineProps<{
   username: string;
   spaces: { workspace: string; role: string }[];
@@ -29,458 +15,232 @@ const labels: Record<string, string> = {
 </script>
 
 <template>
-  <div class="login-shell workspace-welcome">
-    <header class="login-header">
-      <a class="brand" href="/crm" aria-label="Orvia, accueil">
-        <span class="brand-mark"><Phone :size="22" stroke-width="2.5" /></span>
-        Orvia<span class="brand-dot">.</span>
-      </a>
-      <button class="workspace-signout" type="button" :disabled="busy" @click="emit('logout')">
-        <LogOut :size="16" />Se déconnecter
-      </button>
+  <div class="espaces">
+    <header>
+      <a href="/crm"><img src="/marque/orvia-clair.svg" alt="Orvia" /></a>
+      <h1>{{ spaces.length ? 'On travaille où ?' : 'Pas encore d’espace' }}</h1>
+      <div class="espaces-compte">
+        <span :title="username">{{ username }}</span>
+        <button type="button" :disabled="busy" @click="emit('logout')">Se déconnecter</button>
+      </div>
     </header>
-
-    <main class="workspace-welcome-main" :aria-busy="busy">
-      <div class="workspace-intro">
-        <span class="workspace-session"><span></span> VOUS ÊTES CONNECTÉ</span>
-        <h1>Un nouveau jour.<br />De belles <span>connexions.</span></h1>
-        <p>
-          Choisissez votre espace et retrouvez votre équipe,<br class="workspace-desktop-break" />
-          vos contacts et vos prochaines actions.
-        </p>
-        <div class="workspace-account">
-          <span class="workspace-avatar">{{ username.slice(0, 1).toUpperCase() }}</span
-          ><span :title="username">{{ username }}</span
-          ><ShieldCheck :size="16" />
-        </div>
-      </div>
-
-      <div class="workspace-options">
-        <div class="workspace-options-heading">
-          <span>VOS ESPACES</span
-          ><span
-            >{{ spaces.length }} accès {{ spaces.length > 1 ? 'disponibles' : 'disponible' }}</span
-          >
-        </div>
-        <p v-if="error" class="workspace-error" role="alert">{{ error }}</p>
-        <div class="workspace-options-grid">
-          <button
-            v-for="item in spaces"
-            :key="item.workspace"
-            type="button"
-            class="workspace-choice"
-            :class="{ 'workspace-choice-lilac': item.workspace === 'isolation' }"
-            :disabled="busy"
-            @click="emit('enter', item.workspace)"
-          >
-            <span class="workspace-choice-top"
-              ><span class="workspace-choice-icon"
-                ><ShieldCheck v-if="item.workspace === 'assurance'" :size="29" /><Home
-                  v-else
-                  :size="29" /></span
-              ><span class="workspace-role">{{ labels[item.role] || item.role }}</span></span
-            >
-            <span class="workspace-choice-title"
-              >{{ item.workspace === 'assurance' ? 'Assurance' : 'Isolation'
-              }}<ArrowUpRight :size="26"
-            /></span>
-            <span class="workspace-choice-description">{{
+    <p v-if="error" class="espaces-message" role="alert">{{ error }}</p>
+    <p v-if="busy" class="espaces-message" role="status">Ouverture de votre espace…</p>
+    <main v-if="spaces.length" :aria-busy="busy">
+      <button
+        v-for="item in spaces"
+        :key="item.workspace"
+        type="button"
+        class="espace"
+        :class="'espace-' + item.workspace"
+        :disabled="busy"
+        @click="emit('enter', item.workspace)"
+      >
+        <span class="espace-photo"></span>
+        <span class="espace-nom">{{
+          item.workspace === 'assurance' ? 'Assurance' : 'Isolation'
+        }}</span>
+        <span class="espace-bas">
+          <span
+            ><strong>{{ labels[item.role] || item.role }}</strong
+            >{{
               item.workspace === 'assurance'
-                ? 'Le bon contact. Le bon conseil.'
-                : 'Des projets qui prennent forme.'
-            }}</span>
-            <span class="workspace-choice-features"
-              ><span><ContactRound :size="15" />Prospects</span
-              ><span
-                ><CalendarDays :size="15" />{{
-                  item.workspace === 'assurance' ? 'Rendez-vous' : 'Visites'
-                }}</span
-              ><span><ChartNoAxesCombined :size="15" />Suivi</span></span
-            >
-            <span class="workspace-choice-open"
-              >Ouvrir mon espace<span><ArrowRight :size="19" /></span
-            ></span>
-          </button>
-        </div>
-        <div v-if="!spaces.length" class="workspace-empty" role="status">
-          <Layers :size="28" />
-          <h2>Votre espace se prépare.</h2>
-          <p>Aucun accès actif pour le moment. Contactez votre administrateur.</p>
-        </div>
-        <p class="workspace-access-note">
-          <LockKeyhole :size="14" />Seuls les espaces autorisés sur votre compte sont affichés.
-        </p>
-        <p v-if="busy" role="status">Ouverture de votre espace…</p>
-      </div>
-      <div class="workspace-flourish" aria-hidden="true">
-        <span>ON GARDE LE LIEN.</span
-        ><svg viewBox="0 0 170 75" fill="none">
-          <path
-            d="M4 46C36 9 72 4 84 24C99 51 52 75 45 51C38 27 119 12 158 45M143 28L160 45L139 50"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </div>
+                ? 'Prospects, rendez-vous et mandats'
+                : 'Prospects, visites et résultats'
+            }}</span
+          >
+          <span class="espace-entrer">Entrer</span>
+        </span>
+      </button>
     </main>
-    <footer class="workspace-welcome-footer">
-      <span>© {{ new Date().getFullYear() }} Orvia</span
-      ><a href="/confidentialite/">Confidentialité</a
-      ><span><LockKeyhole :size="13" />Votre espace de travail, en toute confiance.</span>
-    </footer>
+    <main v-else class="espaces-vide" role="status">
+      <p>
+        Votre compte n’a pas encore d’accès actif. Demandez à votre administrateur de vous ouvrir un
+        espace.
+      </p>
+    </main>
   </div>
 </template>
 
 <style scoped>
-.workspace-welcome {
+.espaces {
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
-  background: #f6f5ed;
-  color: #262820;
+  background: var(--encre);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.45;
 }
-.workspace-welcome .login-header {
-  padding: 28px 4vw;
-}
-.workspace-signout {
-  display: inline-flex;
+.espaces header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 9px;
-  border: 1px solid #d9dccd;
-  border-radius: 30px;
-  padding: 11px 17px;
-  background: transparent;
-  color: #535c40;
-  font-size: 13px;
+  gap: 24px;
+  padding: 18px 28px;
 }
-.workspace-signout:hover {
-  background: #eceee0;
+.espaces header img {
+  display: block;
+  height: 46px;
 }
-.workspace-welcome-main {
-  position: relative;
-  width: min(100% - 64px, 1040px);
-  margin: auto;
-  padding: 35px 0 70px;
-}
-.workspace-intro {
+.espaces h1 {
+  font: 800 clamp(38px, 4.4vw, 64px) / 1 var(--police-titre);
+  text-transform: uppercase;
   text-align: center;
 }
-.workspace-session {
-  display: inline-flex;
-  gap: 9px;
+.espaces-compte {
+  display: flex;
   align-items: center;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: #5b6745;
+  justify-content: flex-end;
+  gap: 20px;
+  min-width: 0;
 }
-.workspace-session > span {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #53661c;
-  box-shadow: 0 0 0 4px #53661c12;
-}
-.workspace-intro h1 {
-  margin: 22px 0 18px;
-  font-size: clamp(36px, 4.5vw, 58px);
-  line-height: 1.1;
-  letter-spacing: -2.5px;
-  font-weight: 750;
-  color: #2c3026;
-}
-.workspace-intro h1 > span {
-  color: #53661c;
-}
-.workspace-intro > p {
-  color: #77796a;
-  line-height: 1.7;
-  font-size: 15px;
-  margin: 0;
-}
-.workspace-account {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 100%;
-  margin-top: 22px;
-  color: #5c654b;
-  font-size: 12px;
-}
-.workspace-account > span:nth-child(2) {
+.espaces-compte span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.workspace-avatar {
-  display: grid;
-  place-items: center;
+.espaces-compte button {
   flex-shrink: 0;
-  width: 29px;
-  height: 29px;
-  background: #e7e1f4;
-  color: #685293;
-  border-radius: 50%;
-  font-weight: 700;
-}
-.workspace-options {
-  margin-top: 44px;
-}
-.workspace-options-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 16px;
-  color: #77796a;
-  font-size: 12px;
-}
-.workspace-options-heading > span:first-child {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.8px;
-  color: #555e44;
-}
-.workspace-options-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-  gap: 24px;
-}
-.workspace-choice {
-  --accent: #53661c;
-  --tile: #edf0df;
-  --line: #d7dfc2;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: 29px;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: var(--tile);
-  color: #2c3423;
-  text-align: left;
-  box-shadow: 0 5px 0 #53661c06;
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease,
-    border-color 180ms ease;
-}
-.workspace-choice-lilac {
-  --accent: #6a529d;
-  --tile: #eee8f6;
-  --line: #ddd2eb;
-  color: #392e48;
-}
-.workspace-choice:hover:not(:disabled) {
-  transform: translateY(-4px);
-  border-color: var(--accent);
-  box-shadow: 0 14px 30px #3537280d;
-}
-.workspace-choice:focus-visible,
-.workspace-signout:focus-visible,
-.workspace-welcome a:focus-visible {
-  outline: 3px solid #dd792f;
-  outline-offset: 5px;
-}
-.workspace-choice:disabled,
-.workspace-signout:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-.workspace-choice-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.workspace-choice-icon {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 16px;
-  background: #ffffff9c;
-  color: var(--accent);
-}
-.workspace-role {
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 6px 11px;
-  color: var(--accent);
-  font-size: 11px;
+  min-height: 44px;
   font-weight: 600;
-  background: #ffffff45;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-.workspace-choice-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 26px;
-  font-size: 28px;
-  font-weight: 750;
-  letter-spacing: -0.8px;
+.espaces-message {
+  padding: 12px 28px;
+  background: #fff;
+  color: var(--encre);
+  font-weight: 600;
 }
-.workspace-choice-title > svg {
-  color: var(--accent);
-}
-.workspace-choice-description {
-  display: block;
-  font-size: 13px;
-  opacity: 0.75;
-  margin-top: 8px;
-  line-height: 1.6;
-}
-.workspace-choice-features {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin: 22px 0 26px;
-  color: var(--accent);
-  font-size: 11px;
-}
-.workspace-choice-features > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.workspace-choice-open {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 19px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--accent);
-}
-.workspace-choice-open > span {
-  display: grid;
-  place-items: center;
-  width: 33px;
-  height: 33px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #fff;
-}
-.workspace-access-note {
+.espaces main {
+  flex: 1;
   display: flex;
   gap: 8px;
-  align-items: center;
-  justify-content: center;
-  color: #7c8070;
-  font-size: 11px;
-  margin: 23px 0 0;
-  line-height: 1.6;
+  padding: 0 8px 8px;
+  min-height: 480px;
 }
-.workspace-empty {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  padding: 36px 20px;
-  border: 1px dashed #c6ceaf;
-  border-radius: 20px;
-  text-align: center;
-  color: #626d4b;
+.espace {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  overflow: hidden;
+  border-radius: 6px;
+  text-align: left;
+  transition: flex 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.workspace-empty h2 {
-  font-size: 20px;
-  margin: 0;
+.espace:hover:not(:disabled),
+.espace:focus-visible {
+  flex: 1.45;
 }
-.workspace-empty p {
-  font-size: 14px;
-  margin: 0;
+.espace-photo {
+  position: absolute;
+  inset: 0;
+  background: var(--rouge) url('./assets/brand/espace-assurance.webp') 50% 22% / cover no-repeat;
 }
-.workspace-error {
-  padding: 14px 18px;
-  border-radius: 12px;
-  background: #fce2d1;
-  color: #893d17;
+.espace-isolation .espace-photo {
+  background-color: #f1dd5b;
+  background-image: url('./assets/brand/espace-isolation.webp');
+  background-position: 50% 16%;
 }
-.workspace-flourish {
+.espace-nom,
+.espace-bas {
+  position: relative;
+}
+.espace-nom {
+  padding: 14px 24px 8px;
+  border-radius: 0 6px 0 0;
+  background: var(--rouge);
+  color: #fff;
+  font: 800 clamp(54px, 8vw, 124px) / 0.86 var(--police-titre);
+  text-transform: uppercase;
+}
+.espace-isolation .espace-nom {
+  background: var(--encre);
+}
+.espace-bas {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 22px;
-  color: #9380bc;
-}
-.workspace-flourish > span {
-  font-family: monospace;
-  font-size: 10px;
-  letter-spacing: 1px;
-  transform: rotate(-4deg);
-}
-.workspace-flourish svg {
-  width: 110px;
-  height: 50px;
-}
-.workspace-welcome-footer {
-  display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  padding: 18px 24px;
+  background: #fff;
+  color: var(--encre);
+}
+.espace-bas strong {
+  display: block;
+  font-size: 19px;
+}
+.espace-entrer {
+  flex-shrink: 0;
+  padding: 11px 24px;
+  border-radius: 4px;
+  background: var(--encre);
+  color: #fff;
+  font: 800 24px/1.1 var(--police-titre);
+  text-transform: uppercase;
+}
+.espace:hover:not(:disabled) .espace-entrer {
+  background: var(--rouge);
+}
+.espaces .espaces-vide {
   align-items: center;
-  gap: 18px;
-  padding: 20px 4vw;
-  border-top: 1px solid #e5e5d8;
-  color: #7d806e;
-  font-size: 11px;
+  justify-content: center;
+  padding: 40px 24px;
+  background: var(--rose);
+  color: var(--encre);
+  font-size: 20px;
+  text-align: center;
 }
-.workspace-welcome-footer > span:last-child {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+.espaces-vide p {
+  max-width: 32em;
 }
-.workspace-welcome-footer a {
-  color: #596449;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.espaces :is(a, button):focus-visible {
+  outline: 4px solid var(--corail);
+  outline-offset: -4px;
 }
-@media (max-width: 600px) {
-  .workspace-welcome .login-header {
-    padding: 22px 20px;
-    gap: 12px;
+@media (max-width: 760px) {
+  .espaces header {
+    grid-template-columns: 1fr auto;
+    gap: 12px 16px;
+    padding: 14px 20px 18px;
   }
-  .workspace-signout {
-    padding: 9px 12px;
-    font-size: 11px;
+  .espaces header img {
+    height: 38px;
   }
-  .workspace-welcome-main {
-    width: calc(100% - 40px);
-    padding: 30px 0 36px;
+  .espaces h1 {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: min(13vw, 60px);
+    text-align: left;
   }
-  .workspace-intro h1 {
-    letter-spacing: -1.5px;
-  }
-  .workspace-desktop-break {
+  .espaces-compte span {
     display: none;
   }
-  .workspace-options {
-    margin-top: 32px;
+  .espaces main {
+    flex-direction: column;
   }
-  .workspace-choice {
-    padding: 24px;
+  .espace,
+  .espace:hover:not(:disabled),
+  .espace:focus-visible {
+    flex: 1 0 320px;
   }
-  .workspace-welcome-footer {
-    justify-content: center;
-    text-align: center;
-    padding: 20px;
+  .espace-nom {
+    padding: 12px 16px 6px;
+    font-size: 58px;
   }
-  .workspace-access-note {
-    align-items: flex-start;
-    text-align: center;
-  }
-  .workspace-access-note > svg {
-    flex-shrink: 0;
-    margin-top: 2px;
+  .espace-bas {
+    padding: 14px 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .workspace-choice {
+  .espace {
     transition: none;
-  }
-  .workspace-choice:hover:not(:disabled) {
-    transform: none;
   }
 }
 </style>

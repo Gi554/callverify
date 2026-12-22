@@ -989,7 +989,7 @@ onMounted(refreshHome);
   max-width: 1450px;
   margin: auto;
   color: #24232c;
-  font-family: Inter, 'Segoe UI', sans-serif;
+  font-family: var(--police-texte);
   --home-muted: #74717e;
   --home-line: #ece9f0;
 }

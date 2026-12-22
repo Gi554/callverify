@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import Portal from './Portal.vue'
 import { crmEntryRedirect } from './entrypoint'
+import './brand.css'
 import './style.css'
 import './login.css'
 import './workspace.css'
