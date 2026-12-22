@@ -38,7 +38,9 @@ function changed() {
   emit('dirty', !!result.value || !!note.value);
 }
 watch(busy, (value) => emit('busy', value), { flush: 'sync' });
-function chooseResult() {
+function chooseResult(value: string) {
+  result.value = value;
+  changed();
   if (result.value === 'appointment_booked') {
     // A booking is not a saved call outcome until a visit actually exists.
     result.value = '';
@@ -47,7 +49,7 @@ function chooseResult() {
   }
 }
 async function save() {
-  if (busy.value) return;
+  if (busy.value || !result.value) return;
   busy.value = true;
   error.value = '';
   message.value = '';
@@ -77,21 +79,26 @@ async function save() {
 }
 </script>
 <template>
-  <section>
-    <h3>Résultat de l’appel</h3>
-    <p>Cette saisie ne lance aucun appel et ne modifie pas les résultats Lookup.</p>
+  <section class="resultat">
+    <h3 id="resultat-titre" class="resultat-titre">Comment s’est passé l’appel ?</h3>
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-if="message" role="status">{{ message }}</p>
     <form @submit.prevent="save" @input="changed" @change="changed">
       <fieldset :disabled="busy || blocked">
-        <label
-          >Résultat<select v-model="result" required @change="chooseResult">
-            <option value="">Choisir un résultat</option>
-            <option v-for="(label, key) in followUp ? taskLabels : labels" :key="key" :value="key">
-              {{ label }}
-            </option>
-          </select></label
-        ><template v-if="result === 'callback'"
+        <div class="resultat-choix" role="group" aria-labelledby="resultat-titre">
+          <button
+            v-for="(label, key) in followUp ? taskLabels : labels"
+            :key="key"
+            type="button"
+            :value="key"
+            :class="[key, { choisi: result === key }]"
+            :aria-pressed="result === key"
+            @click="chooseResult(String(key))"
+          >
+            {{ label }}
+          </button>
+        </div>
+        <template v-if="result === 'callback'"
           ><label
             >Date et heure du rappel<input v-model="local" type="datetime-local" required /></label
           ><label
@@ -100,7 +107,7 @@ async function save() {
             </select></label
           ></template
         ><label>Note facultative<textarea v-model="note" maxlength="3000"></textarea></label
-        ><button class="primary">
+        ><button class="primary resultat-enregistrer" :disabled="!result">
           {{
             result === 'callback'
               ? 'Créer le rappel et passer au suivant'
@@ -109,5 +116,6 @@ async function save() {
         </button>
       </fieldset>
     </form>
+    <small>Cette saisie ne lance aucun appel.</small>
   </section>
 </template>

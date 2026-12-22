@@ -126,6 +126,11 @@ function fixture({ fail = false } = {}) {
 function set(node, value) {
   node.props['onUpdate:modelValue'](value)
 }
+function choose(f, value) {
+  all(f.root)
+    .find((n) => n.tag === 'button' && n.props.value === value)
+    .props.onClick()
+}
 async function submit(f) {
   await all(f.root)
     .find((n) => n.tag === 'form')
@@ -137,10 +142,7 @@ test('declared callback saves a Canadian instant and never requests telephony', 
   const f = fixture()
   try {
     await flush()
-    set(
-      all(f.root).find((n) => n.tag === 'select'),
-      'callback',
-    )
+    choose(f, 'callback')
     await flush()
     set(
       all(f.root).find((n) => n.tag === 'input'),
@@ -166,10 +168,7 @@ test('a failed declared result retains its note and does not acknowledge success
   const f = fixture({ fail: true })
   try {
     await flush()
-    set(
-      all(f.root).find((n) => n.tag === 'select'),
-      'invalid_number',
-    )
+    choose(f, 'invalid_number')
     set(
       all(f.root).find((n) => n.tag === 'textarea'),
       'Déclaration manuelle',
@@ -188,7 +187,7 @@ test('eight outcomes are offered and booking opens qualification without inventi
   try {
     await flush()
     const options = all(f.root)
-      .filter((n) => n.tag === 'option')
+      .filter((n) => n.tag === 'button')
       .map((n) => n.props.value)
       .filter(Boolean)
     assert.deepEqual(options, [
@@ -201,9 +200,7 @@ test('eight outcomes are offered and booking opens qualification without inventi
       'callback',
       'other',
     ])
-    const select = all(f.root).find((n) => n.tag === 'select')
-    set(select, 'appointment_booked')
-    select.props.onChange()
+    choose(f, 'appointment_booked')
     await flush()
     assert.deepEqual(f.booked, [true])
     assert.equal(f.writes.length, 0)
@@ -218,10 +215,7 @@ for (const result of ['voicemail', 'invalid_number', 'disconnected', 'non_eligib
     const f = fixture()
     try {
       await flush()
-      set(
-        all(f.root).find((n) => n.tag === 'select'),
-        result,
-      )
+      choose(f, result)
       await submit(f)
       assert.deepEqual(f.saved, [result])
       assert.equal(f.writes[0].body.note, '')
@@ -230,3 +224,15 @@ for (const result of ['voicemail', 'invalid_number', 'disconnected', 'non_eligib
     }
   })
 }
+
+test('nothing is sent until an outcome is chosen', async () => {
+  const f = fixture()
+  try {
+    await flush()
+    await submit(f)
+    assert.equal(f.writes.length, 0)
+    assert.equal(f.saved.length, 0)
+  } finally {
+    f.app.unmount()
+  }
+})

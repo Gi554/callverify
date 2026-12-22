@@ -112,18 +112,19 @@ function fixture() {
 function set(node, value) {
   node.props['onUpdate:modelValue'](value)
 }
+function choose(f, value) {
+  all(f.root)
+    .find((n) => n.tag === 'button' && n.props.value === value)
+    .props.onClick()
+}
 const event = { preventDefault() {}, target: {} }
 test('callback saves a dated declared outcome without calling telephony', async () => {
   const f = fixture()
   try {
     await flush()
-    let nodes = all(f.root)
-    set(
-      nodes.find((n) => n.tag === 'select'),
-      'callback',
-    )
+    choose(f, 'callback')
     await flush()
-    nodes = all(f.root)
+    const nodes = all(f.root)
     set(
       nodes.find((n) => n.tag === 'textarea'),
       'Rappeler demain',
@@ -147,9 +148,7 @@ test('appointment result opens qualification and waits for a successful booking'
   const f = fixture()
   try {
     await flush()
-    const select = all(f.root).find((n) => n.tag === 'select')
-    set(select, 'appointment_booked')
-    select.props.onChange(event)
+    choose(f, 'appointment_booked')
     await flush()
     assert.deepEqual(f.events, ['qualify'])
     assert.equal(f.writes.length, 0)
@@ -174,14 +173,12 @@ test('non qualifying outcomes save before advancing and keep the seven requested
     const f = fixture()
     try {
       await flush()
-      const select = all(f.root).find((n) => n.tag === 'select')
-      const options = all(select)
-        .filter((n) => n.tag === 'option')
+      const options = all(f.root)
+        .filter((n) => n.tag === 'button' && n.props.value)
         .map((n) => n.props.value)
       assert.ok(options.includes('other'))
       assert.ok(!options.includes('unreachable'))
-      set(select, result)
-      select.props.onChange(event)
+      choose(f, result)
       await flush()
       if (result === 'callback') {
         set(

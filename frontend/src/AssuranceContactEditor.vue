@@ -452,7 +452,7 @@ onBeforeUnmount(() => {
         <div class="call-number">
           <span class="call-icon"><Phone :size="19" /></span>
           <div>
-            <small>LE PROCHAIN ÉCHANGE COMMENCE ICI</small
+            <small>Numéro du prospect</small
             ><strong>{{ current.phone || 'Numéro non renseigné' }}</strong>
           </div>
         </div>

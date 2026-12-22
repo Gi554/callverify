@@ -297,3 +297,67 @@
   flex-direction: row-reverse;
   justify-content: flex-end;
 }
+
+/* Résultat de l’appel : un geste, un résultat. */
+.crm-shell.crm-connected .crm-stage .amx-main .resultat-titre {
+  margin: 0 0 14px;
+  font: 800 30px/1 var(--police-titre) !important;
+  text-transform: uppercase;
+  color: var(--encre);
+}
+.resultat-choix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .resultat-choix button {
+  min-height: 54px;
+  padding: 10px 14px;
+  border: 1px solid var(--trait-champ);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--encre);
+  font-size: 15px !important;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .resultat-choix button:hover:not(:disabled) {
+  border-color: var(--encre);
+  background: var(--rose-pale);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .resultat-choix button.appointment_booked {
+  grid-column: 1 / -1;
+  min-height: 64px;
+  border-color: var(--rouge);
+  background: var(--rouge);
+  color: #fff;
+  font-family: var(--police-titre);
+  font-size: 28px !important;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .resultat-choix
+  button.appointment_booked:hover:not(:disabled) {
+  background: var(--rouge-fonce);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .resultat-choix button.choisi {
+  border-color: var(--encre);
+  background: var(--encre);
+  color: #fff;
+}
+.resultat-choix button:disabled {
+  opacity: 0.5;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .resultat-enregistrer {
+  min-height: 50px;
+  font-size: 16px !important;
+}
+.crm-connected .crm-stage .contact-followups {
+  padding: 0;
+  border: 0;
+}
