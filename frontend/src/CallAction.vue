@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, nextTick, onMounted, watch } from 'vue';
+import { ref, computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
 import { Phone, PhoneCall, RefreshCw } from 'lucide-vue-next';
 const props = defineProps<{
   workspace: 'assurance' | 'isolation';
@@ -21,6 +21,25 @@ const pending = ref(false),
   error = ref(''),
   result = ref<any>(null),
   requestId = ref('');
+// Time since the command was accepted. Phonetico does not tell Orvia when the prospect answers.
+const elapsed = ref<number | null>(null);
+let clock: ReturnType<typeof setInterval> | undefined;
+function stopClock() {
+  clearInterval(clock);
+  elapsed.value = null;
+}
+function startClock() {
+  stopClock();
+  const from = Date.now();
+  elapsed.value = 0;
+  clock = setInterval(() => (elapsed.value = Math.floor((Date.now() - from) / 1000)), 1000);
+}
+const chrono = computed(() =>
+  [Math.floor((elapsed.value || 0) / 60), (elapsed.value || 0) % 60]
+    .map((part) => String(part).padStart(2, '0'))
+    .join(':'),
+);
+onBeforeUnmount(stopClock);
 const confirmedPhone = ref('');
 const numberPendingReview = ref(false);
 watch(pending, (value) => emit('busy', value), { flush: 'sync' });
@@ -91,6 +110,7 @@ async function send() {
     remember(id);
     submitted = true;
     result.value = await props.portal(`${props.workspace}/calls/`, { proof: intent.proof });
+    if (result.value?.state === 'accepted') startClock();
   } catch (e: any) {
     error.value = e.message;
     // These API refusals occur before a command can be sent to Phonetico.
@@ -118,6 +138,7 @@ async function inspect() {
 function reset() {
   if (pending.value) return;
   remember('');
+  stopClock();
   result.value = null;
   error.value = '';
 }
@@ -141,6 +162,9 @@ onMounted(async () => {
 </script>
 <template>
   <div class="call-action">
+    <p v-if="elapsed !== null" class="call-chrono">
+      <span>Appel lancé</span><strong role="timer">{{ chrono }}</strong>
+    </p>
     <button
       v-if="!requestId && !confirming"
       type="button"
@@ -179,7 +203,8 @@ onMounted(async () => {
       {{ result.definition || 'Une acceptation ne prouve ni sonnerie distante ni décrochage.' }}
     </p>
     <p v-if="error" role="alert" class="call-note call-error">{{ error }}</p>
-    <template v-if="requestId">
+    <details v-if="requestId" class="call-details" :open="unresolved">
+      <summary>Suivi de la commande</summary>
       <small>Référence de commande : {{ requestId }}</small>
       <p v-if="unresolved">
         Le résultat de la commande précédente reste indéterminé. Une nouvelle tentative peut
@@ -191,7 +216,7 @@ onMounted(async () => {
       <button type="button" class="secondary" :disabled="pending" @click="prepareNewAttempt">
         {{ unresolved ? 'Préparer une nouvelle tentative' : 'Préparer un nouvel appel' }}
       </button>
-    </template>
+    </details>
     <button
       v-if="autoSend && (unresolved || numberPendingReview)"
       type="button"
