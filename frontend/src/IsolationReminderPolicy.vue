@@ -45,27 +45,27 @@ onMounted(load);
 </script>
 <template>
   <section>
-    <h3>Relance du rÃ©sultat de visite</h3>
+    <h3>Relance du résultat de visite</h3>
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-if="value">
       {{
         value.enabled
-          ? `Un rappel aprÃ¨s ${value.delay_hours} h sans rÃ©sultat complet, aprÃ¨s la fin de visite.`
-          : 'Relance dÃ©sactivÃ©e.'
+          ? `Un rappel après ${value.delay_hours} h sans résultat complet, après la fin de visite.`
+          : 'Relance désactivée.'
       }}
     </p>
     <button class="secondary" :disabled="busy || !value" @click="edit">
-      RÃ©gler la relance client</button
+      Régler la relance client</button
     ><SidePanel
       :open="!!draft"
-      title="Relance du rÃ©sultat de visite"
+      title="Relance du résultat de visite"
       :close-disabled="busy"
       @request-close="close"
       ><form v-if="draft" @submit.prevent="save">
         <p v-if="error" role="alert">{{ error }}</p>
         <label><input v-model="draft.enabled" type="checkbox" />Activer les relances</label
         ><label
-          >DÃ©lai aprÃ¨s la fin de visite (heures)<input
+          >Délai après la fin de visite (heures)<input
             v-model.number="draft.delay_hours"
             type="number"
             min="1"
@@ -74,10 +74,7 @@ onMounted(load);
         ><label
           >Motif obligatoire<textarea v-model="reason" required maxlength="1000"></textarea>
         </label>
-        <p>
-          Une seule relance par occurrence. Aucune absence ni vente nâ€™est dÃ©duite dâ€™un
-          silence.
-        </p>
+        <p>Une seule relance par occurrence. Aucune absence ni vente n’est déduite d’un silence.</p>
         <button class="primary" :disabled="busy || !reason.trim()">Enregistrer</button>
       </form></SidePanel
     >
