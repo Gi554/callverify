@@ -177,7 +177,7 @@ onUnmounted(() => {
   align-content: start;
   min-width: 0;
   padding: 18px;
-  border: 1px solid #ece8f4;
+  border: 1px solid var(--trait);
   border-radius: 16px;
   background: #fff;
 }
@@ -190,7 +190,7 @@ onUnmounted(() => {
 .alert-card h3 {
   margin: 0;
   font-size: 14px;
-  color: #2d2640;
+  color: var(--encre);
 }
 .alert-refresh {
   display: grid;
@@ -200,28 +200,28 @@ onUnmounted(() => {
   height: 32px;
   min-height: 0;
   padding: 0;
-  border: 1px solid #e4dff0;
+  border: 1px solid var(--trait);
   border-radius: 10px;
-  background: #faf8fe;
-  color: #7a6d86;
+  background: var(--fond);
+  color: var(--encre-claire);
 }
 .alert-tile {
   display: grid;
   gap: 4px;
   padding: 14px 12px;
-  border: 1px solid #ece8f4;
+  border: 1px solid var(--trait);
   border-radius: 14px;
-  background: #faf9fd;
+  background: var(--fond);
 }
 .alert-tile strong {
   font-size: 26px;
   line-height: 1;
-  color: #2d2640;
+  color: var(--encre);
 }
 .alert-tile span {
   font-size: 12px;
   line-height: 1.35;
-  color: #7a6d86;
+  color: var(--encre-claire);
 }
 .alert-tile.warning {
   border-color: #f6dca8;
@@ -249,19 +249,19 @@ onUnmounted(() => {
   display: grid;
   gap: 12px;
   padding-top: 14px;
-  border-top: 1px solid #f0edf6;
+  border-top: 1px solid var(--trait);
   font-size: 12px;
-  color: #5b4f68;
+  color: var(--encre-claire);
 }
 .reminder-form h4 {
   margin: 6px 0 0;
   font-size: 13px;
-  color: #2d2640;
+  color: var(--encre);
 }
 .reminder-form p {
   margin: 0;
   line-height: 1.6;
-  color: #7a6d86;
+  color: var(--encre-claire);
 }
 .reminder-form label {
   display: grid;

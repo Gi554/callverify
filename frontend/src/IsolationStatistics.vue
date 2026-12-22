@@ -340,7 +340,7 @@ onMounted(() => load());
 </template>
 <style scoped>
 .isolation-statistics {
-  color: #30425b;
+  color: var(--encre);
   container: stats / inline-size;
 }
 .statistics-filters {
@@ -364,17 +364,17 @@ onMounted(() => load());
   margin: 20px 0;
 }
 .statistics-period span {
-  color: #7e88a0;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .statistics-hello h2 {
   margin: 0;
-  color: #101828;
+  color: var(--encre);
   font-size: 24px;
 }
 .statistics-hello p {
   margin: 4px 0 0;
-  color: #667085;
+  color: var(--encre-claire);
   font-size: 14px;
 }
 .statistics-kpis {
@@ -417,29 +417,29 @@ onMounted(() => load());
   gap: 6px;
   padding: 6px 12px;
   border-radius: 99px;
-  background: #f3f5f8;
-  color: #5b6b82;
+  background: var(--fond);
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .statistics-details strong {
-  color: #1f2f45;
+  color: var(--encre);
   font-size: 14px;
 }
 .statistics-groups {
   margin: 18px 0;
   padding: 18px;
-  border: 1px solid #e6e9f0;
+  border: 1px solid var(--trait);
   border-radius: 14px;
   background: white;
 }
 .statistics-groups h4 {
   margin: 0 0 12px;
   font-size: 15px;
-  color: #101828;
+  color: var(--encre);
 }
 .isolation-statistics details {
   padding: 16px;
-  border: 1px solid #e7eaf2;
+  border: 1px solid var(--trait);
   border-radius: 10px;
   margin: 18px 0;
   font-size: 12px;

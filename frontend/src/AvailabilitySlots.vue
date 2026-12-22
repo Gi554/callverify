@@ -168,7 +168,7 @@ watch([day, () => props.zone, () => props.loadKey], () => void refresh(), { imme
   gap: 8px;
 }
 .slot-grid button {
-  border: 1px solid #cfd8e3;
+  border: 1px solid var(--trait);
   border-radius: 8px;
   background: white;
   padding: 8px 0;
@@ -176,8 +176,8 @@ watch([day, () => props.zone, () => props.loadKey], () => void refresh(), { imme
   cursor: pointer;
 }
 .slot-grid button.busy {
-  background: #f1f3f6;
-  color: #9aa5b4;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
   text-decoration: line-through;
   cursor: not-allowed;
 }
@@ -186,11 +186,11 @@ watch([day, () => props.zone, () => props.loadKey], () => void refresh(), { imme
   cursor: not-allowed;
 }
 .slot-grid button.selected {
-  background: #1f5fa8;
-  border-color: #1f5fa8;
+  background: var(--encre);
+  border-color: var(--encre);
   color: white;
 }
 .availability-slots small {
-  color: #6b7686;
+  color: var(--encre-claire);
 }
 </style>

@@ -239,10 +239,10 @@ onMounted(() => run(load));
 .calendly-panel {
   margin-top: 24px;
   padding: 26px;
-  border: 1px solid #dce5f5;
+  border: 1px solid var(--trait);
   border-radius: 22px;
-  background: linear-gradient(120deg, #f1f6ff, #fff 65%);
-  color: #20334e;
+  background: var(--rose-pale);
+  color: var(--encre);
 }
 .calendly-heading,
 .calendly-account,
@@ -256,7 +256,7 @@ onMounted(() => run(load));
 .calendly-icon {
   display: grid;
   place-items: center;
-  background: #006bff;
+  background: var(--encre);
   color: white;
   width: 52px;
   height: 52px;
@@ -266,7 +266,7 @@ onMounted(() => run(load));
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: #56739e;
+  color: var(--encre-claire);
 }
 h3 {
   margin: 3px 0;
@@ -278,7 +278,7 @@ p {
 }
 .connection-state {
   margin-left: auto;
-  background: #e9eef8;
+  background: var(--fond-fonce);
   border-radius: 30px;
   padding: 8px 12px;
   font-size: 12px;
@@ -300,20 +300,20 @@ button {
   gap: 7px;
 }
 a {
-  color: #1559ce;
+  color: var(--encre);
 }
 button {
   min-height: 40px;
   padding: 10px 15px;
-  border: 1px solid #d7e2f4;
+  border: 1px solid var(--trait);
   border-radius: 12px;
   background: white;
-  color: #24436c;
+  color: var(--encre);
   cursor: pointer;
 }
 button.calendly-primary {
-  background: #006bff;
-  border-color: #006bff;
+  background: var(--encre);
+  border-color: var(--encre);
   color: white;
 }
 button:disabled {
@@ -331,7 +331,7 @@ select {
   min-width: 0;
   min-height: 42px;
   padding: 9px 12px;
-  border: 1px solid #d7e2f4;
+  border: 1px solid var(--trait);
   border-radius: 10px;
   background: white;
   color: inherit;
@@ -346,14 +346,14 @@ select {
 small,
 .calendly-note {
   font-size: 12px;
-  color: #556b8a;
+  color: var(--encre-claire);
 }
 .calendly-connect small {
   display: block;
   margin-top: 10px;
 }
 .calendly-note {
-  border-top: 1px solid #e0e8f4;
+  border-top: 1px solid var(--trait);
   margin: 22px 0 0;
   padding-top: 16px;
 }
@@ -364,7 +364,7 @@ small,
   color: #16704d;
 }
 :is(button, a, select):focus-visible {
-  outline: 3px solid #8eb8ff;
+  outline: 3px solid var(--encre);
   outline-offset: 3px;
 }
 @media (max-width: 600px) {

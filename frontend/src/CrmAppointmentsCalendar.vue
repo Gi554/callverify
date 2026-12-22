@@ -749,19 +749,25 @@ onBeforeUnmount(() => {
 }
 .calendar-connection-state {
   padding: 14px 22px;
-  background: #f3f0fc;
-  color: #554578;
+  background: var(--rose-pale);
+  color: var(--encre-claire);
   font-size: 12px;
   line-height: 1.6;
-  border-bottom: 1px solid #e7e1f4;
+  border-bottom: 1px solid var(--trait);
 }
 .calendar-event.external-busy {
-  background: repeating-linear-gradient(135deg, #eeedf3, #eeedf3 6px, #f6f5f9 6px, #f6f5f9 12px);
-  color: #626574;
-  border: 1px solid #dedde7;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--fond-fonce),
+    var(--fond-fonce) 6px,
+    var(--fond) 6px,
+    var(--fond) 12px
+  );
+  color: var(--encre-claire);
+  border: 1px solid var(--trait);
 }
 .legend-dot.external {
-  background: #9c98af;
+  background: var(--trait-champ);
 }
 
 .quota-countdown {
@@ -805,9 +811,9 @@ onBeforeUnmount(() => {
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  color: #282830;
+  color: var(--encre);
   padding: 28px;
-  background: #f5f5f8;
+  background: var(--fond);
   min-height: calc(100dvh - 78px);
   font-family: var(--police-texte);
   box-sizing: border-box;
@@ -822,18 +828,18 @@ onBeforeUnmount(() => {
 .calendar-eyebrow {
   font-size: 9px;
   letter-spacing: 1.7px;
-  color: #9b90aa;
+  color: var(--encre-claire);
   font-weight: 650;
 }
 .calendar-heading h1 {
   font-size: 28px;
   letter-spacing: -0.8px;
-  color: #29242f;
+  color: var(--encre);
   margin: 8px 0;
 }
 .calendar-heading p {
   font-size: 12px;
-  color: #93909e;
+  color: var(--encre-claire);
   margin: 0;
 }
 .appointment-calendar button {
@@ -849,13 +855,13 @@ onBeforeUnmount(() => {
   margin-left: auto;
   padding: 3px;
   border-radius: 10px;
-  background: #f1eff4;
+  background: var(--fond-fonce);
 }
 .calendar-view-switch button {
   border: 0;
   border-radius: 8px;
   background: none;
-  color: #5d5866;
+  color: var(--encre-claire);
   padding: 9px 15px;
   font-size: 12px;
   font-weight: 550;
@@ -863,7 +869,7 @@ onBeforeUnmount(() => {
 }
 .calendar-view-switch button.is-active {
   background: white;
-  color: #242127;
+  color: var(--encre);
   box-shadow: 0 1px 4px #24212718;
 }
 .calendar-new {
@@ -871,7 +877,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   gap: 9px;
-  background: #242127;
+  background: var(--encre);
   border: 0;
   border-radius: 9px;
   color: white;
@@ -882,11 +888,11 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 .calendar-new:hover {
-  background: #494050;
+  background: var(--encre);
 }
 .calendar-surface {
   min-width: 0;
-  border: 1px solid #ebe9ef;
+  border: 1px solid var(--trait);
   border-radius: 18px;
   background: white;
   padding: 24px;
@@ -909,7 +915,7 @@ onBeforeUnmount(() => {
 .calendar-today > span {
   display: block;
   font-size: 10px;
-  color: #a19aa9;
+  color: var(--encre-claire);
   margin-top: 6px;
 }
 .calendar-month-nav {
@@ -918,7 +924,7 @@ onBeforeUnmount(() => {
   gap: 12px;
   padding: 7px;
   border-radius: 9px;
-  background: #f8f7f9;
+  background: var(--fond);
 }
 .calendar-month-nav h2 {
   margin: 0;
@@ -926,7 +932,7 @@ onBeforeUnmount(() => {
   text-align: center;
   text-transform: capitalize;
   font-size: 13px !important;
-  color: #403946;
+  color: var(--encre);
   letter-spacing: -0.2px;
 }
 .calendar-month-nav button,
@@ -935,10 +941,10 @@ onBeforeUnmount(() => {
   height: 30px;
   display: grid;
   place-items: center;
-  border: 1px solid #eeeaf1;
+  border: 1px solid var(--trait);
   border-radius: 7px;
   background: white;
-  color: #96889e;
+  color: var(--encre-claire);
   padding: 0;
 }
 .calendar-toolbar-end {
@@ -948,10 +954,10 @@ onBeforeUnmount(() => {
 }
 .calendar-today-button {
   background: white;
-  border: 1px solid #e7e2eb;
+  border: 1px solid var(--trait);
   border-radius: 7px;
   padding: 9px 12px;
-  color: #75697f;
+  color: var(--encre-claire);
   font-size: 11px;
   cursor: pointer;
 }
@@ -966,12 +972,12 @@ onBeforeUnmount(() => {
   display: flex !important;
   align-items: center;
   gap: 9px;
-  border: 1px solid #ece8f0;
+  border: 1px solid var(--trait);
   border-radius: 8px;
   padding: 0 12px;
   max-width: 300px;
   flex: 1;
-  color: #b0a5b7;
+  color: var(--encre-claire);
 }
 .appointment-calendar .calendar-search input {
   border: 0;
@@ -987,15 +993,15 @@ onBeforeUnmount(() => {
   display: flex !important;
   align-items: center;
   gap: 8px;
-  color: #a298aa;
+  color: var(--encre-claire);
   font-size: 10px;
 }
 .appointment-calendar .calendar-select select {
-  border: 1px solid #e9e5ee;
+  border: 1px solid var(--trait);
   background: #fff;
   padding: 9px 11px;
   border-radius: 7px;
-  color: #6d6278;
+  color: var(--encre-claire);
   font-size: 11px;
   width: auto;
   max-width: 210px;
@@ -1013,7 +1019,7 @@ onBeforeUnmount(() => {
 .calendar-weekdays {
   gap: 1px;
   margin-bottom: 12px;
-  background: repeating-linear-gradient(55deg, #faf9fb, #faf9fb 3px, #fff 3px, #fff 7px);
+  background: repeating-linear-gradient(55deg, var(--fond), var(--fond) 3px, #fff 3px, #fff 7px);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -1022,7 +1028,7 @@ onBeforeUnmount(() => {
   padding: 13px 5px;
   font-size: 11px;
   font-weight: 550;
-  color: #8f8498;
+  color: var(--encre-claire);
 }
 .calendar-weekdays > span.weekday-today {
   background: #ed9674;
@@ -1030,23 +1036,23 @@ onBeforeUnmount(() => {
   border-radius: 7px;
 }
 .calendar-grid {
-  border-top: 1px solid #eae6ee;
-  border-left: 1px solid #eae6ee;
+  border-top: 1px solid var(--trait);
+  border-left: 1px solid var(--trait);
 }
 .calendar-cell {
   min-width: 0;
   min-height: 134px;
-  border-right: 1px solid #eae6ee;
-  border-bottom: 1px solid #eae6ee;
+  border-right: 1px solid var(--trait);
+  border-bottom: 1px solid var(--trait);
   padding: 7px;
   box-sizing: border-box;
   background: white;
 }
 .calendar-cell.is-weekend {
-  background: #fdfcfe;
+  background: var(--fond);
 }
 .calendar-cell.outside-month {
-  background: #faf9fb;
+  background: var(--fond);
 }
 .calendar-day {
   display: grid;
@@ -1058,11 +1064,11 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   padding: 0;
   margin: 0 0 6px;
-  color: #887c94;
+  color: var(--encre-claire);
   font-size: 10px;
 }
 .outside-month .calendar-day {
-  color: #c4bacd;
+  color: var(--encre-claire);
 }
 .is-today .calendar-day {
   background: #ee9674;
@@ -1090,9 +1096,9 @@ onBeforeUnmount(() => {
   box-shadow: 0 3px 9px #49335c12;
 }
 .calendar-event.violet {
-  background: #f6edfb;
-  border-left-color: #cbb2e3;
-  color: #79568f;
+  background: var(--rose-pale);
+  border-left-color: var(--trait-champ);
+  color: var(--encre-claire);
 }
 .calendar-event.mint {
   background: #edf7f2;
@@ -1100,14 +1106,14 @@ onBeforeUnmount(() => {
   color: #4d7863;
 }
 .calendar-event.blue {
-  background: #edf5fa;
-  border-left-color: #b4d1e5;
-  color: #507189;
+  background: var(--fond-fonce);
+  border-left-color: var(--trait);
+  color: var(--encre-claire);
 }
 .calendar-event.cancelled {
-  background: #f3f1f4;
-  border-left-color: #cac1cf;
-  color: #7c7085;
+  background: var(--fond-fonce);
+  border-left-color: var(--trait-champ);
+  color: var(--encre-claire);
 }
 .calendar-event.cancelled > strong {
   text-decoration: line-through;
@@ -1137,13 +1143,13 @@ onBeforeUnmount(() => {
   font-size: 10px;
   background: none;
   border: 0;
-  color: #987aaa;
+  color: var(--encre-claire);
   padding: 5px;
 }
 .calendar-notice {
-  background: #faf8fc;
+  background: var(--fond);
   border-radius: 8px;
-  color: #9985a9;
+  color: var(--encre-claire);
   padding: 12px 15px;
   font-size: 11px;
   line-height: 1.6;
@@ -1163,7 +1169,7 @@ onBeforeUnmount(() => {
   gap: 18px;
   padding: 18px 0 0;
   font-size: 10px;
-  color: #a195aa;
+  color: var(--encre-claire);
 }
 .calendar-footer > span {
   display: flex;
@@ -1174,7 +1180,7 @@ onBeforeUnmount(() => {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #c7b1e3;
+  background: var(--trait-champ);
 }
 .legend-dot.done {
   background: #a6d1ba;
@@ -1183,10 +1189,10 @@ onBeforeUnmount(() => {
   background: #e7baa6;
 }
 .legend-dot.pending {
-  background: #c6b1e1;
+  background: var(--trait-champ);
 }
 .legend-dot.cancelled {
-  background: #c7c2ca;
+  background: var(--trait-champ);
 }
 .calendar-footer small {
   margin-left: auto;
@@ -1195,7 +1201,7 @@ onBeforeUnmount(() => {
 .calendar-day-list {
   display: grid;
   gap: 10px;
-  color: #93869f;
+  color: var(--encre-claire);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -1212,7 +1218,7 @@ onBeforeUnmount(() => {
 .calendar-booking-intro {
   font-size: 13px;
   line-height: 1.8;
-  color: #8e7f9b;
+  color: var(--encre-claire);
 }
 .calendar-booking-intro > span {
   display: grid;
@@ -1220,12 +1226,12 @@ onBeforeUnmount(() => {
   width: 70px;
   height: 70px;
   border-radius: 22px;
-  background: #f0eafb;
-  color: #a28ac2;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
 }
 .calendar-booking-intro h3 {
   font-size: 20px !important;
-  color: #786289;
+  color: var(--encre-claire);
   margin: 24px 0 10px;
 }
 .calendar-booking-intro ol {
@@ -1238,7 +1244,7 @@ onBeforeUnmount(() => {
 .appointment-calendar button:focus-visible,
 .calendar-scroll:focus-visible,
 .calendar-search:focus-within {
-  outline: 3px solid #c6b3e9;
+  outline: 3px solid var(--trait);
   outline-offset: 3px;
 }
 @media (max-width: 1100px) {
@@ -1332,7 +1338,7 @@ onBeforeUnmount(() => {
     align-items: center;
     gap: 8px;
     font-size: 10px;
-    color: #9986a7;
+    color: var(--encre-claire);
     line-height: 1.6;
   }
 }
@@ -1341,7 +1347,7 @@ onBeforeUnmount(() => {
 }
 .calendar-day {
   font-size: 11px;
-  color: #756580;
+  color: var(--encre-claire);
 }
 .appointment-calendar
   .calendar-filters
@@ -1352,12 +1358,12 @@ onBeforeUnmount(() => {
   box-shadow: none;
   padding: 10px 0;
   font-size: 12px;
-  color: #706077;
+  color: var(--encre-claire);
 }
 .appointment-calendar .calendar-filters .calendar-select select {
   font-size: 12px;
-  color: #786681;
-  border-color: #e9e2ed;
+  color: var(--encre-claire);
+  border-color: var(--trait);
   background: white;
 }
 .appointment-calendar .calendar-cell .calendar-event small {

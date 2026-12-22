@@ -60,7 +60,7 @@ function value(v: any) {
 </template>
 <style scoped>
 .c2-copy {
-  border: 1px solid #e4e7f1;
+  border: 1px solid var(--trait);
   border-radius: 12px;
   padding: 16px;
   margin: 16px 0;
@@ -69,7 +69,7 @@ function value(v: any) {
 .c2-copy summary {
   cursor: pointer;
   font-weight: 600;
-  color: #62529c;
+  color: var(--encre-claire);
 }
 .c2-copy dl {
   display: grid;
@@ -77,7 +77,7 @@ function value(v: any) {
   gap: 12px;
 }
 .c2-copy dt {
-  color: #7c8297;
+  color: var(--encre-claire);
   font-size: 11px;
 }
 .c2-copy dd {
@@ -87,7 +87,7 @@ function value(v: any) {
 }
 .c2-copy p,
 .c2-copy small {
-  color: #767e91;
+  color: var(--encre-claire);
   line-height: 1.6;
 }
 </style>

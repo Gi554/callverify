@@ -248,7 +248,7 @@ onMounted(() => {
 .account-panel {
   padding: clamp(16px, 3vw, 26px);
   background: #fff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--trait);
   border-radius: 16px;
 }
 .account-heading,
@@ -273,7 +273,7 @@ onMounted(() => {
 }
 .account-title p,
 .no-grants {
-  color: #526174;
+  color: var(--encre-claire);
   font-size: 0.88rem;
 }
 .heading-icon {
@@ -289,7 +289,7 @@ onMounted(() => {
   list-style: none;
   padding: 0;
   margin: 18px 0 0;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--trait);
 }
 .accounts li {
   display: grid;
@@ -297,7 +297,7 @@ onMounted(() => {
   align-items: center;
   gap: 12px;
   padding: 14px 0;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--trait);
 }
 .identity {
   display: grid;
@@ -324,8 +324,8 @@ button {
 }
 .isolation,
 .protected {
-  color: #503b87;
-  background: #eee9fa;
+  color: var(--encre-claire);
+  background: var(--fond-fonce);
 }
 .suspended {
   color: #8a4218;
@@ -339,13 +339,13 @@ button {
   grid-column: 1 / -1;
   margin-top: 0;
   border-radius: 12px;
-  background: #f6f4fb;
+  background: var(--fond);
   padding: 14px;
 }
 .empty {
-  color: #526174;
+  color: var(--encre-claire);
   padding: 14px;
-  background: #f7f9fc;
+  background: var(--fond);
   border-radius: 10px;
 }
 @media (max-width: 720px) {

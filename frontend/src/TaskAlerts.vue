@@ -295,11 +295,11 @@ onBeforeUnmount(() => {
   gap: 10px;
   width: min(360px, calc(100vw - 24px));
   padding: 14px;
-  border: 1px solid #e3e7ee;
+  border: 1px solid var(--trait);
   border-radius: 14px;
   background: white;
   box-shadow: 0 12px 32px #1f2f4524;
-  color: #1f2f45;
+  color: var(--encre);
   text-align: left;
 }
 .alerts-panel header,
@@ -315,7 +315,7 @@ onBeforeUnmount(() => {
   place-items: center;
   border: 0;
   background: none;
-  color: #6b7686;
+  color: var(--encre-claire);
   cursor: pointer;
 }
 .alerts-overdue {
@@ -349,17 +349,17 @@ onBeforeUnmount(() => {
   padding: 10px 12px;
   border: 0;
   border-radius: 10px;
-  background: #f6f8fb;
-  color: #1f2f45;
+  background: var(--fond);
+  color: var(--encre);
   text-align: left;
   cursor: pointer;
 }
 .alerts-panel li button:hover {
-  background: #eef2f8;
+  background: var(--fond-fonce);
 }
 .alerts-panel li span,
 .alerts-panel small {
-  color: #5b6b82;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .alerts-panel small.urgent,
@@ -368,7 +368,7 @@ onBeforeUnmount(() => {
 }
 .alerts-empty {
   padding: 14px;
-  color: #6b7686;
+  color: var(--encre-claire);
   text-align: center;
 }
 .alerts-browser {
@@ -398,11 +398,11 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  border: 1px solid #c9dbf5;
+  border: 1px solid var(--trait);
   border-radius: 14px;
   background: white;
   box-shadow: 0 12px 28px #1f2f4524;
-  color: #1f2f45;
+  color: var(--encre);
   text-align: left;
 }
 .alerts-banner div {
@@ -411,7 +411,7 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 .alerts-banner span:not(.banner-icon) {
-  color: #5b6b82;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .banner-icon,
@@ -421,8 +421,8 @@ onBeforeUnmount(() => {
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: #e7f0fd;
-  color: #1f5fa8;
+  background: var(--rose-pale);
+  color: var(--encre);
 }
 .alerts-backdrop {
   position: fixed;
@@ -441,7 +441,7 @@ onBeforeUnmount(() => {
   padding: 22px;
   border-radius: 16px;
   background: white;
-  color: #1f2f45;
+  color: var(--encre);
   text-align: left;
 }
 .alerts-modal .modal-icon {
@@ -454,7 +454,7 @@ onBeforeUnmount(() => {
 }
 .alerts-modal p {
   margin: 0;
-  color: #5b6b82;
+  color: var(--encre-claire);
 }
 .modal-actions {
   display: flex;

@@ -500,7 +500,7 @@ onMounted(load);
 .delete-account-form p {
   font-size: 13px;
   line-height: 1.6;
-  color: #65758b;
+  color: var(--encre-claire);
 }
 .access-delete {
   color: #b42318;
@@ -514,7 +514,7 @@ onMounted(load);
   gap: 4px;
   margin-top: 8px;
   font-size: 12px;
-  color: #475467;
+  color: var(--encre-claire);
 }
 .access-quota input {
   max-width: 130px;
@@ -537,14 +537,14 @@ onMounted(load);
 }
 .access-panel select {
   padding: 12px;
-  border: 1px solid #dedfce;
+  border: 1px solid var(--trait);
   border-radius: 10px;
   background: #fff;
-  color: #303d20;
+  color: var(--encre);
 }
 .access-panel small {
   display: block;
-  color: #858b77;
+  color: var(--encre-claire);
   margin-top: 6px;
 }
 .access-panel td {
@@ -557,7 +557,7 @@ onMounted(load);
 }
 .access-pagination span {
   margin-right: auto;
-  color: #777f65;
+  color: var(--encre-claire);
 }
 .access-status {
   padding: 6px 10px;
@@ -565,8 +565,8 @@ onMounted(load);
   font-size: 12px;
 }
 .enabled {
-  background: #eaf1db;
-  color: #49601b;
+  background: var(--fond-fonce);
+  color: var(--encre);
 }
 .disabled {
   background: #fbe9df;
@@ -611,18 +611,18 @@ onMounted(load);
   font-size: 22px;
   letter-spacing: -0.4px;
   margin: 0;
-  color: #253347;
+  color: var(--encre);
 }
 .access-heading p {
   font-size: 13px;
-  color: #718096;
+  color: var(--encre-claire);
   margin: 8px 0 0;
 }
 .access-navigation {
   display: flex;
   gap: 24px;
   padding: 0 24px;
-  border-bottom: 1px solid #dfe5ed;
+  border-bottom: 1px solid var(--trait);
   overflow-x: auto;
 }
 .access-navigation button {
@@ -630,30 +630,30 @@ onMounted(load);
   border: 0;
   border-bottom: 3px solid transparent;
   background: none;
-  color: #65758b;
+  color: var(--encre-claire);
   padding: 16px 0;
   font-size: 13px;
   cursor: pointer;
 }
 .access-navigation button[aria-current] {
-  color: #187fc2;
-  border-bottom-color: #187fc2;
+  color: var(--encre);
+  border-bottom-color: var(--encre);
   font-weight: 600;
 }
 .access-toolbar {
   margin: 0;
   padding: 22px 24px;
-  background: #f2f6fa;
-  border-bottom: 1px solid #e1e8ef;
+  background: var(--fond);
+  border-bottom: 1px solid var(--trait);
   align-items: center;
 }
 .access-toolbar form {
   align-items: end;
 }
 .access-panel select {
-  border-color: #dbe3ec;
+  border-color: var(--trait);
   border-radius: 5px;
-  color: #34445b;
+  color: var(--encre);
   padding: 10px 12px;
 }
 .access-panel .table-scroll {
@@ -666,7 +666,7 @@ onMounted(load);
   padding: 16px 24px;
 }
 .access-panel small {
-  color: #738196;
+  color: var(--encre-claire);
 }
 .access-status {
   border-radius: 16px;
@@ -683,7 +683,7 @@ onMounted(load);
 .access-pagination {
   margin: 0;
   padding: 18px 24px;
-  border-bottom: 1px solid #e5ebf1;
+  border-bottom: 1px solid var(--trait);
   font-size: 12px;
 }
 .access-panel > p {
@@ -693,7 +693,7 @@ onMounted(load);
 .access-form {
   margin: 24px;
   max-width: 680px;
-  border-color: #dbe3ec;
+  border-color: var(--trait);
   border-radius: 8px;
 }
 .access-section {

@@ -96,7 +96,7 @@ onBeforeUnmount(() => {
   align-content: start;
   min-width: 0;
   padding: 18px;
-  border: 1px solid #ece8f4;
+  border: 1px solid var(--trait);
   border-radius: 16px;
   background: #fff;
 }
@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
 .alert-card h3 {
   margin: 0;
   font-size: 14px;
-  color: #2d2640;
+  color: var(--encre);
 }
 .alert-refresh {
   display: grid;
@@ -119,10 +119,10 @@ onBeforeUnmount(() => {
   height: 32px;
   min-height: 0;
   padding: 0;
-  border: 1px solid #e4dff0;
+  border: 1px solid var(--trait);
   border-radius: 10px;
-  background: #faf8fe;
-  color: #7a6d86;
+  background: var(--fond);
+  color: var(--encre-claire);
 }
 .alert-tiles {
   display: grid;
@@ -135,28 +135,28 @@ onBeforeUnmount(() => {
   align-content: start;
   min-height: 0;
   padding: 14px 12px;
-  border: 1px solid #ece8f4;
+  border: 1px solid var(--trait);
   border-radius: 14px;
-  background: #faf9fd;
-  color: #4a3f58;
+  background: var(--fond);
+  color: var(--encre);
   text-align: left;
   font: inherit;
 }
 .alert-tile strong {
   font-size: 26px;
   line-height: 1;
-  color: #2d2640;
+  color: var(--encre);
 }
 .alert-tile span {
   font-size: 12px;
   line-height: 1.35;
-  color: #7a6d86;
+  color: var(--encre-claire);
 }
 button.alert-tile {
   cursor: pointer;
 }
 button.alert-tile:hover {
-  border-color: #cfc4e6;
+  border-color: var(--trait);
 }
 .alert-tile.danger {
   border-color: #f4c7c3;
@@ -179,7 +179,7 @@ button.alert-tile:hover {
 }
 .alert-foot {
   margin: 0;
-  color: #96899f;
+  color: var(--encre-claire);
   font-size: 11px;
   line-height: 1.6;
 }

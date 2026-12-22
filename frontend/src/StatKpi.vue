@@ -67,7 +67,7 @@ const path = computed(() => {
   align-content: start;
   min-width: 0;
   padding: 16px 18px;
-  border: 1px solid #e6e9f0;
+  border: 1px solid var(--trait);
   border-radius: 14px;
   background: white;
 }
@@ -76,7 +76,7 @@ const path = computed(() => {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  color: #475467;
+  color: var(--encre-claire);
   font-size: 13px;
   font-weight: 600;
 }
@@ -96,8 +96,8 @@ const path = computed(() => {
   color: #c0362c;
 }
 .kpi-trend.flat {
-  background: #f0f2f5;
-  color: #5b6b82;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
 }
 .kpi-body {
   display: flex;
@@ -106,7 +106,7 @@ const path = computed(() => {
   gap: 12px;
 }
 .kpi-body strong {
-  color: #101828;
+  color: var(--encre);
   font-size: 26px;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -121,7 +121,7 @@ const path = computed(() => {
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
-  stroke: #2f6fed;
+  stroke: var(--encre);
 }
 .kpi-spark.good path {
   stroke: #12a05c;
@@ -131,7 +131,7 @@ const path = computed(() => {
 }
 .kpi-card p {
   margin: 0;
-  color: #667085;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 </style>

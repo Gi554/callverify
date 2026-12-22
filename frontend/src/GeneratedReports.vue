@@ -329,7 +329,7 @@ onBeforeUnmount(() => {
 .report-form p {
   font-size: 12px;
   line-height: 1.65;
-  color: #64758d;
+  color: var(--encre-claire);
 }
 .report-plan button {
   justify-self: start;
@@ -340,13 +340,13 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 18px;
   padding: 20px 0;
-  border-bottom: 1px solid #e4eaf3;
+  border-bottom: 1px solid var(--trait);
 }
 .report-row p,
 .report-row small {
   display: block;
   font-size: 12px;
-  color: #65758d;
+  color: var(--encre-claire);
 }
 .report-actions {
   display: flex;
@@ -357,8 +357,8 @@ onBeforeUnmount(() => {
   display: inline-block;
   border-radius: 99px;
   padding: 5px 10px;
-  background: #f1eefc;
-  color: #684fca;
+  background: var(--rose-pale);
+  color: var(--encre);
   font-size: 11px;
   margin: 4px 0 8px;
 }

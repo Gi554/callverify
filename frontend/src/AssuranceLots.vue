@@ -152,7 +152,7 @@ onMounted(load);
 <style scoped>
 .lots-panel {
   background: #fff;
-  border: 1px solid #e3e8f1;
+  border: 1px solid var(--trait);
   border-radius: 14px;
   padding: 18px;
   margin-bottom: 18px;
@@ -166,7 +166,7 @@ onMounted(load);
 .lots-help {
   margin: 0;
   font-size: 13px;
-  color: #5f6b80;
+  color: var(--encre-claire);
 }
 .lots-setters {
   list-style: none;
@@ -187,7 +187,7 @@ onMounted(load);
 }
 .lots-count {
   font-size: 13px;
-  color: #5f6b80;
+  color: var(--encre-claire);
 }
 .lots-form {
   display: flex;
@@ -199,7 +199,7 @@ onMounted(load);
   display: grid;
   gap: 4px;
   font-size: 12px;
-  color: #5f6b80;
+  color: var(--encre-claire);
   flex: 1 1 160px;
 }
 .lots-notice {

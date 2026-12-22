@@ -187,11 +187,11 @@ onBeforeUnmount(() => {
 <style scoped>
 .admin-activity {
   background: #fff;
-  border: 1px solid #e8e8f2;
+  border: 1px solid var(--trait);
   border-radius: 24px;
   padding: 24px;
   margin: 0 0 24px;
-  color: #26364c;
+  color: var(--encre);
   min-width: 0;
 }
 .admin-activity header {
@@ -207,7 +207,7 @@ onBeforeUnmount(() => {
 }
 .admin-activity p {
   font-size: 12px;
-  color: #7a8699;
+  color: var(--encre-claire);
   line-height: 1.6;
 }
 .activity-eyebrow {
@@ -216,7 +216,7 @@ onBeforeUnmount(() => {
   align-items: center;
   font-size: 10px;
   letter-spacing: 1.3px;
-  color: #8970c0;
+  color: var(--encre);
   font-weight: 700;
 }
 .activity-filters {
@@ -229,7 +229,7 @@ onBeforeUnmount(() => {
   display: grid;
   gap: 6px;
   font-size: 11px;
-  color: #657087;
+  color: var(--encre-claire);
 }
 .activity-filters input,
 .activity-filters select {
@@ -237,11 +237,11 @@ onBeforeUnmount(() => {
   min-width: 0;
   box-sizing: border-box;
   padding: 10px;
-  border: 1px solid #e1e6f1;
+  border: 1px solid var(--trait);
   border-radius: 10px;
-  background: #fbfcff;
+  background: var(--fond);
   font: inherit;
-  color: #344560;
+  color: var(--encre);
 }
 .activity-counters {
   display: grid;
@@ -249,10 +249,10 @@ onBeforeUnmount(() => {
   gap: 12px;
 }
 .activity-counters > :nth-child(3n + 1) {
-  background: #f1eafa;
+  background: var(--fond-fonce);
 }
 .activity-counters > :nth-child(3n + 2) {
-  background: #eaf2fe;
+  background: var(--rose-pale);
 }
 .activity-counters > :nth-child(3n) {
   background: #eaf6f1;
@@ -264,7 +264,7 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   margin-top: 16px;
   font-size: 10px;
-  color: #8791a4;
+  color: var(--encre-claire);
 }
 .admin-activity .activity-definition {
   font-size: 10px;

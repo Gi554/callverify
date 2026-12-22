@@ -493,12 +493,12 @@ onMounted(() => run(load));
 </template>
 <style scoped>
 .calendar-hub {
-  color: #20334e;
-  --calendar-blue: #2864e8;
+  color: var(--encre);
+  --calendar-blue: var(--encre);
 }
 .calendar-hub p {
   margin: 0;
-  color: #697991;
+  color: var(--encre-claire);
   line-height: 1.65;
 }
 .calendar-hub h2,
@@ -520,7 +520,7 @@ onMounted(() => run(load));
 }
 .calendar-hub button:focus-visible,
 .calendar-hub summary:focus-visible {
-  outline: 3px solid #8aafff;
+  outline: 3px solid var(--encre);
   outline-offset: 4px;
 }
 .calendar-hero {
@@ -531,8 +531,7 @@ onMounted(() => run(load));
   align-items: center;
   padding: 24px 32px;
   border-radius: 22px;
-  background: radial-gradient(ellipse at 95% 5%, #365c98 0, transparent 55%),
-    linear-gradient(120deg, #102332, #1c365c);
+  background: var(--encre);
   overflow: hidden;
 }
 .hero-copy {
@@ -606,14 +605,14 @@ onMounted(() => run(load));
   border-radius: 20px;
   background: #ffffff;
   box-shadow: 0 20px 45px #08142744;
-  color: #5e72d9;
+  color: var(--encre);
   transform: rotate(-7deg);
   overflow: hidden;
 }
 .mini-calendar-top {
   height: 30px;
   width: 100%;
-  background: #edf1ff;
+  background: var(--rose-pale);
   display: flex;
   gap: 12px;
   align-items: center;
@@ -623,10 +622,10 @@ onMounted(() => run(load));
   height: 5px;
   width: 5px;
   border-radius: 50%;
-  background: #b6c3e4;
+  background: var(--trait-champ);
 }
 .mini-calendar > span {
-  color: #71809a;
+  color: var(--encre-claire);
   font-size: 10px;
 }
 .floating-logo {
@@ -636,7 +635,7 @@ onMounted(() => run(load));
   width: 64px;
   height: 64px;
   background: #fff;
-  border: 1px solid #edf1fa;
+  border: 1px solid var(--trait);
   border-radius: 17px;
   box-shadow: 0 12px 28px #08142730;
 }
@@ -666,7 +665,7 @@ onMounted(() => run(load));
   border-radius: 50%;
   display: grid;
   place-items: center;
-  border: 4px solid #213c60;
+  border: 4px solid var(--encre);
 }
 .connection-heading {
   display: flex;
@@ -688,8 +687,8 @@ onMounted(() => run(load));
   align-items: center;
   gap: 8px;
   background: white;
-  border: 1px solid #dfe5f0;
-  color: #5d708e;
+  border: 1px solid var(--trait);
+  color: var(--encre-claire);
   border-radius: 10px;
   padding: 10px 13px;
   font-size: 12px;
@@ -713,7 +712,7 @@ onMounted(() => run(load));
 .calendar-empty {
   padding: 28px;
   text-align: center;
-  background: #f4f7fc;
+  background: var(--fond);
   border-radius: 14px;
 }
 .workspace-calendars {
@@ -727,7 +726,7 @@ onMounted(() => run(load));
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #526880;
+  color: var(--encre-claire);
   font-weight: 600;
   font-size: 11px;
   margin-bottom: 12px;
@@ -735,7 +734,7 @@ onMounted(() => run(load));
 .workspace-label > span {
   width: 6px;
   height: 6px;
-  background: #7971d5;
+  background: var(--trait-champ);
   border-radius: 50%;
 }
 .workspace-label > span.isolation {
@@ -744,7 +743,7 @@ onMounted(() => run(load));
 .workspace-label small {
   font-size: 10px;
   font-weight: 400;
-  color: #8290a3;
+  color: var(--encre-claire);
   margin-left: auto;
 }
 .provider-grid {
@@ -756,7 +755,7 @@ onMounted(() => run(load));
   position: relative;
   min-width: 0;
   padding: 24px;
-  border: 1px solid #dfe6f1;
+  border: 1px solid var(--trait);
   border-radius: 18px;
   background: #fff;
   box-shadow: 0 5px 22px #1e3e7110;
@@ -765,15 +764,15 @@ onMounted(() => run(load));
     border-color 0.2s;
 }
 .provider-card:hover {
-  border-color: #bccdef;
+  border-color: var(--trait);
   box-shadow: 0 9px 25px #1e3e7115;
 }
 .provider-card.connected {
   border-color: #7bc7aa;
-  background: linear-gradient(135deg, white 70%, #f0faf5);
+  background: var(--rose-pale);
 }
 .provider-card.unavailable {
-  background: #f9faff;
+  background: var(--fond);
   box-shadow: none;
 }
 .provider-top {
@@ -788,7 +787,7 @@ onMounted(() => run(load));
   place-items: center;
   width: 60px;
   height: 60px;
-  border: 1px solid #e8edf5;
+  border: 1px solid var(--trait);
   border-radius: 16px;
   background: #fff;
 }
@@ -802,15 +801,15 @@ onMounted(() => run(load));
   align-items: center;
   gap: 6px;
   font-size: 10px;
-  color: #697991;
-  background: #f1f4f9;
+  color: var(--encre-claire);
+  background: var(--fond);
   padding: 6px 10px;
   border-radius: 30px;
 }
 .provider-status > span {
   width: 5px;
   height: 5px;
-  background: #91a0b6;
+  background: var(--trait-champ);
   border-radius: 50%;
 }
 .provider-status.linked {
@@ -828,7 +827,7 @@ onMounted(() => run(load));
 }
 .provider-account {
   display: block;
-  color: #8290a6;
+  color: var(--encre-claire);
   font-size: 11px;
 }
 .provider-card > p {
@@ -840,7 +839,7 @@ onMounted(() => run(load));
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #566b89;
+  color: var(--encre-claire);
   font-size: 11px;
   margin-top: 8px;
 }
@@ -865,13 +864,13 @@ onMounted(() => run(load));
   min-height: 44px;
 }
 .calendar-hub button.provider-connect:not(:disabled):hover {
-  background: #1850c4;
+  background: var(--encre);
   box-shadow: 0 4px 12px #2864e82b;
   transform: translateY(-1px);
 }
 .calendar-hub button.provider-connect:disabled {
-  background: #eaf0f8;
-  color: #667994;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
   opacity: 1;
 }
 .calendar-hub .connected button.provider-connect:disabled {
@@ -881,7 +880,7 @@ onMounted(() => run(load));
 .provider-footnote {
   display: block;
   text-align: center;
-  color: #8a96a8;
+  color: var(--encre-claire);
   font-size: 10px;
   margin-top: 10px;
   line-height: 1.5;
@@ -900,8 +899,8 @@ onMounted(() => run(load));
 .connection-steps > div > span {
   display: grid;
   place-items: center;
-  background: #edf1fc;
-  color: #6679b5;
+  background: var(--rose-pale);
+  color: var(--encre);
   border-radius: 50%;
   width: 25px;
   height: 25px;
@@ -915,7 +914,7 @@ onMounted(() => run(load));
 }
 .connection-steps strong {
   display: block;
-  color: #4e607b;
+  color: var(--encre-claire);
   font-size: 11px;
   font-weight: 600;
   margin-bottom: 3px;
@@ -925,7 +924,7 @@ onMounted(() => run(load));
   margin-top: 20px;
   padding: 22px;
   background: #fff;
-  border: 1px solid #e1e7f0;
+  border: 1px solid var(--trait);
   border-radius: 16px;
 }
 .connected-heading {
@@ -936,7 +935,7 @@ onMounted(() => run(load));
   margin-bottom: 22px;
 }
 .connected-heading .calendar-eyebrow {
-  color: #8293af;
+  color: var(--encre-claire);
   font-size: 9px;
 }
 .calendar-hub .connected-heading h3 {
@@ -949,7 +948,7 @@ onMounted(() => run(load));
   align-items: center;
   color: #91616a;
   background: #fff;
-  border: 1px solid #eadce0;
+  border: 1px solid var(--trait);
   border-radius: 9px;
   padding: 9px 12px;
   font-size: 11px;
@@ -975,22 +974,22 @@ onMounted(() => run(load));
   margin-bottom: 16px;
 }
 .availability-check legend span {
-  color: #8a97ab;
+  color: var(--encre-claire);
   font-size: 10px;
   font-weight: 400;
   margin-left: 4px;
 }
 .calendar-hub label {
-  color: #657792;
+  color: var(--encre-claire);
   font-size: 11px;
   margin: 0;
   flex: 1 1 180px;
 }
 .calendar-hub input,
 .calendar-hub select {
-  color: #304b70;
-  background: #fafbff;
-  border: 1px solid #dfe6f0;
+  color: var(--encre-claire);
+  background: var(--fond);
+  border: 1px solid var(--trait);
   border-radius: 9px;
   padding: 10px;
   margin-top: 7px;
@@ -998,7 +997,7 @@ onMounted(() => run(load));
 }
 .calendar-hub input:focus,
 .calendar-hub select:focus {
-  border-color: #779df0;
+  border-color: var(--encre);
   box-shadow: 0 0 0 3px #edf3ff;
 }
 .calendar-hub .calendar-action,
@@ -1016,12 +1015,12 @@ onMounted(() => run(load));
 }
 .calendar-hub .calendar-outline {
   background: white;
-  color: #5a7293;
-  border-color: #dfe6f0;
+  color: var(--encre-claire);
+  border-color: var(--trait);
 }
 .busy-results {
   padding: 14px 17px;
-  background: #f0f6ff;
+  background: var(--rose-pale);
   border-radius: 10px;
   margin-top: 16px;
   font-size: 12px;
@@ -1041,14 +1040,14 @@ onMounted(() => run(load));
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: #eeebff;
-  color: #7b68c4;
+  background: var(--rose-pale);
+  color: var(--encre);
 }
 .sync-status {
   display: block;
   margin-top: 5px;
   font-size: 11px;
-  color: #8995a8;
+  color: var(--encre-claire);
 }
 .sync-status.enabled {
   color: #26805e;
@@ -1064,18 +1063,18 @@ onMounted(() => run(load));
 }
 .calendar-hub .sync-history,
 .calendar-hub .advanced-settings {
-  border-top: 1px solid #e8edf5;
+  border-top: 1px solid var(--trait);
   padding: 15px 0 0;
   margin-top: 15px;
   font-size: 12px;
 }
 .calendar-hub summary {
   cursor: pointer;
-  color: #4f6685;
+  color: var(--encre-claire);
   line-height: 1.6;
 }
 .sync-history summary span {
-  color: #8c99ac;
+  color: var(--encre-claire);
   font-size: 10px;
   margin-left: 8px;
 }
@@ -1084,7 +1083,7 @@ onMounted(() => run(load));
 }
 .sync-history section p {
   padding: 9px 0;
-  border-bottom: 1px solid #f0f3f8;
+  border-bottom: 1px solid var(--trait);
 }
 .sync-history button {
   margin: 10px 7px 0 0;
@@ -1107,7 +1106,7 @@ onMounted(() => run(load));
 }
 .calendar-hub .calendar-privacy {
   padding: 17px 20px;
-  border: 1px solid #dfe9ee;
+  border: 1px solid var(--trait);
   background: #f4f9f8;
   border-radius: 12px;
 }
@@ -1124,7 +1123,7 @@ onMounted(() => run(load));
 }
 .privacy-more {
   margin-left: auto;
-  color: #7b938e;
+  color: var(--encre-claire);
   font-size: 10px;
 }
 .privacy-more::after {

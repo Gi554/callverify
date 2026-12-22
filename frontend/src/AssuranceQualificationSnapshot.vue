@@ -52,18 +52,18 @@ const contactLabels: Record<string, string> = {
 .booking-qualification {
   margin: 24px 0;
   padding: 20px;
-  background: #f5f1fb;
-  border: 1px solid #e9e0f3;
+  background: var(--rose-pale);
+  border: 1px solid var(--trait);
   border-radius: 14px;
 }
 .booking-qualification h3 {
   font-size: 15px !important;
-  color: #8d7aa5;
+  color: var(--encre-claire);
   margin: 0 0 10px;
 }
 .booking-qualification > p {
   font-size: 11px;
-  color: #a093af;
+  color: var(--encre-claire);
   line-height: 1.8;
 }
 .booking-qualification dl {
@@ -75,15 +75,15 @@ const contactLabels: Record<string, string> = {
   gap: 15px;
   font-size: 12px;
   padding: 12px 0;
-  border-top: 1px solid #e7e0ef;
+  border-top: 1px solid var(--trait);
   line-height: 1.8;
 }
 .booking-qualification dt {
-  color: #a08ead;
+  color: var(--encre-claire);
 }
 .booking-qualification dd {
   margin: 0;
-  color: #8b759e;
+  color: var(--encre-claire);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

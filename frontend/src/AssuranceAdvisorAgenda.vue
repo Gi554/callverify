@@ -244,7 +244,7 @@ onMounted(load);
 </template>
 <style scoped>
 .advisor-agenda {
-  color: #293a53;
+  color: var(--encre);
 }
 .advisor-agenda header {
   display: flex;
@@ -256,7 +256,7 @@ onMounted(load);
   margin: 0 0 8px;
 }
 .advisor-agenda p {
-  color: #6f8097;
+  color: var(--encre-claire);
   line-height: 1.7;
 }
 .advisor-agenda .agenda-icon {
@@ -265,14 +265,14 @@ onMounted(load);
   height: 58px;
   width: 58px;
   border-radius: 16px;
-  background: #eee8ff;
-  color: #7458c7;
+  background: var(--rose-pale);
+  color: var(--encre);
 }
 .advisor-agenda nav {
   display: flex;
   gap: 10px;
   margin-bottom: 24px;
-  border-bottom: 1px solid #e0e7f0;
+  border-bottom: 1px solid var(--trait);
   padding-bottom: 12px;
   flex-wrap: wrap;
 }
@@ -281,19 +281,19 @@ onMounted(load);
   align-items: center;
   gap: 8px;
   padding: 11px 15px;
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--trait);
   background: #fff;
-  color: #45618c;
+  color: var(--encre-claire);
   border-radius: 9px;
   cursor: pointer;
 }
 .advisor-agenda button.active {
-  color: #5d43b2;
-  background: #f1ecff;
-  border-color: #d9cef7;
+  color: var(--encre);
+  background: var(--rose-pale);
+  border-color: var(--trait);
 }
 .advisor-agenda button.primary {
-  background: #336ce8;
+  background: var(--encre);
   color: white;
   border-color: transparent;
 }
@@ -304,7 +304,7 @@ onMounted(load);
 .advisor-agenda .agenda-hours {
   background: #fff;
   padding: 24px;
-  border: 1px solid #e0e7f1;
+  border: 1px solid var(--trait);
   border-radius: 16px;
 }
 .advisor-agenda .agenda-connection {
@@ -348,13 +348,13 @@ onMounted(load);
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: #f5f7fd;
-  border: 1px solid #e9edf6;
+  background: var(--fond);
+  border: 1px solid var(--trait);
   padding: 18px;
   border-radius: 12px;
 }
 .advisor-agenda .closed {
-  color: #99a3b4;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .advisor-agenda .hours-form fieldset {
@@ -373,7 +373,7 @@ onMounted(load);
   flex: initial;
 }
 .advisor-agenda .hours-toggle input {
-  accent-color: #6753cf;
+  accent-color: var(--encre);
   width: 18px;
   height: 18px;
 }
@@ -386,14 +386,14 @@ onMounted(load);
 .advisor-agenda .hours-zone select,
 .advisor-agenda .hours-range input {
   padding: 11px;
-  border: 1px solid #dbe3f0;
+  border: 1px solid var(--trait);
   border-radius: 8px;
   background: white;
-  color: #293a53;
+  color: var(--encre);
 }
 .advisor-agenda .hours-day {
   padding: 16px;
-  border: 1px solid #e0e7f1;
+  border: 1px solid var(--trait);
   border-radius: 12px;
 }
 .advisor-agenda .day-heading {

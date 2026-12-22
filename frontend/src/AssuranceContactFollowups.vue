@@ -350,9 +350,9 @@ onMounted(refresh);
   margin: 20px 0;
   padding: 20px;
   background: #fff;
-  border: 1px solid #e3eaf5;
+  border: 1px solid var(--trait);
   border-radius: 15px;
-  color: #667d98;
+  color: var(--encre-claire);
 }
 .contact-followups > header {
   display: flex;
@@ -372,12 +372,12 @@ onMounted(refresh);
 .contact-followups h3 {
   font-size: 15px !important;
   margin: 0 0 6px;
-  color: #567391;
+  color: var(--encre-claire);
 }
 .contact-followups header p {
   font-size: 11px;
   margin: 0;
-  color: #8b9bb0;
+  color: var(--encre-claire);
 }
 .contact-followups form {
   margin: 20px 0 !important;
@@ -403,8 +403,8 @@ onMounted(refresh);
 }
 .contact-followups .outcome-hint {
   font-size: 12px;
-  background: #f2edfb;
-  color: #8c76ac;
+  background: var(--rose-pale);
+  color: var(--encre-claire);
   padding: 14px;
   border-radius: 10px;
   line-height: 1.8;
@@ -424,13 +424,13 @@ onMounted(refresh);
 }
 .outcome-entry {
   padding: 14px 0;
-  border-bottom: 1px solid #e9eef5;
+  border-bottom: 1px solid var(--trait);
   font-size: 12px;
 }
 .outcome-entry time {
   display: block;
   font-size: 10px;
-  color: #94a4b9;
+  color: var(--encre-claire);
   margin-top: 7px;
 }
 .outcome-entry p {

@@ -601,7 +601,7 @@ onMounted(() =>
 }
 .quota.unset {
   font-weight: 400;
-  color: #667085;
+  color: var(--encre-claire);
 }
 .assignments {
   display: grid;
@@ -619,10 +619,10 @@ onMounted(() =>
   gap: 8px;
   flex: 1 1 260px;
   padding: 0 12px;
-  border: 1px solid #dfe4ec;
+  border: 1px solid var(--trait);
   border-radius: 10px;
   background: white;
-  color: #6b7686;
+  color: var(--encre-claire);
 }
 .assignments-search input {
   flex: 1;
@@ -635,13 +635,13 @@ onMounted(() =>
   display: inline-flex;
   padding: 3px;
   border-radius: 10px;
-  background: #eef1f6;
+  background: var(--fond-fonce);
 }
 .assignments-states button {
   border: 0;
   border-radius: 8px;
   background: none;
-  color: #5b6b82;
+  color: var(--encre-claire);
   padding: 8px 12px;
   font-size: 12px;
   font-weight: 600;
@@ -649,7 +649,7 @@ onMounted(() =>
 }
 .assignments-states button.is-active {
   background: white;
-  color: #1f2f45;
+  color: var(--encre);
   box-shadow: 0 1px 4px #1f2f4518;
 }
 .assignments-new,
@@ -661,7 +661,7 @@ onMounted(() =>
 }
 .assignments-hint {
   margin: 0;
-  color: #6b7686;
+  color: var(--encre-claire);
   font-size: 13px;
 }
 .assignments-error {
@@ -675,7 +675,7 @@ onMounted(() =>
   align-items: center;
   gap: 10px;
   font-weight: 600;
-  color: #1f2f45;
+  color: var(--encre);
 }
 .avatar {
   display: grid;
@@ -683,17 +683,17 @@ onMounted(() =>
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #e7f0fd;
-  color: #1f5fa8;
+  background: var(--rose-pale);
+  color: var(--encre);
   font-size: 11px;
   font-weight: 700;
 }
 .avatar.advisor {
-  background: #efeafb;
-  color: #6b4fc5;
+  background: var(--fond-fonce);
+  color: var(--encre);
 }
 .link-arrow {
-  color: #9aa5b4;
+  color: var(--encre-claire);
 }
 .state {
   display: inline-block;
@@ -707,11 +707,11 @@ onMounted(() =>
   color: #23784a;
 }
 .state.suspended {
-  background: #f1f3f6;
-  color: #6b7686;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
 }
 tr.inactive .person {
-  color: #6b7686;
+  color: var(--encre-claire);
 }
 .row-actions {
   text-align: right;
@@ -721,7 +721,7 @@ tr.inactive .person {
   margin-left: 8px;
 }
 .empty {
-  color: #6b7686;
+  color: var(--encre-claire);
   text-align: center;
 }
 .assignments-pages,
@@ -729,7 +729,7 @@ tr.inactive .person {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #5b6b82;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .assignments-pages span {
@@ -744,7 +744,7 @@ tr.inactive .person {
   gap: 8px;
   margin: 0;
   padding: 14px;
-  border: 1px solid #e3e7ee;
+  border: 1px solid var(--trait);
   border-radius: 12px;
 }
 .assignment-create legend {
@@ -760,7 +760,7 @@ tr.inactive .person {
 }
 .assignment-create select {
   padding: 10px;
-  border: 1px solid #dfe4ec;
+  border: 1px solid var(--trait);
   border-radius: 10px;
   background: white;
 }
@@ -775,12 +775,12 @@ tr.inactive .person {
   display: grid;
   gap: 2px;
   padding: 10px 12px;
-  border-left: 3px solid #1f5fa8;
+  border-left: 3px solid var(--encre);
   border-radius: 6px;
-  background: #f6f8fb;
+  background: var(--fond);
 }
 .history small {
-  color: #6b7686;
+  color: var(--encre-claire);
 }
 .sr-only {
   position: absolute;
@@ -793,7 +793,7 @@ tr.inactive .person {
 .setter-advisors {
   padding: 32px;
   gap: 28px;
-  color: #3c4354;
+  color: var(--encre);
 }
 .advisors-heading {
   display: flex;
@@ -806,17 +806,17 @@ tr.inactive .person {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 2px;
-  color: #9399ac;
+  color: var(--encre-claire);
 }
 .advisors-heading h1 {
   font-size: 32px;
   font-weight: 750;
   letter-spacing: -1px;
   margin: 8px 0;
-  color: #353b4b;
+  color: var(--encre);
 }
 .advisors-heading h1 span {
-  color: #526bdb;
+  color: var(--encre);
 }
 .advisors-heading p {
   display: none;
@@ -826,12 +826,12 @@ tr.inactive .person {
   align-items: center;
   gap: 8px;
   border: 0;
-  background: #eceff9;
+  background: var(--fond-fonce);
   border-radius: 14px;
-  color: #64709a;
+  color: var(--encre-claire);
 }
 .advisor-discovery {
-  background: linear-gradient(115deg, #e9edf5, #eef0f6 65%, #e8edf5);
+  background: var(--rose-pale);
   border-radius: 26px;
   padding: 28px 26px 0;
   margin-bottom: 24px;
@@ -849,8 +849,8 @@ tr.inactive .person {
   display: grid;
   place-items: center;
   border-radius: 16px;
-  background: #e0e6f7;
-  color: #6d7cb7;
+  background: var(--rose-pale);
+  color: var(--encre-claire);
 }
 .discovery-copy h2 {
   margin: 0 0 6px;
@@ -860,7 +860,7 @@ tr.inactive .person {
 .discovery-copy p {
   margin: 0;
   font-size: 13px;
-  color: #82899a;
+  color: var(--encre-claire);
 }
 .advisor-search {
   display: grid;
@@ -868,7 +868,7 @@ tr.inactive .person {
   align-items: center;
   gap: 20px;
   background: #ffffffef;
-  border: 1px solid #f4f5f9;
+  border: 1px solid var(--trait);
   padding: 20px 24px;
   border-radius: 20px;
   box-shadow: 0 16px 34px #5c6e9410;
@@ -884,7 +884,7 @@ tr.inactive .person {
 .advisor-search label > span,
 .advisor-search-context > span {
   font-size: 11px;
-  color: #949aa8;
+  color: var(--encre-claire);
 }
 .setter-advisors .advisor-search input,
 .setter-advisors .advisor-search select {
@@ -896,29 +896,29 @@ tr.inactive .person {
   background: transparent;
   min-width: 0;
   width: 100%;
-  color: #525a6d;
+  color: var(--encre-claire);
   font-size: 13px;
   height: 25px;
 }
 .advisor-state-filter,
 .advisor-search-context {
-  border-left: 1px solid #eeeff4;
+  border-left: 1px solid var(--trait);
   padding-left: 20px;
 }
 .advisor-search-context strong {
   font-size: 12px;
   font-weight: 500;
-  color: #66718a;
+  color: var(--encre-claire);
 }
 .setter-advisors .advisor-search-submit {
   height: 64px;
   width: 64px;
   border-radius: 20px;
   border: 0;
-  background: #e5e9fa;
+  background: var(--rose-pale);
   display: grid;
   place-items: center;
-  color: #576588;
+  color: var(--encre-claire);
   cursor: pointer;
 }
 .advisor-list-heading {
@@ -942,13 +942,13 @@ tr.inactive .person {
   letter-spacing: 0;
   border-radius: 20px;
   padding: 4px 9px;
-  background: #e9ebf1;
-  color: #7c8393;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
 }
 .advisor-list-heading p {
   margin: 0;
   font-size: 12px;
-  color: #8a91a2;
+  color: var(--encre-claire);
 }
 .advisor-list-heading button {
   display: flex;
@@ -956,7 +956,7 @@ tr.inactive .person {
   gap: 8px;
   border: 0;
   border-radius: 30px;
-  background: #e9edf9;
+  background: var(--fond-fonce);
 }
 .advisor-grid {
   display: grid;
@@ -967,7 +967,7 @@ tr.inactive .person {
 .advisor-card {
   display: flex;
   flex-direction: column;
-  background: linear-gradient(145deg, #fff, #fcfcfe);
+  background: var(--rose-pale);
   border: 1px solid #fff;
   border-radius: 24px;
   padding: 24px;
@@ -988,14 +988,14 @@ tr.inactive .person {
   border-radius: 50%;
   border: 4px solid white;
   box-shadow: 0 2px 9px #7482a120;
-  background: #e2e9f7;
-  color: #6f80ae;
+  background: var(--rose-pale);
+  color: var(--encre-claire);
   font-size: 13px;
   font-weight: 700;
 }
 .advisor-card:nth-child(3n + 2) .advisor-monogram {
-  background: #eee5f6;
-  color: #9881b0;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
 }
 .advisor-card:nth-child(3n + 3) .advisor-monogram {
   background: #e3f0ea;
@@ -1009,11 +1009,11 @@ tr.inactive .person {
   margin: 0 0 5px;
   overflow-wrap: anywhere;
   font-weight: 700;
-  color: #454c60;
+  color: var(--encre-claire);
 }
 .advisor-speciality {
   font-size: 11px;
-  color: #979baa;
+  color: var(--encre-claire);
   margin: 0;
   line-height: 1.5;
 }
@@ -1033,7 +1033,7 @@ tr.inactive .person {
   color: #52856c;
 }
 .advisor-quota {
-  background: #f6f7fb;
+  background: var(--fond);
   padding: 18px;
   border-radius: 17px;
   flex: 1;
@@ -1044,7 +1044,7 @@ tr.inactive .person {
   align-items: center;
   gap: 7px;
   font-size: 11px;
-  color: #8b93a7;
+  color: var(--encre-claire);
 }
 .quota-figure {
   display: flex;
@@ -1056,12 +1056,12 @@ tr.inactive .person {
 .quota-figure strong {
   font-size: 29px;
   letter-spacing: -1px;
-  color: #536895;
+  color: var(--encre-claire);
 }
 .quota-figure span,
 .advisor-quota small {
   font-size: 11px;
-  color: #8e95a5;
+  color: var(--encre-claire);
 }
 .advisor-quota progress {
   display: block;
@@ -1069,28 +1069,28 @@ tr.inactive .person {
   height: 5px;
   border: 0;
   border-radius: 10px;
-  background: #e5e9f5;
-  accent-color: #7089df;
+  background: var(--fond-fonce);
+  accent-color: var(--trait-champ);
   margin-bottom: 12px;
 }
 .advisor-quota progress::-webkit-progress-bar {
-  background: #e5e9f5;
+  background: var(--fond-fonce);
   border-radius: 10px;
 }
 .advisor-quota progress::-webkit-progress-value {
-  background: #7089df;
+  background: var(--trait-champ);
   border-radius: 10px;
 }
 .quota-undefined {
   font-size: 14px;
   margin: 24px 0 0;
-  color: #68758e;
+  color: var(--encre-claire);
 }
 .quota-undefined span {
   display: block;
   margin-top: 9px;
   line-height: 1.6;
-  color: #9a9fac;
+  color: var(--encre-claire);
   font-size: 11px;
 }
 .advisor-card footer {
@@ -1103,7 +1103,7 @@ tr.inactive .person {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #8f97aa;
+  color: var(--encre-claire);
   font-size: 11px;
 }
 .setter-advisors .advisor-book {
@@ -1113,7 +1113,7 @@ tr.inactive .person {
   gap: 8px;
   width: 100%;
   padding: 14px 12px;
-  background: #4765e9;
+  background: var(--encre);
   border: 0;
   border-radius: 30px;
   color: white;
@@ -1125,7 +1125,7 @@ tr.inactive .person {
     transform 0.15s;
 }
 .setter-advisors .advisor-book:hover:not(:disabled) {
-  background: #3654d6;
+  background: var(--encre);
   transform: translateY(-1px);
 }
 .setter-advisors button:disabled {
@@ -1135,7 +1135,7 @@ tr.inactive .person {
 .setter-advisors button:focus-visible,
 .setter-advisors input:focus-visible,
 .setter-advisors select:focus-visible {
-  outline: 3px solid #99aaf1;
+  outline: 3px solid var(--encre);
   outline-offset: 4px;
 }
 .advisors-empty {
@@ -1144,16 +1144,16 @@ tr.inactive .person {
   background: #fff;
   padding: 55px 20px;
   border-radius: 24px;
-  color: #8a93a9;
+  color: var(--encre-claire);
 }
 .advisors-empty h2 {
   font-size: 19px;
-  color: #53607a;
+  color: var(--encre-claire);
 }
 .setter-advisors .assignments-pages {
   flex-wrap: wrap;
   font-size: 11px;
-  color: #959aaa;
+  color: var(--encre-claire);
 }
 @media (max-width: 1150px) {
   .advisor-grid {

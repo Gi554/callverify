@@ -1,0 +1,196 @@
+/* Langage visuel commun des pages du CRM, chargé en dernier.
+   Titres et chiffres en Barlow Condensed, textes en Archivo, rouge réservé aux appels
+   et à ce qui presse. */
+.amx-root .crm-connected .crm-stage .amx-main,
+.amx-root .crm-connected .crm-stage .amx-main > .amx-workspace,
+.amx-root .crm-connected .crm-stage :is(.prospects-board, .setter-tasks, .appointment-calendar) {
+  background: #fff;
+}
+.crm-connected .crm-stage .amx-main h1 {
+  margin: 0;
+  font: 800 clamp(38px, 3.6vw, 56px) / 0.95 var(--police-titre) !important;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--encre);
+}
+.crm-connected .crm-stage .amx-main h2 {
+  letter-spacing: 0;
+  color: var(--encre);
+}
+.crm-connected .crm-stage .primary,
+.crm-connected .crm-stage .secondary {
+  min-height: 40px;
+  padding: 9px 16px;
+  border-radius: 4px;
+  font-weight: 650;
+}
+.crm-connected .crm-stage .primary {
+  background: var(--encre);
+  border-color: var(--encre);
+}
+.crm-connected .crm-stage .primary:hover:not(:disabled) {
+  background: var(--rouge);
+  border-color: var(--rouge);
+}
+.crm-connected .crm-stage .secondary {
+  border-color: var(--trait-champ);
+  color: var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .bouton-appel {
+  min-height: 50px;
+  padding: 10px 24px;
+  background: var(--rouge);
+  border-color: var(--rouge);
+  color: #fff;
+  font-family: var(--police-titre);
+  font-size: 22px !important;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .bouton-appel:hover:not(:disabled) {
+  background: var(--rouge-fonce);
+  border-color: var(--rouge-fonce);
+}
+.crm-connected .crm-stage :is(input, select, textarea) {
+  border-color: var(--trait-champ);
+  border-radius: 4px;
+  color: var(--encre);
+}
+.crm-connected :is(button, input, select, textarea, a, summary):focus-visible {
+  outline: 3px solid var(--corail);
+  outline-offset: 2px;
+}
+.crm-connected .kpi-card {
+  padding: 18px 20px;
+  border-radius: 6px;
+}
+.crm-connected .kpi-card .kpi-body strong {
+  font: 800 48px/0.95 var(--police-titre);
+}
+@media (max-width: 720px) {
+  .crm-connected .crm-stage .amx-main h1 {
+    font-size: 40px !important;
+  }
+}
+
+/* Tableau des prospects : colonnes sans boîtes, nom lisible, appel en rouge. */
+.crm-connected .prospects-heading > div > span,
+.crm-connected .tasks-heading > div > span,
+.crm-connected .calendar-heading .calendar-eyebrow {
+  display: none;
+}
+.crm-connected .crm-stage :is(.prospects-heading, .tasks-heading, .calendar-heading) p {
+  margin-top: 8px;
+  font-size: 15px;
+}
+.crm-connected .crm-stage .prospect-column > header {
+  padding: 0 0 10px;
+  border-bottom: 5px solid var(--encre);
+  border-radius: 0;
+}
+.crm-connected .crm-stage .prospect-column:first-child > header {
+  border-color: var(--rouge);
+}
+.crm-connected .prospect-column .stage-dot {
+  display: none;
+}
+.crm-connected .crm-stage .amx-main .prospect-column h2 {
+  font: 800 26px/1 var(--police-titre) !important;
+  text-transform: uppercase;
+  color: var(--encre);
+}
+.crm-connected .prospect-column .column-count {
+  padding: 0;
+  background: none;
+  font: 800 26px/1 var(--police-titre);
+  color: var(--encre);
+}
+.crm-connected .crm-stage .prospects-board .prospect-column .prospect-card {
+  padding: 16px !important;
+  border-radius: 5px !important;
+  box-shadow: none;
+}
+.crm-connected .crm-stage .prospects-board .prospect-column .prospect-card:hover {
+  border-color: var(--encre) !important;
+}
+.crm-connected .crm-stage .amx-main .prospect-card .prospect-title {
+  font-size: 17px !important;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.crm-connected .crm-stage .prospect-card .prospect-updated {
+  margin: 4px 0 12px !important;
+  font-size: 13px !important;
+}
+.crm-connected .crm-stage .prospect-card :is(.prospect-phone, .prospect-email, .prospect-reminder) {
+  font-size: 14px;
+}
+.crm-connected .prospect-card .number-actions button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--encre);
+}
+.crm-connected .prospect-card .number-actions button.phone-button {
+  background: var(--rouge);
+  color: #fff;
+}
+.crm-connected .crm-stage .prospect-card .prospect-stage {
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: var(--fond-fonce);
+  color: var(--encre);
+  font-size: 13px;
+  font-weight: 600;
+}
+.crm-connected .crm-stage .prospect-card .prospect-reminder.is-late {
+  color: #b01c41;
+  font-weight: 700;
+}
+.crm-connected .crm-stage .prospects-board .stage-filter select {
+  height: 100%;
+  margin: 0;
+  padding-block: 0 !important;
+  border: 0;
+}
+.crm-connected .crm-stage .prospects-board :is(.processed-toggle, .isolation-filters label) {
+  margin: 0;
+  font-size: 13px !important;
+}
+.crm-connected .crm-stage .prospects-board input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--encre);
+}
+@media (max-width: 720px) {
+  .crm-connected .crm-stage :is(.prospects-heading, .tasks-heading, .calendar-heading) {
+    display: grid;
+    justify-items: start;
+    gap: 18px;
+  }
+  .crm-connected .crm-stage :is(.board-actions, .prospects-heading-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .crm-connected .crm-stage .prospects-heading .bouton-appel {
+    flex: 1 1 100%;
+  }
+  /* Sur téléphone, les colonnes s’empilent : rien à faire défiler sur le côté. */
+  .crm-connected .crm-stage .prospects-columns {
+    display: grid;
+    gap: 28px;
+    height: auto;
+    overflow: visible;
+  }
+  .crm-connected .crm-stage .prospects-columns .prospect-column {
+    flex: none;
+    max-height: none;
+  }
+  .crm-connected .crm-stage .prospects-columns .prospect-stack {
+    max-height: none;
+    overflow: visible;
+  }
+}

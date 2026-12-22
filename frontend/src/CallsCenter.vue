@@ -532,7 +532,7 @@ onBeforeUnmount(() => {
 .call-duration.pending,
 .call-duration.not_found,
 .call-duration.ambiguous {
-  color: #667085;
+  color: var(--encre-claire);
   font-size: 13px;
 }
 .calls {
@@ -544,7 +544,7 @@ onBeforeUnmount(() => {
   justify-self: start;
   padding: 3px;
   border-radius: 10px;
-  background: #eef1f6;
+  background: var(--fond-fonce);
 }
 .calls-tabs button {
   display: inline-flex;
@@ -553,7 +553,7 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: 8px;
   background: none;
-  color: #5b6b82;
+  color: var(--encre-claire);
   padding: 9px 16px;
   font-size: 13px;
   font-weight: 600;
@@ -561,7 +561,7 @@ onBeforeUnmount(() => {
 }
 .calls-tabs button.is-active {
   background: white;
-  color: #1f2f45;
+  color: var(--encre);
   box-shadow: 0 1px 4px #1f2f4518;
 }
 .calls-notice {
@@ -570,10 +570,10 @@ onBeforeUnmount(() => {
   gap: 10px;
   margin: 0;
   padding: 12px 14px;
-  border: 1px solid #c9dbf5;
+  border: 1px solid var(--trait);
   border-radius: 12px;
-  background: #f4f8fe;
-  color: #1f4a7a;
+  background: var(--rose-pale);
+  color: var(--encre);
   font-size: 13px;
 }
 .calls-notice svg {
@@ -593,10 +593,10 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 10px;
   padding: 0 12px;
-  border: 1px solid #dfe4ec;
+  border: 1px solid var(--trait);
   border-radius: 12px;
   background: white;
-  color: #6b7686;
+  color: var(--encre-claire);
 }
 .dialer-input input {
   flex: 1;
@@ -612,7 +612,7 @@ onBeforeUnmount(() => {
   place-items: center;
   border: 0;
   background: none;
-  color: #6b7686;
+  color: var(--encre-claire);
   cursor: pointer;
 }
 .dialer-pad {
@@ -622,16 +622,16 @@ onBeforeUnmount(() => {
 }
 .dialer-pad button {
   height: 52px;
-  border: 1px solid #e3e7ee;
+  border: 1px solid var(--trait);
   border-radius: 14px;
   background: white;
-  color: #1f2f45;
+  color: var(--encre);
   font-size: 20px;
   font-weight: 600;
   cursor: pointer;
 }
 .dialer-pad button:active {
-  background: #eef2f8;
+  background: var(--fond-fonce);
 }
 .dialer-search,
 .dialer-results button,
@@ -654,7 +654,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 12px;
-  border: 1px solid #e3e7ee;
+  border: 1px solid var(--trait);
   border-radius: 12px;
   background: white;
 }
@@ -664,16 +664,16 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 .dialer-results li span {
-  color: #5b6b82;
+  color: var(--encre-claire);
   font-size: 13px;
 }
 .dialer-empty {
   display: block !important;
-  color: #5b6b82;
+  color: var(--encre-claire);
 }
 .dialer-hint {
   margin: 0;
-  color: #6b7686;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .calls-history {
@@ -693,14 +693,14 @@ onBeforeUnmount(() => {
   display: grid;
   gap: 4px;
   font-size: 12px;
-  color: #5b6b82;
+  color: var(--encre-claire);
 }
 .call-state {
   display: inline-block;
   padding: 3px 10px;
   border-radius: 99px;
-  background: #f1f3f6;
-  color: #3d4b60;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
   font-size: 12px;
   font-weight: 600;
 }
@@ -714,21 +714,21 @@ onBeforeUnmount(() => {
   color: #8a281d;
 }
 .call-state.dispatching {
-  background: #e7f0fd;
-  color: #1f5fa8;
+  background: var(--rose-pale);
+  color: var(--encre);
 }
 .row-action {
   text-align: right;
 }
 .calls-empty {
-  color: #6b7686;
+  color: var(--encre-claire);
   text-align: center;
 }
 .history-pages {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #5b6b82;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .history-pages span {
@@ -750,7 +750,7 @@ onBeforeUnmount(() => {
 .calls {
   padding: 28px;
   gap: 22px;
-  color: #243147;
+  color: var(--encre);
 }
 .calls-heading,
 .calls-topline {
@@ -764,23 +764,23 @@ onBeforeUnmount(() => {
   margin: 8px 0;
   font-size: 30px;
   letter-spacing: -1px;
-  color: #19253a;
+  color: var(--encre);
 }
 .calls-heading h1 span {
-  color: #8264df;
+  color: var(--encre);
 }
 .calls-heading p,
 .dialer-heading p,
 .contact-results header p {
   margin: 0;
-  color: #718096;
+  color: var(--encre-claire);
   font-size: 14px;
 }
 .calls-eyebrow {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 2px;
-  color: #8877ad;
+  color: var(--encre-claire);
 }
 .calls-heading button {
   display: flex;
@@ -790,7 +790,7 @@ onBeforeUnmount(() => {
   background: white;
 }
 .calls-tabs {
-  background: #eae8f3;
+  background: var(--fond-fonce);
   border-radius: 14px;
   padding: 5px;
 }
@@ -803,7 +803,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #65728a;
+  color: var(--encre-claire);
 }
 .phone-status i {
   width: 7px;
@@ -816,8 +816,8 @@ onBeforeUnmount(() => {
 }
 .calls-notice {
   border: 0;
-  background: #f0edf9;
-  color: #625580;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
   padding: 13px 18px;
   font-size: 12px;
 }
@@ -831,7 +831,7 @@ onBeforeUnmount(() => {
   max-width: none;
   padding: 24px;
   background: white;
-  border: 1px solid #e9e8f0;
+  border: 1px solid var(--trait);
   border-radius: 24px;
   gap: 18px;
   box-shadow: 0 8px 30px #24314704;
@@ -863,8 +863,8 @@ onBeforeUnmount(() => {
   border-radius: 16px;
 }
 .calls .dialer-input {
-  border: 1px solid #e8e7f0;
-  background: #f8f8fc;
+  border: 1px solid var(--trait);
+  background: var(--fond);
   padding: 0 12px;
   min-width: 0;
 }
@@ -879,7 +879,7 @@ onBeforeUnmount(() => {
   padding: 16px 0;
 }
 .dialer-input:focus-within {
-  outline: 2px solid #b7a3e8;
+  outline: 2px solid var(--trait-champ);
   outline-offset: 2px;
 }
 .dialer-pad {
@@ -887,7 +887,7 @@ onBeforeUnmount(() => {
 }
 .dialer-pad button {
   border: 0;
-  background: #f5f5fa;
+  background: var(--fond);
   height: 58px;
   border-radius: 16px;
   font-size: 23px;
@@ -896,11 +896,11 @@ onBeforeUnmount(() => {
     transform 0.15s;
 }
 .dialer-pad button:hover {
-  background: #ece7fa;
+  background: var(--rose-pale);
   transform: translateY(-2px);
 }
 .calls .dialer-search {
-  background: #7658cc;
+  background: var(--encre);
   color: white;
   border: 0;
   border-radius: 14px;
@@ -912,13 +912,13 @@ onBeforeUnmount(() => {
   cursor: not-allowed;
 }
 .calls button:focus-visible {
-  outline: 3px solid #b8a4ed;
+  outline: 3px solid var(--trait-champ);
   outline-offset: 3px;
 }
 .contact-results {
   padding: 26px;
   background: #fff;
-  border: 1px solid #e9e8f0;
+  border: 1px solid var(--trait);
   border-radius: 24px;
   display: flex;
   flex-direction: column;
@@ -926,8 +926,8 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 .results-icon {
-  background: #eeebfa;
-  color: #8665cd;
+  background: var(--fond-fonce);
+  color: var(--encre);
 }
 .contact-placeholder {
   flex: 1;
@@ -937,17 +937,17 @@ onBeforeUnmount(() => {
   align-items: center;
   text-align: center;
   padding: 30px 12px;
-  background: radial-gradient(ellipse at center, #f3eefc, transparent 70%);
+  background: var(--rose-pale);
 }
 .placeholder-orbit {
   width: 112px;
   height: 112px;
   display: grid;
   place-items: center;
-  border: 14px solid #f3eefb;
-  background: #e9e1f8;
+  border: 14px solid var(--trait);
+  background: var(--rose-pale);
   border-radius: 36px;
-  color: #8a70b7;
+  color: var(--encre-claire);
   transform: rotate(-7deg);
   margin-bottom: 16px;
 }
@@ -958,7 +958,7 @@ onBeforeUnmount(() => {
 .contact-placeholder p {
   max-width: 360px;
   font-size: 14px;
-  color: #788397;
+  color: var(--encre-claire);
   line-height: 1.8;
 }
 .contact-steps {
@@ -967,15 +967,15 @@ onBeforeUnmount(() => {
   justify-content: center;
   align-items: center;
   gap: 12px;
-  color: #8f7aa9;
+  color: var(--encre-claire);
   font-size: 11px;
   margin-top: 20px;
 }
 .dialer-results li {
   padding: 18px;
   border-radius: 16px;
-  border-color: #eae8f1;
-  background: #faf9fd;
+  border-color: var(--trait);
+  background: var(--fond);
 }
 .dialer-results li strong {
   font-size: 14px;
@@ -989,7 +989,7 @@ onBeforeUnmount(() => {
 }
 .calls-history {
   background: white;
-  border: 1px solid #e9e8f0;
+  border: 1px solid var(--trait);
   padding: 24px;
   border-radius: 24px;
   gap: 22px;
@@ -998,8 +998,8 @@ onBeforeUnmount(() => {
   font-size: 20px;
 }
 .calls .history-toolbar select {
-  background: #f8f7fc;
-  border-color: #e9e6f1;
+  background: var(--fond);
+  border-color: var(--trait);
   border-radius: 12px;
   min-width: 175px;
 }
@@ -1009,13 +1009,13 @@ onBeforeUnmount(() => {
 .calls-empty svg {
   display: block;
   margin: 0 auto 16px;
-  color: #a995ca;
+  color: var(--encre-claire);
 }
 .calls .table-scroll {
   border-radius: 16px;
 }
 .calls table th {
-  background: #f6f4fb;
+  background: var(--fond);
 }
 .calls table td {
   padding: 18px 14px;

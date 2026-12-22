@@ -236,14 +236,14 @@ defineExpose({ ensureSaved, dirty, focusEmail, getEmail: () => values.value.emai
 <style scoped>
 .c2-form {
   padding: 20px;
-  border: 1px solid #e5e8f3;
+  border: 1px solid var(--trait);
   border-radius: 14px;
-  background: #fbfcff;
+  background: var(--fond);
   margin: 18px 0;
 }
 .c2-form header > span {
   font-size: 10px;
-  color: #7761b4;
+  color: var(--encre);
   letter-spacing: 1px;
 }
 .c2-form h3 {
@@ -293,7 +293,7 @@ defineExpose({ ensureSaved, dirty, focusEmail, getEmail: () => values.value.emai
 .c2-form small {
   display: block;
   margin-top: 8px;
-  color: #7761b4;
+  color: var(--encre);
 }
 @media (max-width: 650px) {
   .c2-grid {

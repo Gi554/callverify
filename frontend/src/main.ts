@@ -8,6 +8,7 @@ import './workspace.css'
 import './crm-theme.css'
 import './compact-type.css'
 import './isolation-ui.css'
+import './pages.css'
 const redirect = crmEntryRedirect(new URL(window.location.href))
 if (redirect) window.history.replaceState(null, '', redirect)
 

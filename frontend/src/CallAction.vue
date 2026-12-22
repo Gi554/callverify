@@ -222,9 +222,9 @@ onMounted(async () => {
   width: 100%;
   margin: 0;
   padding: 16px;
-  border: 1px solid #c9dafb;
+  border: 1px solid var(--trait);
   border-radius: 12px;
-  background: #f5f8ff;
+  background: var(--rose-pale);
 }
 .call-confirm-head {
   display: flex;
@@ -238,17 +238,17 @@ onMounted(async () => {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: #e3ecfd;
-  color: #2f6fed;
+  background: var(--rose-pale);
+  color: var(--encre);
 }
 .call-confirm strong {
   display: block;
-  color: #101828;
+  color: var(--encre);
   font-size: 15px;
 }
 .call-confirm p {
   margin: 4px 0 0;
-  color: #475467;
+  color: var(--encre-claire);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -260,7 +260,7 @@ onMounted(async () => {
 }
 .call-note {
   margin: 0;
-  color: #475467;
+  color: var(--encre-claire);
   font-size: 13px;
 }
 .call-error {

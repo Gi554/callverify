@@ -241,7 +241,7 @@ onMounted(load);
 <style scoped>
 .transmission {
   padding: 20px;
-  border: 1px solid #dce4f2;
+  border: 1px solid var(--trait);
   border-radius: 16px;
   background: #fff;
   margin-top: 16px;

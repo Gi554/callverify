@@ -98,7 +98,7 @@ label {
 }
 p {
   font-size: 13px;
-  color: #68758a;
+  color: var(--encre-claire);
   line-height: 1.6;
 }
 </style>

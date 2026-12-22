@@ -167,13 +167,13 @@ async function open(row: Session) {
   list-style: none;
 }
 .support-list li {
-  border-bottom: 1px solid #dbe5f1;
+  border-bottom: 1px solid var(--trait);
   padding: 12px 0;
   overflow-wrap: anywhere;
 }
 .support-list span {
   display: block;
-  color: #526479;
+  color: var(--encre-claire);
 }
 .support-list p {
   margin: 4px 0 0;

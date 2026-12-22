@@ -292,10 +292,10 @@ onMounted(load);
 </template>
 <style scoped>
 .quota-note {
-  color: #475467;
+  color: var(--encre-claire);
 }
 .invitations {
-  color: #29394e;
+  color: var(--encre);
 }
 .invitation-heading,
 .form-heading,
@@ -319,13 +319,13 @@ onMounted(load);
 .invitation-heading p,
 .invitation-form p {
   font-size: 13px;
-  color: #718096;
+  color: var(--encre-claire);
   line-height: 1.6;
 }
 .invitation-form {
   display: block !important;
-  background: #f6f9fc;
-  border: 1px solid #dce5ef;
+  background: var(--fond);
+  border: 1px solid var(--trait);
   border-radius: 8px;
   padding: 22px;
   margin-bottom: 24px;
@@ -345,16 +345,16 @@ onMounted(load);
 .invitation-form select {
   padding: 12px;
   background: white;
-  border: 1px solid #dbe3ec;
+  border: 1px solid var(--trait);
   border-radius: 5px;
-  color: #34445b;
+  color: var(--encre);
 }
 .form-actions {
   justify-content: flex-end;
 }
 .invitation-summary {
   padding: 12px 16px;
-  background: #eef5fc;
+  background: var(--rose-pale);
   font-size: 12px;
 }
 .recipient {
@@ -369,12 +369,12 @@ onMounted(load);
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #edf2fb;
-  color: #587dab;
+  background: var(--rose-pale);
+  color: var(--encre);
 }
 .recipient small {
   display: block;
-  color: #738196;
+  color: var(--encre-claire);
   margin-top: 5px;
 }
 .invitation-status {
@@ -382,8 +382,8 @@ onMounted(load);
   border-radius: 14px;
   font-size: 12px;
   white-space: nowrap;
-  background: #f0f2f5;
-  color: #657185;
+  background: var(--fond-fonce);
+  color: var(--encre-claire);
 }
 .invitation-status.pending {
   background: #fff4dc;
@@ -405,7 +405,7 @@ onMounted(load);
   color: #a24b49;
 }
 .closed {
-  color: #7c899a;
+  color: var(--encre-claire);
   font-size: 12px;
 }
 .invitation-pagination {
@@ -419,7 +419,7 @@ onMounted(load);
 .invitation-empty {
   text-align: center;
   padding: 36px !important;
-  color: #718096;
+  color: var(--encre-claire);
 }
 .invitation-error,
 .invitation-notice {
@@ -432,8 +432,8 @@ onMounted(load);
   color: #9b3f3a;
 }
 .invitation-notice {
-  background: #edf5ff;
-  color: #34638e;
+  background: var(--rose-pale);
+  color: var(--encre);
 }
 .invitations button:disabled {
   opacity: 0.55;
