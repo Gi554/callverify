@@ -64,9 +64,7 @@ onMounted(start);
 <template>
   <main class="portal-mfa-page">
     <section class="portal-mfa-card" aria-labelledby="portal-mfa-title">
-      <span class="portal-mfa-icon"><ShieldCheck :size="24" /></span>
-      <p class="portal-mfa-eyebrow">SÉCURITÉ DU COMPTE ADMINISTRATEUR</p>
-      <h1 id="portal-mfa-title">Activez la double authentification</h1>
+      <h1 id="portal-mfa-title">Protégez votre compte</h1>
       <p class="portal-mfa-lead">
         Scannez le QR code avec une application d’authentification, puis saisissez le code à six
         chiffres. Cette étape est nécessaire pour ouvrir l’espace administrateur.
@@ -130,133 +128,121 @@ onMounted(start);
 .portal-mfa-page {
   min-height: 100vh;
   display: grid;
-  place-items: center;
-  padding: 28px 18px;
-  background: var(--fond-fonce);
+  align-items: center;
+  justify-items: center;
+  box-sizing: border-box;
+  padding: 40px 20px;
+  background: var(--rouge);
+  color: var(--encre);
+  font: 16px/1.5 var(--police-texte);
 }
 .portal-mfa-card {
-  width: min(100%, 560px);
+  width: min(100%, 860px);
   box-sizing: border-box;
-  padding: 34px;
-  border: 1px solid var(--trait);
-  border-radius: 22px;
+  padding: clamp(24px, 5vw, 52px);
+  border-radius: 6px;
   background: #fff;
-  box-shadow: 0 16px 46px #20271e12;
-}
-.portal-mfa-icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 15px;
-  background: var(--fond-fonce);
-  color: var(--encre);
-}
-.portal-mfa-eyebrow {
-  margin: 22px 0 8px;
-  color: var(--encre-claire);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
 }
 .portal-mfa-card h1 {
-  margin: 0;
+  margin: 0 0 14px;
   color: var(--encre);
-  font-size: clamp(23px, 5vw, 30px);
-  line-height: 1.2;
+  font: 800 clamp(48px, 9vw, 96px) / 0.9 var(--police-titre);
+  text-transform: uppercase;
 }
-.portal-mfa-lead {
-  color: var(--encre-claire);
-  line-height: 1.6;
+.portal-mfa-lead,
+.portal-mfa-footnote {
+  max-width: 620px;
+  margin: 0 0 20px;
+  color: var(--encre);
+  font-size: 17px;
 }
 .portal-mfa-enrollment {
   display: grid;
-  justify-items: center;
-  gap: 18px;
-  margin-top: 24px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px 36px;
+  align-items: start;
+  margin: 28px 0;
 }
 .portal-mfa-qr {
-  width: 210px;
-  height: 210px;
-  padding: 10px;
-  border: 1px solid var(--trait);
-  border-radius: 12px;
-  background: white;
-}
-.portal-mfa-manual {
-  width: 100%;
-  padding: 15px;
+  grid-row: span 2;
+  width: 230px;
+  height: 230px;
   box-sizing: border-box;
-  border-radius: 12px;
-  background: var(--fond);
+  padding: 14px;
+  background: var(--rose);
+  border-radius: 6px;
 }
 .portal-mfa-manual p {
-  margin: 7px 0;
-  color: var(--encre-claire);
-  line-height: 1.5;
+  margin: 4px 0 8px;
 }
 .portal-mfa-manual code {
+  font-size: 16px;
+  font-weight: 700;
   overflow-wrap: anywhere;
-  font-size: 13px;
 }
 .portal-mfa-enrollment form {
   display: grid;
   gap: 10px;
-  width: 100%;
+}
+.portal-mfa-enrollment label {
+  font-weight: 700;
 }
 .portal-mfa-enrollment input {
+  width: 100%;
+  height: 70px;
   box-sizing: border-box;
-  width: 100%;
-  padding: 12px;
+  padding: 0 16px;
   border: 1px solid var(--trait-champ);
-  border-radius: 10px;
-  font: inherit;
-  font-size: 20px;
-  letter-spacing: 0.2em;
-  text-align: center;
+  border-radius: 4px;
+  font: 800 44px/1 var(--police-titre);
+  letter-spacing: 0.12em;
 }
-.portal-mfa-enrollment button,
-.portal-mfa-continue {
-  min-height: 46px;
+.portal-mfa-card button {
   display: inline-flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  width: 100%;
-  margin-top: 8px;
+  min-height: 54px;
+  padding: 0 22px;
+  font-size: 17px;
 }
 .portal-mfa-codes {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 14px;
-  width: 100%;
-  padding: 16px 16px 16px 38px;
-  box-sizing: border-box;
-  border: 1px solid var(--trait);
-  border-radius: 12px;
-  background: var(--fond);
-  font-family: ui-monospace, monospace;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+}
+.portal-mfa-codes li {
+  padding: 14px;
+  background: var(--rose-pale);
+  font-size: 18px;
+  font-weight: 700;
 }
 .portal-mfa-success {
   display: flex;
-  align-items: center;
   gap: 8px;
-  margin: 20px 0;
-  color: var(--encre);
+  margin-bottom: 14px;
   font-weight: 700;
 }
+.portal-mfa-continue {
+  margin-left: 10px;
+}
 .portal-mfa-error {
-  color: #a22e2e;
+  margin: 0;
+  color: var(--rouge-fonce);
+  font-weight: 700;
 }
-.portal-mfa-loading,
-.portal-mfa-footnote {
-  margin-top: 22px;
-  color: var(--encre-claire);
-  font-size: 13px;
-}
-@media (max-width: 480px) {
-  .portal-mfa-card {
-    padding: 24px 19px;
+@media (max-width: 680px) {
+  .portal-mfa-enrollment {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .portal-mfa-qr {
+    grid-row: auto;
+  }
+  .portal-mfa-continue {
+    margin: 10px 0 0;
   }
 }
 </style>
