@@ -1038,7 +1038,7 @@
   font-size: 16px !important;
   border: 0;
   border-bottom: 1px solid var(--trait);
-  background: none;
+  background: none !important;
   text-align: left;
   text-transform: none;
   letter-spacing: 0;
@@ -1338,6 +1338,10 @@
   }
   .lots-tete {
     padding: 26px 20px;
+  }
+  .lots-equipe {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    max-height: 330px;
   }
   .crm-stage .amx-main .lots-tete form {
     padding: 18px;
