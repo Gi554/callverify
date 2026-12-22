@@ -442,7 +442,7 @@ onBeforeUnmount(() => {
         </button>
         <button
           v-if="['setter', 'administrator'].includes(role) && !listView && !session"
-          class="primary prospects-import"
+          class="primary bouton-appel prospects-import"
           :disabled="starting || restoring || (!busy && !total && !resumeAvailable)"
           @click="startSession"
         >

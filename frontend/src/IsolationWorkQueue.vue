@@ -590,7 +590,7 @@ onBeforeUnmount(() => {
         </button>
         <button
           v-if="['setter', 'administrator'].includes(role) && !session"
-          class="primary"
+          class="primary bouton-appel"
           :disabled="actionBusy || starting || !!activity"
           @click="startSession"
         >
@@ -833,7 +833,11 @@ onBeforeUnmount(() => {
               >
                 {{ row.callback_due ? 'Rappel en retard' : 'Prochain rappel' }} ·
                 {{
-                  new Date(row.callback_at).toLocaleString('fr-CA', { timeZone: 'America/Toronto' })
+                  new Date(row.callback_at).toLocaleString('fr-CA', {
+                    timeZone: 'America/Toronto',
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })
                 }}
               </p>
               <footer class="isolation-card-footer">
