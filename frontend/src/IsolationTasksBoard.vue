@@ -385,7 +385,7 @@ onBeforeUnmount(() => {
   background: #f7f8fb;
   min-height: calc(100dvh - 78px);
   color: #303747;
-  font-family: Inter, 'Segoe UI', sans-serif;
+  font-family: var(--police-texte);
 }
 .tasks-heading {
   display: flex;
@@ -955,7 +955,7 @@ onBeforeUnmount(() => {
   margin: 0 0 8px;
 }
 .task-detail {
-  font-family: Inter, 'Segoe UI', sans-serif;
+  font-family: var(--police-texte);
   color: #7789a4;
 }
 .task-detail-status {

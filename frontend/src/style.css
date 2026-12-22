@@ -1,6 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap');
 :root {
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--police-texte);
   color: #2c2e25;
   background: #f6f5ed;
   font-synthesis: none;
@@ -62,7 +61,7 @@ p {
 h1,
 h2,
 .brand {
-  font-family: Manrope, sans-serif;
+  font-family: var(--police-texte);
 }
 h1 {
   font-size: 29px;
@@ -516,7 +515,7 @@ label textarea {
 }
 .kpi-card > strong {
   display: block;
-  font-family: Manrope, sans-serif;
+  font-family: var(--police-texte);
   font-weight: 750;
   font-size: 31px;
   letter-spacing: -1.2px;
@@ -737,7 +736,7 @@ label textarea {
   gap: 10px;
 }
 .quality-title > strong {
-  font-family: Manrope, sans-serif;
+  font-family: var(--police-texte);
   font-size: 34px;
   letter-spacing: -1.5px;
   font-weight: 750;
@@ -809,7 +808,7 @@ label textarea {
 }
 .budget-body > strong {
   display: block;
-  font-family: Manrope, sans-serif;
+  font-family: var(--police-texte);
   font-size: 28px;
   letter-spacing: -1px;
   margin-top: 8px;
@@ -1316,7 +1315,7 @@ td.strong {
   }
   .login-top:before {
     content: 'Orvia.';
-    font-family: Manrope, sans-serif;
+    font-family: var(--police-texte);
     font-weight: 800;
     font-size: 22px;
     color: #9a9e67;

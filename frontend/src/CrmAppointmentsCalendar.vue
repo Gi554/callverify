@@ -809,7 +809,7 @@ onBeforeUnmount(() => {
   padding: 28px;
   background: #f5f5f8;
   min-height: calc(100dvh - 78px);
-  font-family: Inter, 'Segoe UI', sans-serif;
+  font-family: var(--police-texte);
   box-sizing: border-box;
 }
 .calendar-heading {

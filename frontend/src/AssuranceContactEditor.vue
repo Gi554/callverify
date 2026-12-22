@@ -1191,7 +1191,7 @@ onBeforeUnmount(() => {
   min-height: 0;
   height: 100%;
   color: #30445e;
-  font-family: Inter, 'Segoe UI', sans-serif;
+  font-family: var(--police-texte);
 }
 .drawer-tabs {
   display: flex;
@@ -1370,8 +1370,7 @@ onBeforeUnmount(() => {
   padding: 11px 12px;
   font:
     13px Inter,
-    'Segoe UI',
-    sans-serif;
+    var(--police-texte);
   color: #3b5270;
   box-shadow: none;
   min-height: 42px;

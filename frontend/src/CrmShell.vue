@@ -402,7 +402,7 @@ function navigate(id: string) {
   background: #f3f6fa;
   min-height: 100vh;
   color: var(--crm-ink);
-  font-family: Inter, 'Segoe UI', sans-serif;
+  font-family: var(--police-texte);
 }
 .crm-connected {
   display: grid;
@@ -510,9 +510,7 @@ function navigate(id: string) {
   text-align: left;
   padding: 13px 14px;
   border-radius: 9px;
-  font:
-    500 13px 'Segoe UI',
-    sans-serif;
+  font: 500 13px var(--police-texte);
   cursor: pointer;
   line-height: 1.3;
 }
