@@ -9,9 +9,6 @@ import {
   PauseCircle,
   PlayCircle,
   RefreshCw,
-  Users,
-  CalendarCheck,
-  Target,
 } from 'lucide-vue-next';
 import SidePanel from './SidePanel.vue';
 import { loadQuotas, type AdvisorQuota } from './advisor-quota';
@@ -182,14 +179,10 @@ onMounted(() =>
 <template>
   <section class="assignments" :class="{ 'setter-advisors': role !== 'administrator' }">
     <template v-if="role !== 'administrator'">
-      <header class="advisors-heading">
-        <div>
-          <span class="advisors-eyebrow">MON ÉQUIPE · ASSURANCE</span>
-          <h1>Mes conseillers<span>.</span></h1>
-          <p>Les conseillers avec lesquels vous pouvez réserver vos rendez-vous.</p>
-        </div>
+      <header class="page-tete">
+        <h1>Mes conseillers</h1>
         <button
-          class="secondary"
+          class="lien"
           :disabled="busy"
           @click="
             run(async () => {
@@ -201,66 +194,25 @@ onMounted(() =>
           <RefreshCw :size="16" />Actualiser
         </button>
       </header>
-      <div class="advisor-discovery">
-        <div class="discovery-copy">
-          <span class="discovery-mark"><Users :size="25" /></span>
-          <div>
-            <h2>Votre équipe, vos prochains rendez-vous.</h2>
-            <p>Retrouvez vos conseillers et préparez la suite de chaque échange.</p>
-          </div>
-          <span class="discovery-decoration" aria-hidden="true"
-            ><CalendarCheck :size="38" /><span
-              >Le prochain échange<br />commence avec votre équipe.</span
-            ></span
-          >
-        </div>
-        <form class="advisor-search" @submit.prevent="filter()">
-          <label class="advisor-name-filter"
-            ><span>Nom du conseiller</span
-            ><input
-              v-model="search"
-              aria-label="Rechercher un conseiller"
-              placeholder="Tous vos conseillers"
-          /></label>
-          <label class="advisor-state-filter"
-            ><span>Association</span
-            ><select
-              v-model="state"
-              aria-label="Filtrer les conseillers par association"
-              @change="filter()"
-            >
-              <option value="">Toutes les associations</option>
-              <option value="true">Actives</option>
-              <option value="false">Suspendues</option>
-            </select></label
-          >
-          <div class="advisor-search-context">
-            <span>Décompte de l’objectif</span><strong>Rendez-vous tenus uniquement</strong>
-          </div>
-          <button class="advisor-search-submit" :disabled="busy" aria-label="Rechercher">
-            <Search :size="23" />
-          </button>
-        </form>
-      </div>
-      <header class="advisor-list-heading">
-        <div>
-          <h2>
-            Vos conseillers <span>{{ busy ? '…' : count }}</span>
-          </h2>
-          <p>Les conseillers avec lesquels vous pouvez réserver vos rendez-vous.</p>
-        </div>
-        <button
-          v-if="search || state"
-          class="secondary"
-          :disabled="busy"
-          @click="
-            search = '';
-            filter('');
-          "
+      <p>
+        Les conseillers avec lesquels vous pouvez réserver. Seuls les rendez-vous tenus comptent
+        dans leur objectif.
+      </p>
+      <form class="folder-search" @submit.prevent="filter()">
+        <input
+          v-model="search"
+          aria-label="Rechercher un conseiller"
+          placeholder="Nom du conseiller"
+        /><select
+          v-model="state"
+          aria-label="Filtrer les conseillers par association"
+          @change="filter()"
         >
-          Tout afficher<ArrowRight :size="15" />
-        </button>
-      </header>
+          <option value="">Toutes les associations</option>
+          <option value="true">Actives</option>
+          <option value="false">Suspendues</option></select
+        ><button class="secondary" :disabled="busy">Rechercher</button>
+      </form>
     </template>
     <p v-if="error" role="alert" class="assignments-error">{{ error }}</p>
     <p v-if="message" role="status" class="assignments-message">{{ message }}</p>
@@ -306,93 +258,45 @@ onMounted(() =>
         associations actives. Suspendre une association conserve les rendez-vous déjà pris.
       </p>
     </template>
-    <div v-if="role !== 'administrator'" class="advisor-grid" :aria-busy="busy">
-      <article
-        v-for="row in rows"
-        :key="row.id"
-        class="advisor-card"
-        :class="{ 'advisor-card-suspended': !row.active }"
-      >
-        <header>
-          <span class="advisor-monogram">{{ initials(row.advisor.name) }}</span>
-          <div class="advisor-identity">
-            <h2>{{ row.advisor.name }}</h2>
-            <p class="advisor-speciality">Conseiller en sécurité financière</p>
-          </div>
-        </header>
-        <div class="advisor-tags">
-          <span :class="['state', row.active ? 'active' : 'suspended']">{{
-            row.active ? 'Association active' : 'Association suspendue'
-          }}</span>
-        </div>
-        <div class="advisor-quota">
-          <span class="quota-caption"><Target :size="16" />Objectif du conseiller</span>
-          <p v-if="quotaLoading">Chargement de l’objectif…</p>
-          <p v-else-if="quotaError">Objectif indisponible</p>
-          <template v-else-if="quotas.get(row.advisor.id)?.quota != null">
-            <div class="quota-figure">
-              <strong>{{ quotas.get(row.advisor.id)?.remaining }}</strong
-              ><span>{{ ' ' }}restant(s) sur {{ quotas.get(row.advisor.id)?.quota }}</span>
-            </div>
-            <progress
-              :value="
-                Math.min(
-                  quotas.get(row.advisor.id)?.attended || 0,
-                  quotas.get(row.advisor.id)?.quota || 0,
-                )
-              "
-              :max="quotas.get(row.advisor.id)?.quota || 1"
-              :aria-label="'Progression de l’objectif de ' + row.advisor.name"
-            ></progress>
-            <small>{{ quotas.get(row.advisor.id)?.attended }} rendez-vous tenu(s) au total</small>
-          </template>
-          <div v-else class="quota-undefined">
-            <span class="quota-empty-icon"><Target :size="24" /></span>
-            <div>
-              <strong>À votre rythme</strong><span>Aucun objectif défini pour ce conseiller.</span>
-            </div>
-          </div>
-        </div>
+    <div v-if="role !== 'administrator'" class="dossiers conseillers" :aria-busy="busy">
+      <article v-for="row in rows" :key="row.id" :class="{ inactif: !row.active }">
+        <span>{{ row.active ? 'Association active' : 'Association suspendue' }}</span>
+        <strong>{{ row.advisor.name }}</strong>
+        <span v-if="quotaLoading">Chargement de l’objectif…</span>
+        <span v-else-if="quotaError">Objectif indisponible</span>
+        <template v-else-if="quotas.get(row.advisor.id)?.quota != null"
+          ><b>{{ quotas.get(row.advisor.id)?.remaining }}</b
+          ><span
+            >restant(s) sur {{ quotas.get(row.advisor.id)?.quota }}<br />{{
+              quotas.get(row.advisor.id)?.attended
+            }}
+            rendez-vous tenu(s)</span
+          ></template
+        >
+        <span v-else>Aucun objectif défini pour ce conseiller.</span>
         <footer>
-          <a
+          <button :disabled="!row.active || busy" @click="emit('navigate', 'contacts')">
+            Préparer un rendez-vous</button
+          ><a
             v-if="row.active && row.booking_url"
             :href="row.booking_url"
             target="_blank"
             rel="noopener noreferrer"
             >Ouvrir la réservation</a
           >
-          <span class="advisor-booking-hint"
-            ><CalendarCheck :size="16" />Depuis une fiche prospect</span
-          ><button
-            class="advisor-book"
-            :disabled="!row.active || busy"
-            @click="emit('navigate', 'contacts')"
-          >
-            Préparer un rendez-vous<ArrowRight :size="15" />
-          </button>
         </footer>
       </article>
-      <div v-if="!rows.length" class="advisors-empty">
-        <Users :size="35" />
-        <h2>
-          {{
-            busy
-              ? 'Chargement des conseillers…'
-              : search
-                ? 'Aucun conseiller trouvé'
-                : 'Votre équipe se prépare'
-          }}
-        </h2>
-        <p>
-          {{
-            search
-              ? 'Essayez un autre nom.'
+      <p v-if="!rows.length">
+        {{
+          busy
+            ? 'Chargement des conseillers…'
+            : search
+              ? 'Aucun conseiller ne porte ce nom.'
               : 'Les conseillers associés à votre compte apparaîtront ici.'
-          }}
-        </p>
-      </div>
+        }}
+      </p>
     </div>
-    <div v-else class="table-scroll">
+    <div v-else class="lignes">
       <table class="assignments-table">
         <thead>
           <tr>
@@ -407,14 +311,14 @@ onMounted(() =>
           <tr v-for="row in rows" :key="row.id" :class="{ inactive: !row.active }">
             <td v-if="role === 'administrator'">
               <span class="person"
-                ><span class="avatar">{{ initials(row.setter.name) }}</span
+                ><span class="pastille">{{ initials(row.setter.name) }}</span
                 >{{ row.setter.name }}</span
               >
             </td>
             <td data-label="Conseiller">
               <span class="person"
                 ><ArrowRight v-if="role === 'administrator'" class="link-arrow" :size="15" /><span
-                  class="avatar advisor"
+                  class="pastille"
                   >{{ initials(row.advisor.name) }}</span
                 >{{ row.advisor.name }}</span
               >
@@ -423,7 +327,7 @@ onMounted(() =>
               <span
                 v-if="quotas.get(row.advisor.id)?.quota != null"
                 :class="['quota', { done: !quotas.get(row.advisor.id)?.remaining }]"
-                >{{ quotas.get(row.advisor.id)?.remaining }} restant(s) sur
+                ><b>{{ quotas.get(row.advisor.id)?.remaining }}</b> restant(s) sur
                 {{ quotas.get(row.advisor.id)?.quota }}</span
               ><span v-else class="quota unset">Non défini</span>
             </td>
@@ -590,617 +494,3 @@ onMounted(() =>
     </SidePanel>
   </section>
 </template>
-
-<style scoped>
-.quota {
-  font-weight: 600;
-  color: #054f31;
-}
-.quota.done {
-  color: #b54708;
-}
-.quota.unset {
-  font-weight: 400;
-  color: var(--encre-claire);
-}
-.assignments {
-  display: grid;
-  gap: 14px;
-}
-.assignments-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-.assignments-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1 1 260px;
-  padding: 0 12px;
-  border: 1px solid var(--trait);
-  border-radius: 10px;
-  background: white;
-  color: var(--encre-claire);
-}
-.assignments-search input {
-  flex: 1;
-  border: 0;
-  padding: 10px 0;
-  background: none;
-  outline: none;
-}
-.assignments-states {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--fond-fonce);
-}
-.assignments-states button {
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--encre-claire);
-  padding: 8px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.assignments-states button.is-active {
-  background: white;
-  color: var(--encre);
-  box-shadow: 0 1px 4px #1f2f4518;
-}
-.assignments-new,
-.row-actions button,
-.picker-search button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.assignments-hint {
-  margin: 0;
-  color: var(--encre-claire);
-  font-size: 13px;
-}
-.assignments-error {
-  color: #b42318;
-}
-.assignments-message {
-  color: #23784a;
-}
-.person {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 600;
-  color: var(--encre);
-}
-.avatar {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--rose-pale);
-  color: var(--encre);
-  font-size: 11px;
-  font-weight: 700;
-}
-.avatar.advisor {
-  background: var(--fond-fonce);
-  color: var(--encre);
-}
-.link-arrow {
-  color: var(--encre-claire);
-}
-.state {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 99px;
-  font-size: 12px;
-  font-weight: 600;
-}
-.state.active {
-  background: #e3f4ea;
-  color: #23784a;
-}
-.state.suspended {
-  background: var(--fond-fonce);
-  color: var(--encre-claire);
-}
-tr.inactive .person {
-  color: var(--encre-claire);
-}
-.row-actions {
-  text-align: right;
-  white-space: nowrap;
-}
-.row-actions button + button {
-  margin-left: 8px;
-}
-.empty {
-  color: var(--encre-claire);
-  text-align: center;
-}
-.assignments-pages,
-.picker-pages {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--encre-claire);
-  font-size: 12px;
-}
-.assignments-pages span {
-  margin-right: auto;
-}
-.assignment-create {
-  display: grid;
-  gap: 18px;
-}
-.assignment-create fieldset {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 14px;
-  border: 1px solid var(--trait);
-  border-radius: 12px;
-}
-.assignment-create legend {
-  padding: 0 6px;
-  font-weight: 600;
-}
-.picker-search {
-  display: flex;
-  gap: 8px;
-}
-.picker-search input {
-  flex: 1;
-}
-.assignment-create select {
-  padding: 10px;
-  border: 1px solid var(--trait);
-  border-radius: 10px;
-  background: white;
-}
-.history {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.history li {
-  display: grid;
-  gap: 2px;
-  padding: 10px 12px;
-  border-left: 3px solid var(--encre);
-  border-radius: 6px;
-  background: var(--fond);
-}
-.history small {
-  color: var(--encre-claire);
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
-
-.setter-advisors {
-  padding: 32px;
-  gap: 28px;
-  color: var(--encre);
-}
-.advisors-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-.advisors-eyebrow {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: var(--encre-claire);
-}
-.advisors-heading h1 {
-  font-size: 32px;
-  font-weight: 750;
-  letter-spacing: -1px;
-  margin: 8px 0;
-  color: var(--encre);
-}
-.advisors-heading h1 span {
-  color: var(--encre);
-}
-.advisors-heading p {
-  display: none;
-}
-.advisors-heading button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 0;
-  background: var(--fond-fonce);
-  border-radius: 14px;
-  color: var(--encre-claire);
-}
-.advisor-discovery {
-  background: var(--rose-pale);
-  border-radius: 26px;
-  padding: 28px 26px 0;
-  margin-bottom: 24px;
-}
-.discovery-copy {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 0 4px 30px;
-}
-.discovery-mark {
-  width: 46px;
-  height: 46px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 16px;
-  background: var(--rose-pale);
-  color: var(--encre-claire);
-}
-.discovery-copy h2 {
-  margin: 0 0 6px;
-  font-size: 18px;
-  font-weight: 650;
-}
-.discovery-copy p {
-  margin: 0;
-  font-size: 13px;
-  color: var(--encre-claire);
-}
-.advisor-search {
-  display: grid;
-  grid-template-columns: minmax(140px, 1.2fr) minmax(150px, 1fr) minmax(180px, 1fr) 66px;
-  align-items: center;
-  gap: 20px;
-  background: #ffffffef;
-  border: 1px solid var(--trait);
-  padding: 20px 24px;
-  border-radius: 20px;
-  box-shadow: 0 16px 34px #5c6e9410;
-  transform: translateY(24px);
-  margin-top: -24px;
-}
-.advisor-search label,
-.advisor-search-context {
-  display: grid;
-  gap: 7px;
-  min-width: 0;
-}
-.advisor-search label > span,
-.advisor-search-context > span {
-  font-size: 11px;
-  color: var(--encre-claire);
-}
-.setter-advisors .advisor-search input,
-.setter-advisors .advisor-search select {
-  padding: 0;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: transparent;
-  min-width: 0;
-  width: 100%;
-  color: var(--encre-claire);
-  font-size: 13px;
-  height: 25px;
-}
-.advisor-state-filter,
-.advisor-search-context {
-  border-left: 1px solid var(--trait);
-  padding-left: 20px;
-}
-.advisor-search-context strong {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--encre-claire);
-}
-.setter-advisors .advisor-search-submit {
-  height: 64px;
-  width: 64px;
-  border-radius: 20px;
-  border: 0;
-  background: var(--rose-pale);
-  display: grid;
-  place-items: center;
-  color: var(--encre-claire);
-  cursor: pointer;
-}
-.advisor-list-heading {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 8px;
-}
-.advisor-list-heading h2 {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 7px;
-  font-size: 24px;
-  letter-spacing: -0.7px;
-}
-.advisor-list-heading h2 span {
-  font-size: 11px;
-  letter-spacing: 0;
-  border-radius: 20px;
-  padding: 4px 9px;
-  background: var(--fond-fonce);
-  color: var(--encre-claire);
-}
-.advisor-list-heading p {
-  margin: 0;
-  font-size: 12px;
-  color: var(--encre-claire);
-}
-.advisor-list-heading button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 0;
-  border-radius: 30px;
-  background: var(--fond-fonce);
-}
-.advisor-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
-  align-items: stretch;
-}
-.advisor-card {
-  display: flex;
-  flex-direction: column;
-  background: var(--rose-pale);
-  border: 1px solid #fff;
-  border-radius: 24px;
-  padding: 24px;
-  min-width: 0;
-  box-shadow: 0 10px 32px #67779108;
-}
-.advisor-card header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.advisor-monogram {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 4px solid white;
-  box-shadow: 0 2px 9px #7482a120;
-  background: var(--rose-pale);
-  color: var(--encre-claire);
-  font-size: 13px;
-  font-weight: 700;
-}
-.advisor-card:nth-child(3n + 2) .advisor-monogram {
-  background: var(--fond-fonce);
-  color: var(--encre-claire);
-}
-.advisor-card:nth-child(3n + 3) .advisor-monogram {
-  background: #e3f0ea;
-  color: #779a8a;
-}
-.advisor-identity {
-  min-width: 0;
-}
-.advisor-identity h2 {
-  font-size: 16px;
-  margin: 0 0 5px;
-  overflow-wrap: anywhere;
-  font-weight: 700;
-  color: var(--encre-claire);
-}
-.advisor-speciality {
-  font-size: 11px;
-  color: var(--encre-claire);
-  margin: 0;
-  line-height: 1.5;
-}
-.advisor-tags {
-  margin: 18px 0 22px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.advisor-card .state {
-  font-size: 10px;
-  padding: 5px 10px;
-  font-weight: 500;
-}
-.advisor-card .state.active {
-  background: #e8f2ec;
-  color: #52856c;
-}
-.advisor-quota {
-  background: var(--fond);
-  padding: 18px;
-  border-radius: 17px;
-  flex: 1;
-  min-height: 155px;
-}
-.quota-caption {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 11px;
-  color: var(--encre-claire);
-}
-.quota-figure {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 7px;
-  margin: 15px 0 12px;
-}
-.quota-figure strong {
-  font-size: 29px;
-  letter-spacing: -1px;
-  color: var(--encre-claire);
-}
-.quota-figure span,
-.advisor-quota small {
-  font-size: 11px;
-  color: var(--encre-claire);
-}
-.advisor-quota progress {
-  display: block;
-  width: 100%;
-  height: 5px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--fond-fonce);
-  accent-color: var(--trait-champ);
-  margin-bottom: 12px;
-}
-.advisor-quota progress::-webkit-progress-bar {
-  background: var(--fond-fonce);
-  border-radius: 10px;
-}
-.advisor-quota progress::-webkit-progress-value {
-  background: var(--trait-champ);
-  border-radius: 10px;
-}
-.quota-undefined {
-  font-size: 14px;
-  margin: 24px 0 0;
-  color: var(--encre-claire);
-}
-.quota-undefined span {
-  display: block;
-  margin-top: 9px;
-  line-height: 1.6;
-  color: var(--encre-claire);
-  font-size: 11px;
-}
-.advisor-card footer {
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-  margin-top: 22px;
-}
-.advisor-booking-hint {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--encre-claire);
-  font-size: 11px;
-}
-.setter-advisors .advisor-book {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 14px 12px;
-  background: var(--encre);
-  border: 0;
-  border-radius: 30px;
-  color: white;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    transform 0.15s;
-}
-.setter-advisors .advisor-book:hover:not(:disabled) {
-  background: var(--encre);
-  transform: translateY(-1px);
-}
-.setter-advisors button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.setter-advisors button:focus-visible,
-.setter-advisors input:focus-visible,
-.setter-advisors select:focus-visible {
-  outline: 3px solid var(--encre);
-  outline-offset: 4px;
-}
-.advisors-empty {
-  grid-column: 1/-1;
-  text-align: center;
-  background: #fff;
-  padding: 55px 20px;
-  border-radius: 24px;
-  color: var(--encre-claire);
-}
-.advisors-empty h2 {
-  font-size: 19px;
-  color: var(--encre-claire);
-}
-.setter-advisors .assignments-pages {
-  flex-wrap: wrap;
-  font-size: 11px;
-  color: var(--encre-claire);
-}
-@media (max-width: 1150px) {
-  .advisor-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .advisor-search {
-    grid-template-columns: minmax(140px, 1fr) minmax(140px, 1fr) 64px;
-  }
-  .advisor-search-context {
-    display: none;
-  }
-}
-@media (max-width: 720px) {
-  .setter-advisors {
-    padding: 18px;
-    gap: 22px;
-  }
-  .advisor-grid {
-    grid-template-columns: 1fr;
-  }
-  .advisor-discovery {
-    padding: 22px 16px 0;
-  }
-  .advisor-search {
-    padding: 16px;
-    grid-template-columns: minmax(0, 1fr) 50px;
-    gap: 16px;
-  }
-  .advisor-name-filter {
-    grid-column: 1/-1;
-  }
-  .advisor-state-filter {
-    border: 0;
-    padding: 0;
-  }
-  .setter-advisors .advisor-search-submit {
-    width: 50px;
-    height: 50px;
-    border-radius: 16px;
-  }
-  .advisors-heading h1 {
-    font-size: 28px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .setter-advisors .advisor-book {
-    transition: none;
-  }
-}
-</style>

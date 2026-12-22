@@ -207,7 +207,7 @@ test('setter only sees the advisors available for booking', async () => {
     assert.doesNotMatch(text(f.root), /lot dédié/)
     // Only the quota board, readable by every Assurance member, comes from the portal.
     assert.deepEqual(f.portal, [['assurance/advisor-quotas/', undefined]])
-    assert.match(text(f.root), /7 restant\(s\) sur\s+10/)
+    assert.match(text(f.root), /7\s*restant\(s\) sur\s+10/)
     button(f, 'Préparer un rendez-vous').props.onClick()
     assert.deepEqual(f.navigations, ['contacts'])
     const filter = all(f.root).find((n) => n.tag === 'select')
