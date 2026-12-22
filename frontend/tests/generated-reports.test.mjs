@@ -114,12 +114,10 @@ test('manual report retries reuse their request ID and show queued rather than a
   const f = fixture()
   try {
     await flush()
-    button(f, 'Nouveau rapport').props.onClick()
-    await flush()
     const form = all(f.root).find(
       (n) =>
         n.tag === 'form' &&
-        all(n).some((x) => x.tag === 'button' && text(x) === 'Générer PDF et Excel'),
+        all(n).some((x) => x.tag === 'button' && text(x) === 'Créer en PDF et Excel'),
     )
     await form.props.onSubmit({ preventDefault() {} })
     await flush()
@@ -128,6 +126,9 @@ test('manual report retries reuse their request ID and show queued rather than a
     await flush()
     assert.equal(f.writes.length, 2)
     assert.equal(f.writes[0].body.request_id, f.writes[1].body.request_id)
+    await form.props.onSubmit({ preventDefault() {} })
+    await flush()
+    assert.notEqual(f.writes[2].body.request_id, f.writes[1].body.request_id)
     assert.match(text(f.root), /après génération/)
     assert.equal(button(f, 'PDF'), undefined)
   } finally {
