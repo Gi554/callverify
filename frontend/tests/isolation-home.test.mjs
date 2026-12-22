@@ -18,6 +18,16 @@ const url = (code) =>
 const display = await import(
   url(readFileSync(new URL('../src/isolation-visit-display.ts', import.meta.url), 'utf8'))
 )
+const jour = (name) => readFileSync(new URL(`../src/${name}.ts`, import.meta.url), 'utf8')
+const grille = url(
+  jour('calendar-grid').replace("'./booking-time'", JSON.stringify(url(jour('booking-time')))),
+)
+const agendaJour = url(
+  readFileSync(new URL('../src/agenda-jour.ts', import.meta.url), 'utf8').replace(
+    "'./calendar-grid'",
+    JSON.stringify(grille),
+  ),
+)
 let code = compileScript(
   parse(readFileSync(new URL('../src/IsolationClientHome.vue', import.meta.url), 'utf8'))
     .descriptor,
@@ -25,6 +35,8 @@ let code = compileScript(
 ).content
 code = code
   .replace(/from ['"]vue['"]/g, `from '${vue}'`)
+  .replace("'./agenda-jour'", JSON.stringify(agendaJour))
+  .replace("'./isolation-visit-display'", JSON.stringify(url(jour('isolation-visit-display'))))
   .replace(/import \{([^}]+)\} from 'lucide-vue-next'/g, (_, names) =>
     names
       .split(',')
@@ -33,11 +45,13 @@ code = code
       .join(';'),
   )
   .replace(/import (\w+) from ['"]\.\/[^'"]+\.vue['"]/g, (_, name) =>
-    name === 'IsolationVisitCard'
-      ? `const ${name}={props:['visit'],emits:['open'],setup(p,{emit}){return()=>h('button',{onClick:()=>emit('open')},p.visit.prospect.name)}}`
-      : `const ${name}={render:()=>null}`,
+    name === 'CarnetFiches'
+      ? "const CarnetFiches={props:['rows','selected'],emits:['select','back'],setup(p,{slots,emit}){return()=>stubH('div',{},[slots.head?.(),...p.rows.map((r)=>stubH('button',{onClick:()=>emit('select',r.id)},[r.time,r.name,r.detail].filter(Boolean).join(' '))),slots.foot?.(),p.selected==null?null:slots.default?.()])}}"
+      : name === 'IsolationVisits'
+        ? `const ${name}={props:['visitId','role'],setup(p){globalThis.openedVisit=p;return()=>null}}`
+        : `const ${name}={render:()=>null}`,
   )
-const component = (await import(url(`import {h} from '${vue}';` + code))).default
+const component = (await import(url(`import {h as stubH} from '${vue}';` + code))).default
 const renderer = createRenderer({
   createElement: (tag) => ({
     tag,
@@ -83,50 +97,63 @@ async function flush() {
   }
 }
 
-test('home reads scoped live counters, navigates and opens the exact upcoming visit', async () => {
+const words = (node) =>
+  all(node)
+    .map((n) => n.text || '')
+    .join(' ')
+test('home lists today first, then expected results, and opens the exact visit', async () => {
   const paths = [],
-    opened = [],
     navigated = [],
-    root = { children: [] }
+    root = { children: [] },
+    start = new Date(),
+    visit = (id, name, starts, extra = {}) => ({
+      id,
+      status: 'scheduled',
+      prospect: { name },
+      starts_at: starts.toISOString(),
+      ends_at: new Date(+starts + 3600000).toISOString(),
+      ...extra,
+    })
+  const today = visit(42, 'Jade', start),
+    due = visit(7, 'Noé', new Date(+start - 3 * 86400000), { result_due: true })
   const app = renderer.createApp(component, {
-    summary: { upcoming: 20, results_due: 3, reported: 7, prospects: 25 },
+    summary: { missing_updates: 1 },
     username: 'Test',
+    portal: async () => ({}),
     request: async (path) => {
       paths.push(path)
-      return path.startsWith('visits/')
-        ? { results: [{ id: 42, prospect: { name: 'Jade' } }] }
-        : { count: 4 }
+      if (path.startsWith('client-follow-ups/')) return { count: 4 }
+      if (path.includes('result_due=true')) return { results: [due] }
+      return { results: [today] }
     },
-    onOpen: (id) => opened.push(id),
     onNavigate: (id) => navigated.push(id),
   })
   app.mount(root)
   try {
     await flush()
-    assert.deepEqual(paths, ['visits/?period=upcoming&page_size=3', 'client-follow-ups/?page=1'])
-    const text = all(root)
-      .map((n) => n.text || '')
-      .join(' ')
-    assert.match(text, /20/)
-    assert.match(text, /4 relance/)
-    all(root)
-      .find((n) => n.tag === 'button' && n.text === 'Jade')
-      .props.onClick()
-    assert.deepEqual(opened, [42])
-    const button = all(root).find(
-      (n) => n.tag === 'button' && all(n).some((x) => x.text === 'Rendez-vous à venir'),
-    )
-    button.props.onClick()
-    assert.deepEqual(navigated, ['appointments'])
+    assert.equal(paths.length, 4)
+    assert.ok(paths.includes('visits/?result_due=true'))
+    assert.ok(paths.includes('visits/?period=upcoming&status=scheduled'))
+    assert.match(words(root), /1 visite aujourd’hui/)
+    assert.match(words(root), /Mes relances \(4\)/)
+    assert.match(words(root), /Jade.*Noé.*Résultat à compléter/)
+    const button = (label) => all(root).find((n) => n.tag === 'button' && words(n).includes(label))
+    button('Noé').props.onClick()
+    await flush()
+    assert.equal(globalThis.openedVisit.visitId, 7)
+    assert.equal(globalThis.openedVisit.role, 'client')
+    button('Résultats en retard').props.onClick()
+    assert.deepEqual(navigated, ['missing-updates'])
   } finally {
     app.unmount()
   }
 })
-test('home exposes an unavailable visits service and never invents a zero callback count', async () => {
+test('home exposes an unavailable visits service and never invents a zero count', async () => {
   const root = { children: [] }
   const app = renderer.createApp(component, {
     summary: {},
     username: 'Test',
+    portal: async () => ({}),
     request: async () => {
       throw new Error('Indisponible')
     },
@@ -135,11 +162,7 @@ test('home exposes an unavailable visits service and never invents a zero callba
   try {
     await flush()
     assert.ok(all(root).some((n) => n.props?.role === 'alert' && n.text === 'Indisponible'))
-    const text = all(root)
-      .map((n) => n.text || '')
-      .join(' ')
-    assert.match(text, /Dates et notes de rappel/)
-    assert.doesNotMatch(text, /0 relance/)
+    assert.doesNotMatch(words(root), /Mes relances \(|Aucune visite/)
   } finally {
     app.unmount()
   }
