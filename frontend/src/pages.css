@@ -452,3 +452,58 @@
   font: 800 26px/1 var(--police-titre) !important;
   text-transform: uppercase;
 }
+
+/* Chiffres et appels. */
+.crm-connected .crm-stage :is(.performance-filters, .selected-setter-heading) {
+  border-radius: 5px;
+}
+.crm-shell.crm-connected .crm-stage .calls-heading h1 span {
+  color: inherit;
+}
+.crm-connected .crm-stage .dialer-pad button {
+  height: 60px;
+  border-color: var(--trait-champ);
+  border-radius: 5px;
+  font: 800 30px/1 var(--police-titre) !important;
+}
+
+/* Une page qui porte son propre titre n’en affiche pas un second au-dessus. */
+.crm-connected .amx-main:has(.iso-page-heading) > .amx-heading {
+  display: none;
+}
+.crm-connected .crm-stage .iso-page-heading :is(.iso-eyebrow, .iso-title-dot) {
+  display: none;
+}
+.crm-connected .crm-stage .iso-page-heading p {
+  margin-top: 8px;
+  font-size: 15px;
+}
+.crm-shell.crm-connected .crm-stage .amx-workspace:has(.iso-page-heading) {
+  border: 0;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .iso-refresh svg {
+  flex: none;
+}
+@media (max-width: 720px) {
+  .crm-shell.crm-connected .crm-stage .iso-refresh {
+    padding: 0 12px;
+  }
+  .crm-shell.crm-connected .crm-stage .tasks-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    overflow: visible;
+  }
+  .crm-shell.crm-connected .crm-stage .task-column {
+    min-width: 0;
+  }
+  .crm-shell.crm-connected .crm-stage .task-column-stack {
+    max-height: none;
+    overflow: visible;
+  }
+  .crm-shell.crm-connected .crm-stage .side-panel button {
+    min-width: 0;
+    white-space: normal;
+  }
+}
