@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue';
-import { History, Search } from 'lucide-vue-next';
-import IsolationPageHeader from './IsolationPageHeader.vue';
+import { RefreshCw, Search } from 'lucide-vue-next';
 import SidePanel from './SidePanel.vue';
 import { actorNames } from './actor-names';
 const props = defineProps<{
@@ -78,15 +77,15 @@ onMounted(() => load());
 onBeforeUnmount(() => version++);
 </script>
 <template>
-  <div class="iso-page admin-journal">
-    <IsolationPageHeader
-      title="Journal d’activité"
-      subtitle="Qui a fait quoi, quand et sur quel dossier. Heure du Québec."
-      :eyebrow="'ADMINISTRATION · ' + workspace.toUpperCase()"
-      :busy="busy"
-      @refresh="load()"
-    />
-    <form class="iso-panel journal-filters" @submit.prevent="load(true)">
+  <div class="admin-journal">
+    <header class="page-tete">
+      <h1>Journal d’activité</h1>
+      <button class="lien" :disabled="busy" @click="load()">
+        <RefreshCw :size="16" />Actualiser
+      </button>
+    </header>
+    <p>Qui a fait quoi, quand et sur quel dossier. Heure du Québec.</p>
+    <form class="criteres" @submit.prevent="load(true)">
       <label>Du<input v-model="from" type="date" required :disabled="busy" /></label
       ><label>Au<input v-model="to" type="date" required :disabled="busy" /></label>
       <label
@@ -116,30 +115,27 @@ onBeforeUnmount(() => version++);
       <button class="primary" :disabled="busy"><Search :size="16" />Rechercher</button>
     </form>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <section v-if="data" class="iso-panel">
-      <header class="iso-panel-heading">
-        <div>
-          <h2><History :size="19" />Historique de cet espace</h2>
-          <p>{{ data.count }} événement(s) · consultation seule</p>
-        </div>
-      </header>
-      <div class="journal-table">
+    <section v-if="data">
+      <h2>{{ data.count }} événement(s)</h2>
+      <div class="lignes">
         <table>
           <thead>
             <tr>
-              <th>Date au Québec</th>
               <th>Auteur</th>
               <th>Action</th>
+              <th>Date au Québec</th>
               <th>Référence</th>
               <th>Détails</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="row in data.results" :key="row.id">
-              <td>{{ date(row.created_at) }}</td>
-              <td>{{ actorLabel(row) }}</td>
-              <td>{{ row.action }}</td>
-              <td>{{ row.object_id || '—' }}</td>
+              <td>
+                <strong>{{ actorLabel(row) }}</strong>
+              </td>
+              <td data-label="Action">{{ row.action }}</td>
+              <td data-label="Date">{{ date(row.created_at) }}</td>
+              <td data-label="Référence">{{ row.object_id || '—' }}</td>
               <td><button class="secondary" @click="selected = row">Consulter</button></td>
             </tr>
             <tr v-if="!data.results.length">
@@ -148,7 +144,7 @@ onBeforeUnmount(() => version++);
           </tbody>
         </table>
       </div>
-      <footer class="iso-pagination">
+      <footer class="carnet-pages">
         <span>Page {{ page }}</span
         ><button class="secondary" :disabled="busy || page === 1" @click="turn(-1)">
           Précédent</button
@@ -192,61 +188,3 @@ onBeforeUnmount(() => version++);
     </SidePanel>
   </div>
 </template>
-<style scoped>
-.journal-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: end;
-}
-.journal-filters label {
-  display: grid;
-  gap: 7px;
-  flex: 1 1 160px;
-  font-size: 12px;
-}
-.journal-table {
-  overflow: auto;
-}
-.journal-table table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.journal-table th,
-.journal-table td {
-  padding: 13px;
-  text-align: left;
-  border-bottom: 1px solid var(--border, var(--trait));
-  font-size: 12px;
-}
-.journal-table th {
-  background: var(--fond);
-  color: var(--encre-claire);
-}
-.journal-comparison {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  background: var(--fond);
-  border-radius: 12px;
-  padding: 16px;
-  font-size: 12px;
-  max-width: 100%;
-}
-@media (max-width: 760px) {
-  .journal-comparison {
-    grid-template-columns: 1fr;
-  }
-  .journal-filters button {
-    width: 100%;
-  }
-  .journal-table th,
-  .journal-table td {
-    padding: 9px;
-  }
-}
-</style>
