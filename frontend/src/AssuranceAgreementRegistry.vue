@@ -1,16 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
-import {
-  Search,
-  SlidersHorizontal,
-  Download,
-  CalendarClock,
-  CalendarX,
-  CalendarOff,
-  Files,
-  Paperclip,
-  Info,
-} from 'lucide-vue-next';
+import { Search, SlidersHorizontal, Download, Files, Paperclip, Info } from 'lucide-vue-next';
 import AssuranceContactEditor from './AssuranceContactEditor.vue';
 import SidePanel from './SidePanel.vue';
 const props = defineProps<{
@@ -236,7 +226,7 @@ onMounted(() => load());
         :disabled="busy"
         @click="setDeadline('overdue')"
       >
-        <CalendarX :size="20" /><strong>{{ deadlines.overdue }}</strong
+        <strong>{{ deadlines.overdue }}</strong
         ><span>Date de fin dépassée</span>
       </button>
       <button
@@ -246,15 +236,15 @@ onMounted(() => load());
         :disabled="busy"
         @click="setDeadline('upcoming')"
       >
-        <CalendarClock :size="20" /><strong>{{ deadlines.upcoming }}</strong
+        <strong>{{ deadlines.upcoming }}</strong
         ><span>Échéance dans les {{ deadlines.horizon_days }} jours</span>
       </button>
       <div class="alert-card undated">
-        <CalendarOff :size="20" /><strong>{{ deadlines.undated }}</strong
+        <strong>{{ deadlines.undated }}</strong
         ><span>Sans date de fin</span>
       </div>
       <div v-if="statistics" class="alert-card total">
-        <Files :size="20" /><strong>{{ statistics.total }}</strong
+        <strong>{{ statistics.total }}</strong
         ><span
           >{{ statistics.by_kind.mandate }} mandat(s) ·
           {{ statistics.by_kind.contract }} contrat(s)</span
@@ -276,7 +266,7 @@ onMounted(() => load());
       </p>
       <button type="button" class="secondary" @click="clear">Réinitialiser les filtres</button>
     </div>
-    <div v-else class="table-scroll">
+    <div v-else class="lignes">
       <table class="registry-table">
         <thead>
           <tr>
@@ -394,285 +384,3 @@ onMounted(() => load());
     /></SidePanel>
   </section>
 </template>
-
-<style scoped>
-.registry {
-  display: grid;
-  gap: 16px;
-}
-.registry-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-.registry-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1 1 240px;
-  padding: 0 12px;
-  border: 1px solid var(--trait);
-  border-radius: 10px;
-  background: white;
-  color: var(--encre-claire);
-}
-.registry-search input {
-  flex: 1;
-  border: 0;
-  padding: 10px 0;
-  background: none;
-  outline: none;
-}
-.segmented {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--fond-fonce);
-}
-.segmented button {
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--encre-claire);
-  padding: 8px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.segmented button.is-active {
-  background: white;
-  color: var(--encre);
-  box-shadow: 0 1px 4px #1f2f4518;
-}
-.registry-more,
-.registry-export,
-.registry-notes summary,
-.attachments {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.registry-export {
-  margin-left: auto;
-}
-.count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 18px;
-  height: 18px;
-  border-radius: 99px;
-  background: var(--encre);
-  color: white;
-  font-size: 11px;
-}
-.registry-advanced {
-  display: grid;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--trait);
-  border-radius: 12px;
-  background: var(--fond);
-}
-.registry-advanced fieldset {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.registry-advanced label {
-  display: grid;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--encre-claire);
-}
-.registry-advanced-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-.registry-advanced-actions small {
-  margin-right: auto;
-  color: var(--encre-claire);
-}
-.registry-error {
-  color: #b42318;
-}
-.registry-alerts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-}
-.alert-card {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 2px 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--trait);
-  border-radius: 14px;
-  background: white;
-  text-align: left;
-  color: var(--encre);
-}
-button.alert-card {
-  cursor: pointer;
-}
-.alert-card svg {
-  grid-row: span 2;
-}
-.alert-card strong {
-  font-size: 24px;
-  line-height: 1.1;
-}
-.alert-card span {
-  color: var(--encre-claire);
-  font-size: 12px;
-}
-.alert-card.overdue svg {
-  color: #b42318;
-}
-.alert-card.upcoming svg {
-  color: #b4610c;
-}
-.alert-card.undated svg {
-  color: var(--encre);
-}
-.alert-card.total svg {
-  color: var(--encre);
-}
-.alert-card.overdue.is-active {
-  border-color: #f0a199;
-  background: #fff5f4;
-}
-.alert-card.upcoming.is-active {
-  border-color: #f4c38b;
-  background: #fffaf3;
-}
-.registry-states {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.registry-states li {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 99px;
-  background: var(--fond);
-  color: var(--encre-claire);
-  font-size: 12px;
-}
-.registry-states strong {
-  color: var(--encre);
-}
-.registry-empty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 36px 20px;
-  border: 1px dashed var(--trait);
-  border-radius: 14px;
-  color: var(--encre-claire);
-  text-align: center;
-}
-.registry-empty strong {
-  color: var(--encre);
-}
-.registry-empty p {
-  margin: 0;
-  max-width: 460px;
-}
-.registry-table td small {
-  display: block;
-  margin-top: 2px;
-  color: var(--encre-claire);
-}
-.reg-pill {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 99px;
-  background: var(--fond-fonce);
-  color: var(--encre-claire);
-  font-size: 12px;
-  font-weight: 600;
-}
-.reg-pill.mandate {
-  background: var(--rose-pale);
-  color: var(--encre);
-}
-.reg-pill.contract {
-  background: var(--fond-fonce);
-  color: var(--encre);
-}
-.reg-pill.state.tracking {
-  background: #e3f4ea;
-  color: #23784a;
-}
-.reg-pill.state.archived {
-  color: var(--encre-claire);
-}
-.deadline-badge {
-  display: inline-block;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: var(--fond-fonce);
-  color: var(--encre);
-  font-size: 12px;
-}
-.deadline-badge.overdue {
-  background: #fde9e5;
-  color: #8a281d;
-}
-.deadline-badge.upcoming {
-  background: #fff0d1;
-  color: #755019;
-}
-.deadline-badge.undated {
-  background: var(--fond-fonce);
-  color: var(--encre-claire);
-}
-.row-action {
-  text-align: right;
-}
-.registry-loading {
-  color: var(--encre-claire);
-  text-align: center;
-}
-.registry-pages {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--encre-claire);
-  font-size: 12px;
-}
-.registry-pages span {
-  margin-right: auto;
-}
-.registry-notes {
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: var(--fond);
-  color: var(--encre-claire);
-  font-size: 13px;
-}
-.registry-notes summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--encre);
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
-</style>
