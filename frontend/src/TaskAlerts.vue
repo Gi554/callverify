@@ -376,6 +376,13 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 6px;
 }
+@media (max-width: 760px) {
+  .alerts-panel {
+    position: fixed;
+    top: 76px;
+    right: 12px;
+  }
+}
 .alerts-banners {
   position: fixed;
   right: 20px;

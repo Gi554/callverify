@@ -129,11 +129,11 @@ test('administrator gets the setter frame with team modules and a steering block
   const html = await adminShell({ canManage: true })
   assert.match(html, /setter-shell admin-shell/)
   assert.doesNotMatch(html, /crm-sidebar/)
-  const nav = section(html, '<nav>', '</nav>')
+  const nav = section(html, '<nav ', '</nav>')
   for (const label of ['Accueil', 'Prospects', 'Rendez-vous', 'Tâches'])
     assert.match(nav, new RegExp(label))
   assert.doesNotMatch(nav, /Statistiques|Affectations|Mandats|Paramètres|Appels/)
-  const steering = section(html, 'setter-statistics', '</aside>')
+  const steering = section(html, 'class="setter-more"', 'setter-tools')
   for (const label of [
     'Pilotage',
     'Statistiques',
@@ -204,7 +204,7 @@ test('advisor gets the shared frame with only appointments and no call or search
   assert.match(html, /setter-shell advisor-shell/)
   assert.match(html, /Mes rendez-vous/)
   assert.match(html, /Assurance · Conseiller/)
-  assert.doesNotMatch(html, /setter-search|setter-phone|Appels|setter-statistics|Pilotage/)
+  assert.doesNotMatch(html, /setter-search|setter-phone|Appels|setter-more|Pilotage/)
 })
 
 test('the setter phone icon is enabled and the calls module sits in the menu', async () => {
@@ -226,7 +226,7 @@ test('the setter phone icon is enabled and the calls module sits in the menu', a
   )
   assert.match(phone, /Ouvrir le composeur d’appel/)
   assert.doesNotMatch(phone, /disabled/)
-  const nav = section(html, '<nav>', '</nav>')
+  const nav = section(html, '<nav ', '</nav>')
   assert.match(nav, /Appels/)
   assert.equal((nav.match(/Appels/g) || []).length, 1)
 })
