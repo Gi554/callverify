@@ -437,7 +437,7 @@ test('administrator retains assignment drawer and can prepare calls', async () =
     f.app.unmount()
   }
 })
-test('administrator opens the weekly lot panel; setter does not get it', async () => {
+test('administrator sees the weekly lot panel and can fold it; setter does not get it', async () => {
   const f = fixture('administrator')
   try {
     await flush()
@@ -447,13 +447,13 @@ test('administrator opens the weekly lot panel; setter does not get it', async (
     assert.ok(open)
     assert.equal(
       all(f.root).some((n) => n.props?.['data-component'] === 'IsolationLots'),
-      false,
+      true,
     )
     open.props.onClick()
     await flush()
     assert.equal(
       all(f.root).some((n) => n.props?.['data-component'] === 'IsolationLots'),
-      true,
+      false,
     )
   } finally {
     f.app.unmount()

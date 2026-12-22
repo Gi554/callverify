@@ -106,146 +106,113 @@ async function takeBack(person: Person, former = false) {
     busy.value = false;
   }
 }
+const most = computed(() => Math.max(1, Math.min(500, available.value)));
+const chosen = computed(() => people.value.find((person) => String(person.id) === setterId.value));
 onMounted(load);
 </script>
 <template>
-  <section class="lots-panel" aria-label="Lot de la semaine">
-    <h2>Lot de la semaine</h2>
-    <button class="secondary" :disabled="reading || busy" @click="load">
-      Actualiser les compteurs
-    </button>
-    <p v-if="checkedAt">Dernière lecture à {{ checkedAt }}</p>
-    <p v-if="reading" role="status">Chargement des lots…</p>
-    <p v-if="checkedAt" class="lots-help">
-      Semaine du {{ day(week) }}. Chaque setter ne voit que les prospects de son lot.
-      <strong>{{ available }}</strong> prospect(s) non attribué(s) et à traiter.
-    </p>
-    <p v-if="checkedAt && !people.length && !error" class="lots-help">
-      Aucun setter Isolation actif.
-    </p>
-    <ul v-if="people.length" class="lots-setters">
-      <li v-for="person in people" :key="person.id">
-        <span>{{ person.name }}</span>
-        <span class="lots-count"
-          >{{ assigned(person.id)?.assigned || 0 }} attribués ·
-          <strong>{{ assigned(person.id)?.callable || 0 }} appelables en nouvelle session</strong>
-          <template v-if="assigned(person.id)?.remaining != null">
-            · {{ assigned(person.id)?.remaining }} à venir dans la session </template
-          ><template v-if="assigned(person.id)?.week">
-            · lot du {{ day(assigned(person.id)?.week || null) }}</template
-          ></span
-        >
-        <button
-          class="secondary"
-          :disabled="busy || reading || !assigned(person.id)"
-          @click="takeBack(person)"
-        >
-          Reprendre
+  <section class="lots" aria-label="Lot de la semaine">
+    <div class="lots-tete">
+      <div>
+        <strong class="lots-grand">{{ checkedAt ? available : '–' }}</strong>
+        <h2>{{ available > 1 ? 'Prospects attendent' : 'Prospect attend' }} un setter</h2>
+        <p>
+          Chaque setter ne voit que les prospects de son lot.
+          <template v-if="checkedAt">Semaine du {{ day(week) }}, lu à {{ checkedAt }}.</template>
+        </p>
+        <p v-if="reading" role="status">Chargement des lots…</p>
+        <button v-else class="secondary" :disabled="busy" @click="load">
+          Actualiser les compteurs
         </button>
-      </li>
-    </ul>
-    <template v-if="orphans.length">
-      <p class="lots-help lots-orphans" role="status">
-        Des prospects restent attribués à des comptes qui ne sont plus des setters actifs. Reprenez
-        les non travaillés pour les remettre à disposition.
-      </p>
+      </div>
+      <form v-if="people.length" @submit.prevent="give">
+        <h3>Attribuer un lot</h3>
+        <div class="lots-equipe" role="group" aria-label="Setter">
+          <button
+            v-for="person in people"
+            :key="person.id"
+            type="button"
+            :class="{ choisi: setterId === String(person.id) }"
+            :aria-pressed="setterId === String(person.id)"
+            @click="setterId = String(person.id)"
+          >
+            <span class="pastille" aria-hidden="true">{{
+              (person.name || '?').slice(0, 2).toUpperCase()
+            }}</span
+            >{{ person.name }}
+          </button>
+        </div>
+        <div class="lots-nombre">
+          <label
+            >Nombre de prospects
+            <input
+              v-model.number="count"
+              type="range"
+              min="1"
+              :max="most"
+              aria-label="Nombre de prospects, curseur" /></label
+          ><input
+            v-model.number="count"
+            type="number"
+            min="1"
+            max="10000"
+            inputmode="numeric"
+            aria-label="Nombre de prospects"
+          />
+        </div>
+        <button class="primary" type="submit" :disabled="!canGive">
+          Donner {{ Math.min(count || 0, available) }} prospects à {{ chosen?.name }}
+        </button>
+        <p v-if="notice" class="lots-notice" role="status">{{ notice }}</p>
+        <p v-if="error" class="lots-error" role="alert">{{ error }}</p>
+      </form>
+      <p v-else-if="error" class="lots-error" role="alert">{{ error }}</p>
+      <p v-else-if="checkedAt">Aucun setter Isolation actif.</p>
+    </div>
+    <details v-if="people.length" class="lots-suivi">
+      <summary>Voir et reprendre les lots en cours</summary>
       <ul class="lots-setters">
-        <li v-for="lot in orphans" :key="lot.id">
-          <span>{{ lot.name || 'Compte #' + lot.id }} · compte inactif</span>
+        <li v-for="person in people" :key="person.id">
+          <span>{{ person.name }}</span>
           <span class="lots-count"
-            >{{ lot.assigned }} attribués · {{ lot.callable }} appelables<template v-if="lot.week">
-              · lot du {{ day(lot.week) }}</template
+            >{{ assigned(person.id)?.assigned || 0 }} attribués ·
+            <strong>{{ assigned(person.id)?.callable || 0 }} appelables en nouvelle session</strong>
+            <template v-if="assigned(person.id)?.remaining != null">
+              · {{ assigned(person.id)?.remaining }} à venir dans la session </template
+            ><template v-if="assigned(person.id)?.week">
+              · lot du {{ day(assigned(person.id)?.week || null) }}</template
             ></span
           >
-          <button class="secondary" :disabled="busy || reading" @click="takeBack(lot, true)">
+          <button
+            class="secondary"
+            :disabled="busy || reading || !assigned(person.id)"
+            @click="takeBack(person)"
+          >
             Reprendre
           </button>
         </li>
       </ul>
-    </template>
-    <form v-if="people.length" class="lots-form" @submit.prevent="give">
-      <label
-        >Setter
-        <select v-model="setterId">
-          <option v-for="person in people" :key="person.id" :value="String(person.id)">
-            {{ person.name }}
-          </option>
-        </select></label
-      >
-      <label
-        >Nombre de prospects
-        <input v-model.number="count" type="number" min="1" max="10000" inputmode="numeric"
-      /></label>
-      <button class="primary" type="submit" :disabled="!canGive">Attribuer le lot</button>
-    </form>
-    <p v-if="notice" class="lots-notice" role="status">{{ notice }}</p>
-    <p v-if="error" class="lots-error" role="alert">{{ error }}</p>
+      <template v-if="orphans.length">
+        <p class="lots-help lots-orphans" role="status">
+          Des prospects restent attribués à des comptes qui ne sont plus des setters actifs.
+          Reprenez les non travaillés pour les remettre à disposition.
+        </p>
+        <ul class="lots-setters">
+          <li v-for="lot in orphans" :key="lot.id">
+            <span>{{ lot.name || 'Compte #' + lot.id }} · compte inactif</span>
+            <span class="lots-count"
+              >{{ lot.assigned }} attribués · {{ lot.callable }} appelables<template
+                v-if="lot.week"
+              >
+                · lot du {{ day(lot.week) }}</template
+              ></span
+            >
+            <button class="secondary" :disabled="busy || reading" @click="takeBack(lot, true)">
+              Reprendre
+            </button>
+          </li>
+        </ul>
+      </template>
+    </details>
   </section>
 </template>
-<style scoped>
-.lots-panel {
-  background: #fff;
-  border: 1px solid var(--trait);
-  border-radius: 14px;
-  padding: 18px;
-  margin-bottom: 18px;
-  display: grid;
-  gap: 12px;
-}
-.lots-panel h2 {
-  margin: 0;
-  font-size: 16px;
-}
-.lots-help {
-  margin: 0;
-  font-size: 13px;
-  color: var(--encre-claire);
-}
-.lots-orphans {
-  color: #8a5a00;
-}
-.lots-setters {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.lots-setters li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.lots-setters li > span:first-child {
-  flex: 1 1 140px;
-  font-weight: 600;
-}
-.lots-count {
-  font-size: 13px;
-  color: var(--encre-claire);
-}
-.lots-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
-}
-.lots-form label {
-  display: grid;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--encre-claire);
-  flex: 1 1 160px;
-}
-.lots-notice {
-  margin: 0;
-  color: #1c7a4a;
-  font-size: 13px;
-}
-.lots-error {
-  margin: 0;
-  color: #b3261e;
-  font-size: 13px;
-}
-</style>

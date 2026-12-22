@@ -39,7 +39,7 @@ const listView = ref(false);
 const importFirst = ref(false);
 const includeProcessed = ref(false);
 // Administrator only: hand out lots of prospects to setters.
-const lotsOpen = ref(false);
+const lotsOpen = ref(props.role === 'administrator');
 function showBoard() {
   importFirst.value = false;
   if (!listView.value) return;
@@ -463,6 +463,12 @@ onBeforeUnmount(() => {
         </button>
       </div>
     </header>
+    <AssuranceLots
+      v-if="admin && lotsOpen && !session"
+      :request="request"
+      :portal="portal"
+      @changed="load"
+    />
     <AssuranceContacts
       v-if="admin && listView"
       :portal="portal"
@@ -485,7 +491,6 @@ onBeforeUnmount(() => {
         <button class="secondary" @click="stopSession">Mettre en pause</button>
       </CallCountdownModal>
       <p v-else-if="sessionNote" class="call-session" role="status">{{ sessionNote }}</p>
-      <AssuranceLots v-if="admin && lotsOpen" :request="request" :portal="portal" @changed="load" />
       <div class="prospects-toolbar">
         <label class="processed-toggle"
           ><input type="checkbox" v-model="includeProcessed" @change="load" />Afficher aussi les

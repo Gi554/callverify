@@ -254,17 +254,17 @@ test('administrator opens the import screen directly from the board', async () =
   }
 })
 
-test('administrator opens and closes the lots panel from the board', async () => {
+test('administrator sees the lots panel first and can fold it from the board', async () => {
   const f = fixture()
   try {
-    await flush()
-    assert.equal(component_(f, 'AssuranceLots'), undefined)
-    button(f, 'Attribuer des lots').props.onClick()
     await flush()
     assert.ok(component_(f, 'AssuranceLots'))
     button(f, 'Attribuer des lots').props.onClick()
     await flush()
     assert.equal(component_(f, 'AssuranceLots'), undefined)
+    button(f, 'Attribuer des lots').props.onClick()
+    await flush()
+    assert.ok(component_(f, 'AssuranceLots'))
   } finally {
     f.close()
   }
