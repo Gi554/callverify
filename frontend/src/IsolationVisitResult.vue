@@ -50,6 +50,13 @@ function local(value?: string) {
   );
   return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
 }
+function attend(value: 'yes' | 'no') {
+  const wasUnqualified = unqualified.value;
+  unqualified.value = false;
+  if (performed.value === value && !wasUnqualified) return;
+  performed.value = value;
+  closed.value = value === 'no' ? 'no' : '';
+}
 async function save() {
   if (unqualified.value && !absenceReason.value.trim()) return;
   if (
@@ -103,16 +110,9 @@ async function save() {
 </script>
 <template>
   <form class="iso-form iso-result-form" @submit.prevent="save">
-    <h4>Résultat de la visite · {{ visit.prospect.name || visit.prospect.phone }}</h4>
-    <p>
-      Le résultat est conservé dans l’historique. Une absence de réponse ne sera jamais enregistrée
-      comme une visite non effectuée.
-    </p>
+    <h3>La visite a eu lieu ?</h3>
     <p v-if="error" role="alert">{{ error }}</p>
     <fieldset :disabled="busy">
-      <label
-        ><input v-model="unqualified" type="checkbox" />Rendez-vous non qualifié — non validé</label
-      >
       <label v-if="unqualified"
         >Motif de non-qualification<textarea
           v-model="absenceReason"
@@ -120,24 +120,32 @@ async function save() {
           maxlength="1000"
         ></textarea>
       </label>
-      <label v-if="!unqualified"
-        >Le prospect s’est-il présenté au rendez-vous ?<select
-          v-model="performed"
-          required
-          @change="closed = performed === 'no' ? 'no' : ''"
+      <div class="choix" role="group" aria-label="Le prospect était-il présent ?">
+        <button
+          v-for="[value, label] in [
+            ['yes', 'Oui'],
+            ['no', 'Non'],
+          ] as const"
+          :key="value"
+          type="button"
+          :aria-pressed="!unqualified && performed === value"
+          @click="attend(value)"
         >
-          <option value="">Choisir</option>
-          <option value="yes">Oui</option>
-          <option value="no">Non</option>
-        </select></label
-      >
-      <label v-if="!unqualified && performed === 'yes'"
-        >Le rendez-vous a-t-il été closé (vente réalisée) ?<select v-model="closed" required>
-          <option value="">Choisir</option>
-          <option value="yes" :disabled="performed !== 'yes'">Oui</option>
-          <option value="no">Non</option>
-        </select></label
-      >
+          {{ label }}</button
+        ><button type="button" :aria-pressed="unqualified" @click="unqualified = true">
+          Prospect non qualifié
+        </button>
+      </div>
+      <template v-if="!unqualified && performed === 'yes'">
+        <h3>La vente est conclue ?</h3>
+        <div class="choix" role="group" aria-label="La vente est-elle conclue ?">
+          <button type="button" :aria-pressed="closed === 'yes'" @click="closed = 'yes'">
+            Vendu</button
+          ><button type="button" :aria-pressed="closed === 'no'" @click="closed = 'no'">
+            Pas vendu
+          </button>
+        </div>
+      </template>
       <template v-if="!unqualified && performed === 'no'">
         <label
           >Motif de non-présentation<textarea
@@ -146,13 +154,22 @@ async function save() {
             maxlength="1000"
           ></textarea>
         </label>
-        <label
-          >Qui effectue le suivi ?<select v-model="followUpOwner" required>
-            <option value="">Choisir</option>
-            <option value="setter">Demander au setter de rappeler</option>
-            <option value="client">Suivi par le client Isolation</option>
-          </select></label
-        >
+        <h3>Qui le rappelle ?</h3>
+        <div class="choix" role="group" aria-label="Qui effectue le suivi ?">
+          <button
+            type="button"
+            :aria-pressed="followUpOwner === 'setter'"
+            @click="followUpOwner = 'setter'"
+          >
+            Le setter</button
+          ><button
+            type="button"
+            :aria-pressed="followUpOwner === 'client'"
+            @click="followUpOwner = 'client'"
+          >
+            Moi
+          </button>
+        </div>
         <label
           >Date de rappel · Québec · facultative<input v-model="followUpAt" type="datetime-local"
         /></label>
