@@ -19,6 +19,12 @@ const source = (name) => readFileSync(new URL(`../src/${name}.ts`, import.meta.u
 const booking = url(source('booking-time'))
 const grid = url(source('calendar-grid').replace("'./booking-time'", JSON.stringify(booking)))
 const status = url(source('appointment-status'))
+const agendaJour = url(
+  readFileSync(new URL('../src/agenda-jour.ts', import.meta.url), 'utf8').replace(
+    "'./calendar-grid'",
+    JSON.stringify(grid),
+  ),
+)
 let code = compileScript(
   parse(readFileSync(new URL('../src/AssuranceAdvisorProspects.vue', import.meta.url), 'utf8'))
     .descriptor,
@@ -38,12 +44,13 @@ code = code
   )
   .replace(/from ['"]vue['"]/g, `from '${vue}'`)
   .replace("'./calendar-grid'", JSON.stringify(grid))
+  .replace("'./agenda-jour'", JSON.stringify(agendaJour))
   .replace("'./appointment-status'", JSON.stringify(status))
   .replace("'./advisor-quota'", JSON.stringify(url(source('advisor-quota'))))
-  .replace(
-    /import (\w+) from ['"]\.\/[^'"]+\.vue['"]/g,
-    (_, name) =>
-      `const ${name}={props:['open','title','role'],setup(p,{slots}){return()=>(${JSON.stringify(name)}==='SidePanel'&&!p.open)?null:stubH('div',{'data-component':${JSON.stringify(name)}},slots.default?.())}}`,
+  .replace(/import (\w+) from ['"]\.\/[^'"]+\.vue['"]/g, (_, name) =>
+    name === 'CarnetFiches'
+      ? "const CarnetFiches={props:['rows','selected'],emits:['select','back'],setup(p,{slots,emit}){return()=>stubH('div',{},[slots.head?.(),...p.rows.map((r)=>stubH('button',{onClick:()=>emit('select',r.id)},[r.time,r.name,r.detail].filter(Boolean).join(' '))),slots.foot?.(),p.selected==null?null:slots.default?.()])}}"
+      : `const ${name}={props:['open','title','role'],setup(p,{slots}){return()=>(${JSON.stringify(name)}==='SidePanel'&&!p.open)?null:stubH('div',{'data-component':${JSON.stringify(name)}},slots.default?.())}}`,
   )
 code =
   `import {h as stubH} from '${vue}';` +
@@ -126,10 +133,8 @@ test('advisor list separates assigned prospects, attendance and remaining quota,
   const f = fixture()
   try {
     await flush()
-    assert.match(text(f.root), /Prospects attribués26/)
-    assert.match(text(f.root), /Rendez-vous tenus1/)
-    assert.match(text(f.root), /Restant sur l’objectif19/)
-    assert.match(text(f.root), /3 absence/)
+    assert.match(text(f.root), /26 attribués, 1 rendez-vous tenus,\s*3 absences/)
+    assert.match(text(f.root), /19\s*prospects à rencontrer/)
     assert.match(text(f.root), /Client affecté/)
     button(f, 'Suivant').props.onClick()
     await flush()
@@ -142,15 +147,18 @@ test('advisor list separates assigned prospects, attendance and remaining quota,
   }
 })
 
-test('each cell carries its label so a phone can show the rows as cards', async () => {
+test('a prospect opens its record and one without appointment says so', async () => {
   const f = fixture()
   try {
     await flush()
-    const cells = all(f.root).filter((n) => n.tag === 'td' && n.props?.['data-label'])
-    assert.deepEqual(
-      cells.map((n) => n.props['data-label']),
-      ['Téléphone', 'Courriel', 'Rendez-vous tenus'],
-    )
+    const record = () =>
+      all(f.root).find((n) => n.props?.['data-component'] === 'AssuranceAdvisorAppointment')
+    assert.equal(record(), undefined)
+    all(f.root)
+      .find((n) => n.tag === 'button' && text(n).includes('Client affecté'))
+      .props.onClick()
+    await flush()
+    assert.ok(record())
   } finally {
     f.close()
   }
