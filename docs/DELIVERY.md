@@ -10,8 +10,9 @@
 | Connexion et code de sécurité | Fait |
 | Choix entre Assurance et Isolation | Fait |
 | Menu et cadre du CRM | Fait |
-| Pages Isolation (accueil, prospects, appel, rendez-vous, chiffres) | À faire |
-| Pages Assurance | À faire |
+| Pages du setter, Isolation et Assurance (accueil, prospects, appel, rendez-vous, tâches, chiffres) | Fait, à essayer avec un vrai compte |
+| Pages du représentant et du client Isolation | À faire |
+| Pages du conseiller Assurance | À faire |
 | Administration, compte et super administration | À faire |
 | Site de présentation et pages légales | À faire |
 | Logo définitif et icône du navigateur | À choisir |
