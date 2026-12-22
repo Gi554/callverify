@@ -45,7 +45,7 @@ code =
 code = code.replace(
   /import (\w+) from ['"]\.\/[^'"]+\.vue['"]/g,
   (_, name) =>
-    `const ${name}={props:['open','title','autoOpen','autoCall','autoSend','session','role'],setup(p,{slots}){return()=>(${JSON.stringify(name)}==='SidePanel'&&!p.open)?null:stubH('div',{'data-component':${JSON.stringify(name)},'data-title':p.title,'data-auto-open':p.autoOpen,'data-auto-call':p.autoCall,'data-auto-send':p.autoSend,'data-session':p.session},slots.default?.())}}`,
+    `const ${name}={props:['open','title','autoOpen','autoCall','autoSend','session','role'],setup(p,{slots}){return()=>(${JSON.stringify(name)}==='SidePanel'&&!p.open)?null:stubH('div',{'data-component':${JSON.stringify(name)},'data-title':p.title,'data-auto-open':p.autoOpen,'data-auto-call':p.autoCall,'data-auto-send':p.autoSend,'data-session':p.session},[slots.actions?.(),slots.default?.()])}}`,
 )
 code = "import {h as stubH} from '" + pathToFileURL(require.resolve('vue')).href + "';" + code
 const component = (await import(url(code))).default

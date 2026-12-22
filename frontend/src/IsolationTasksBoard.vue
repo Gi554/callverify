@@ -310,6 +310,7 @@ onBeforeUnmount(() => {
       </aside>
     </div>
     <SidePanel
+      :full="pane === 'work'"
       :open="!!selected"
       :title="selected?.prospect_name || 'Rappel du prospect'"
       eyebrow="ISOLATION · SUIVI"
@@ -337,6 +338,7 @@ onBeforeUnmount(() => {
         </button>
       </section>
       <IsolationProspectActivity
+        call-target="#fiche-appel"
         v-if="selected && pane === 'work'"
         ref="editor"
         :key="selected.id"
