@@ -1,5 +1,23 @@
 # Suivi des livraisons CRM AMX
 
+## Refonte visuelle d’Orvia
+
+**En cours sur `staging`, non livrée en production.** À la demande de l’utilisateur, rien n’est fusionné vers `main` avant son accord.
+
+| Écran | État |
+| --- | --- |
+| Couleurs, polices et logo provisoire | Fait |
+| Connexion et code de sécurité | Fait |
+| Choix entre Assurance et Isolation | Fait |
+| Menu et cadre du CRM | À faire |
+| Pages Isolation (accueil, prospects, appel, rendez-vous, chiffres) | À faire |
+| Pages Assurance | À faire |
+| Administration, compte et super administration | À faire |
+| Site de présentation et pages légales | À faire |
+| Logo définitif et icône du navigateur | À choisir |
+
+Seule l’apparence change : les droits, les règles métier et les API restent identiques.
+
 ## Passage à la prochaine fiche Isolation
 
 La session demande un seul candidat dans le lot actif. Le serveur exclut la progression enregistrée avant la sélection. Le tableau est actualisé à la sortie de session et les contrôles de début d’appel restent appliqués. La mesure de transition va de la fermeture de la fiche à l’affichage de la suivante et inclut le décompte de cinq secondes. Les gains réels sont à mesurer avec les sessions de production.
