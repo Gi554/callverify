@@ -3179,3 +3179,398 @@
     grid-column: 2;
   }
 }
+
+/* Mon compte, agendas et petites fenêtres. */
+.crm-shell.crm-connected .crm-stage .amx-main .crm-settings-page:has(.compte) {
+  max-width: none;
+  padding: 12px 6px 24px;
+  border: 0;
+  background: none;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.compte, .agendas)
+  :is(p, label, li, legend, summary, small, input, select) {
+  font-size: 16px !important;
+  line-height: 1.5;
+  color: var(--encre);
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  :is(.compte, .agendas)
+  :is(input, select):not([type='checkbox']) {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 14px;
+  border: 1px solid var(--trait-champ);
+  border-radius: 4px;
+  background: #fff;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .compte-ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 20px 56px;
+  margin: 0;
+  padding: 34px 0;
+  border: 0;
+  border-top: 2px solid var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .compte-ligne h2,
+.crm-shell.crm-connected .crm-stage .amx-main .agendas h2 {
+  margin: 0 0 10px;
+  font: 800 clamp(34px, 4vw, 52px) / 0.95 var(--police-titre) !important;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  color: var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .compte-ligne p {
+  max-width: 480px;
+  margin: 0 0 12px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .compte-ligne form {
+  max-width: 560px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .compte-ligne fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .compte-ligne label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-weight: 600;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .compte-ligne fieldset button {
+  justify-self: start;
+  min-height: 54px;
+  padding: 0 24px;
+  font-size: 17px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .compte-ligne .compte-note {
+  margin: 16px 0 0;
+  font-size: 14px !important;
+  color: var(--encre-claire);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agendas {
+  margin: 0;
+  padding: 34px 0 0;
+  border: 0;
+  border-top: 2px solid var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agendas-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agendas-tete p {
+  max-width: 620px;
+  margin: 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agendas h3 {
+  margin: 28px 0 4px;
+  font: 800 28px/1 var(--police-titre) !important;
+  text-transform: uppercase;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agendas h4 {
+  margin: 22px 0 6px;
+  font-size: 18px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agenda-choix {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--trait);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agenda-choix.connecte {
+  margin: 10px 0;
+  padding: 22px 20px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--rose);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agenda-choix img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agenda-choix > div {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agenda-choix strong {
+  display: block;
+  font: 800 30px/1 var(--police-titre);
+  text-transform: uppercase;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agenda-choix span {
+  display: block;
+  margin-top: 4px;
+  font-size: 16px;
+  color: var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agendas button:not(.lien) {
+  min-height: 50px;
+  padding: 0 20px;
+  font-size: 16px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agenda-etapes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agenda-etapes li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agenda-etapes b {
+  color: var(--rouge);
+  font: 800 64px/0.9 var(--police-titre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agendas fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agendas fieldset label {
+  display: grid;
+  flex: 1 1 200px;
+  gap: 6px;
+  margin: 0;
+  font-weight: 600;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agendas fieldset label:has([type='checkbox']) {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 10px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agendas legend {
+  padding: 22px 0 10px;
+  font-weight: 700;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agendas form {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agendas .sync-settings {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .agendas .sync-actions,
+.crm-shell.crm-connected .crm-stage .amx-main .calendly-actions,
+.crm-shell.crm-connected .crm-stage .amx-main .selection-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .selection-controls select {
+  flex: 1 1 220px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendly-panel {
+  margin: 30px 0 0;
+  padding: 26px 0;
+  border: 0;
+  border-top: 1px solid var(--trait);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendly-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendly-heading h3 {
+  margin: 0 0 6px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .connection-state {
+  font-size: 16px;
+  font-weight: 700;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .side-panel:not(.panel-full)
+  .side-panel-body
+  :is(p, label, legend, li, dt, dd, td, small, input, select, textarea) {
+  font-size: 16px !important;
+  line-height: 1.45;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .side-panel:not(.panel-full)
+  .side-panel-body
+  :is(h2, h3) {
+  font: 800 28px/1.05 var(--police-titre) !important;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--encre);
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .side-panel:not(.panel-full)
+  .side-panel-body
+  :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+  min-height: 50px;
+  max-width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--trait-champ);
+  border-radius: 4px;
+  background: #fff;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .side-panel:not(.panel-full)
+  .side-panel-body
+  :is([type='checkbox'], [type='radio']) {
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  flex: none;
+  accent-color: var(--rouge);
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .side-panel:not(.panel-full)
+  .side-panel-body
+  button:is(.primary, .secondary) {
+  min-height: 50px;
+  height: auto;
+  padding: 8px 18px;
+  border-radius: 4px;
+  font-size: 16px !important;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .side-panel:not(.panel-full)
+  .side-panel-body
+  :is(.iso-detail, .iso-form, .hours-form, .delete-account-form, .task-resolution-form) {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .side-panel:not(.panel-full)
+  .side-panel-body
+  :is(.hours > article, .hours-day) {
+  margin: 0;
+  padding: 18px 0;
+  border: 0;
+  border-top: 1px solid var(--trait);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .side-panel:not(.panel-full)
+  .side-panel-body
+  :is(.window, .hours-range) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  margin: 10px 0;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .side-panel:not(.panel-full)
+  .side-panel-body
+  .day-heading
+  strong {
+  font: 800 28px/1 var(--police-titre);
+  text-transform: uppercase;
+}
+@media (max-width: 860px) {
+  .crm-shell.crm-connected .crm-stage .amx-main .compte-ligne {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 26px 0;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .agenda-etapes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Contenu des fenêtres. */
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .side-panel:not(.panel-full)
+  .side-panel-body
+  :is(.record-card, .task-detail-block, .task-detail-status) {
+  border: 0;
+  border-radius: 6px;
+  background: var(--rose-pale);
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .side-panel:not(.panel-full)
+  .side-panel-body
+  :is(.status-pill, .state) {
+  font-size: 16px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .contact-filter-drawer {
+  background: #fff;
+  color: var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .contact-filter-drawer h3 {
+  font: 800 44px/1 var(--police-titre) !important;
+  text-transform: uppercase;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .contact-filter-drawer :is(p, label, select, button) {
+  font-size: 16px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .contact-filter-drawer :is(select, button) {
+  min-height: 50px;
+  border-radius: 4px;
+}
