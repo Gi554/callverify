@@ -25,6 +25,10 @@ let code = compileScript(
   },
 ).content
 code = code
+  .replace(
+    "'./agenda-jour'",
+    JSON.stringify('data:text/javascript,export const wideScreen=()=>true'),
+  )
   .replace(/from ['"]vue['"]/g, `from '${vue}'`)
   .replace(/import \{([^}]+)\} from 'lucide-vue-next'/g, (_, names) =>
     names
@@ -35,8 +39,8 @@ code = code
   )
 code = code
   .replace(
-    /import IsolationPageHeader from ['"]\.\/IsolationPageHeader\.vue['"]/g,
-    `const IsolationPageHeader={props:['title'],render(){return this.title}}`,
+    /import CarnetFiches from ['"]\.\/CarnetFiches\.vue['"]/g,
+    `const CarnetFiches={setup(p,{slots}){return()=>[slots.head?.(),slots.default?.()]}}`,
   )
   .replace(
     /import SidePanel from ['"]\.\/SidePanel\.vue['"]/g,
