@@ -281,7 +281,7 @@ function navigate(id: string) {
   border-radius: 8px;
 }
 .crm-stage :deep(.amx-content article) {
-  border: 1px solid #e7eadf;
+  border: 1px solid var(--trait);
   border-radius: 12px;
   padding: 18px;
   margin: 14px 0;
@@ -302,13 +302,13 @@ function navigate(id: string) {
   border-collapse: collapse;
 }
 .crm-stage :deep(.amx-content th) {
-  background: #fafbf7;
-  color: #89917f;
+  background: var(--fond);
+  color: var(--encre-claire);
   font-size: 11px;
   font-weight: 500;
 }
 .crm-stage :deep(.amx-content td) {
-  border-bottom: 1px solid #eef0e7;
+  border-bottom: 1px solid var(--trait);
   padding: 17px 14px;
   font-size: 13px;
 }
@@ -344,23 +344,21 @@ function navigate(id: string) {
   }
 }
 .crm-shell :deep(.primary) {
-  background: #2563a6;
+  background: var(--encre);
   color: white;
-  border-color: #2563a6;
+  border-color: var(--encre);
 }
 .crm-shell :deep(.primary:hover) {
-  background: #1c518b;
+  background: var(--rouge);
 }
 .crm-shell :deep(.secondary) {
-  color: #3d526d;
+  color: var(--encre);
   background: white;
-  border: 1px solid #dce3ec;
+  border: 1px solid var(--trait-champ);
 }
-.crm-shell :deep(.amx-eyebrow) {
-  color: #6d809b;
-}
+.crm-shell :deep(.amx-eyebrow),
 .crm-shell :deep(.subtle) {
-  color: #718096;
+  color: var(--encre-claire);
 }
 .crm-shell :deep(.amx-heading) {
   margin-bottom: 20px;

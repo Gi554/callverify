@@ -1,0 +1,75 @@
+/* Langage visuel commun des pages du CRM, chargé en dernier.
+   Titres et chiffres en Barlow Condensed, textes en Archivo, rouge réservé aux appels
+   et à ce qui presse. */
+.amx-root .crm-connected .crm-stage .amx-main,
+.amx-root .crm-connected .crm-stage .amx-main > .amx-workspace,
+.amx-root .crm-connected .crm-stage :is(.prospects-board, .setter-tasks, .appointment-calendar) {
+  background: #fff;
+}
+.crm-connected .crm-stage .amx-main h1 {
+  margin: 0;
+  font: 800 clamp(38px, 3.6vw, 56px) / 0.95 var(--police-titre) !important;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--encre);
+}
+.crm-connected .crm-stage .amx-main h2 {
+  letter-spacing: 0;
+  color: var(--encre);
+}
+.crm-connected .crm-stage .primary,
+.crm-connected .crm-stage .secondary {
+  min-height: 40px;
+  padding: 9px 16px;
+  border-radius: 4px;
+  font-weight: 650;
+}
+.crm-connected .crm-stage .primary {
+  background: var(--encre);
+  border-color: var(--encre);
+}
+.crm-connected .crm-stage .primary:hover:not(:disabled) {
+  background: var(--rouge);
+  border-color: var(--rouge);
+}
+.crm-connected .crm-stage .secondary {
+  border-color: var(--trait-champ);
+  color: var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .bouton-appel {
+  min-height: 50px;
+  padding: 10px 24px;
+  background: var(--rouge);
+  border-color: var(--rouge);
+  color: #fff;
+  font-family: var(--police-titre);
+  font-size: 22px !important;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .bouton-appel:hover:not(:disabled) {
+  background: var(--rouge-fonce);
+  border-color: var(--rouge-fonce);
+}
+.crm-connected .crm-stage :is(input, select, textarea) {
+  border-color: var(--trait-champ);
+  border-radius: 4px;
+  color: var(--encre);
+}
+.crm-connected :is(button, input, select, textarea, a, summary):focus-visible {
+  outline: 3px solid var(--corail);
+  outline-offset: 2px;
+}
+.crm-connected .kpi-card {
+  padding: 18px 20px;
+  border-radius: 6px;
+}
+.crm-connected .kpi-card .kpi-body strong {
+  font: 800 48px/0.95 var(--police-titre);
+}
+@media (max-width: 720px) {
+  .crm-connected .crm-stage .amx-main h1 {
+    font-size: 40px !important;
+  }
+}
