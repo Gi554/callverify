@@ -1368,9 +1368,7 @@ onBeforeUnmount(() => {
   border-radius: 8px;
   background: white;
   padding: 11px 12px;
-  font:
-    13px Inter,
-    var(--police-texte);
+  font: 13px var(--police-texte);
   color: #3b5270;
   box-shadow: none;
   min-height: 42px;
