@@ -14,7 +14,10 @@
 | Fiche prospect en plein écran, Isolation et Assurance | Fait, à essayer avec un vrai appel |
 | Pages du représentant et du client Isolation | À faire |
 | Pages du conseiller Assurance | À faire |
-| Administration, compte et super administration | À faire |
+| Administrateur : accueil du jour, équipe, points à régler et attribution des lots | Livré dans staging (PR 449) |
+| Administrateur : rendez-vous de la semaine avec filtre par setter | Livré dans staging (PR 450) |
+| Administrateur : équipe, comparaison des setters, rapports et heures d’appel | Livré dans staging |
+| Autres pages administrateur (clients, affectations, mandats, paramètres, alertes, journal, recherche), compte et super administration | À faire : couleurs communes seulement |
 | Site de présentation et pages légales | À faire |
 | Logo définitif et icône du navigateur | À choisir |
 
