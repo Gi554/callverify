@@ -759,7 +759,6 @@ async function openPlatformProspect(target: string, id: number) {
   await enter(target);
   if (workspace.value === target) openProspect({ id, mode: 'edit' });
 }
-const title = (value: string) => (value === 'assurance' ? 'Assurance' : 'Isolation');
 onMounted(async () => {
   const oauth = location.pathname.match(/^\/crm\/oauth\/(google|microsoft|calendly)$/);
   if (oauth) {
@@ -1054,19 +1053,16 @@ onMounted(async () => {
             class="amx-heading"
           >
             <div>
-              <p class="amx-eyebrow">{{ workspace ? title(workspace) : 'Orvia CRM' }}</p>
               <h1>
                 {{ passwordOpen ? 'Mon compte' : managing ? 'Utilisateurs et accès' : pageTitle }}
               </h1>
-              <p class="subtle">
+              <p v-if="passwordOpen || managing || !workspace" class="subtle">
                 {{
                   passwordOpen
                     ? 'Gérez votre compte, vos sessions et vos agendas.'
                     : managing
                       ? 'Organisez les accès de votre équipe.'
-                      : workspace
-                        ? 'Votre activité, vos dossiers et vos prochaines actions.'
-                        : 'Choisissez votre espace pour commencer.'
+                      : 'Choisissez votre espace pour commencer.'
                 }}
               </p>
             </div>
