@@ -6,7 +6,7 @@
 
 | Écran | État |
 | --- | --- |
-| Couleurs, polices et logo provisoire | Fait |
+| Couleurs et polices | Fait |
 | Connexion et code de sécurité | Fait |
 | Choix entre Assurance et Isolation | Fait |
 | Menu et cadre du CRM | Fait |
@@ -20,7 +20,7 @@
 | Relances, non qualifiés, agenda du représentant et calendrier (semaine et mois) | Sur `staging` : liste et fiche côte à côte, semaine affichée en premier pour tous, mois lisible sur téléphone. À essayer avec un vrai compte |
 | Super administration (supervision, comptes, performances, journal), invitation et mot de passe oublié | Sur `staging` : même style que le CRM, photos à l’entrée. À essayer avec un vrai compte, une vraie invitation et un vrai lien de réinitialisation |
 | Site de présentation et pages légales | À faire |
-| Logo définitif et icône du navigateur | À choisir |
+| Logo définitif « le combiné », icône du navigateur et de l’écran d’accueil | Sur `staging` : posé à la connexion, dans le menu du CRM, au choix des espaces et en super administration. Le site de présentation garde l’ancien logo jusqu’à sa refonte. Disponibilité du nom Orvia à vérifier |
 
 Les droits, les règles métier et les API restent identiques.
 
