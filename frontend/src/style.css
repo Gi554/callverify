@@ -885,6 +885,7 @@ label textarea {
   font-size: 12px;
 }
 .table-scroll {
+  position: relative;
   overflow: auto;
 }
 table {

@@ -749,7 +749,7 @@ function navigate(id: string) {
     height: 38px;
   }
 }
-@media (max-width: 389px) {
+@media (max-width: 419px) {
   /* « Appels » reste accessible dans le menu. */
   .setter-phone {
     display: none !important;
