@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { Search, ShieldCheck, SlidersHorizontal, UsersRound } from 'lucide-vue-next';
 
 type Account = {
   id: number;
@@ -31,6 +30,12 @@ const scoped = computed(() => ['grant_admin', 'suspend_admin', 'support'].includ
 const supportGrants = computed(
   () => selected.value?.memberships.filter((grant) => grant.active) || [],
 );
+const roles: Record<string, string> = {
+  administrator: 'Administrateur',
+  setter: 'Setter',
+  advisor: 'Conseiller',
+  client: 'Client',
+};
 const spaces: Record<string, string> = { assurance: 'Assurance', isolation: 'Isolation' };
 
 async function load(next = 1) {
@@ -103,62 +108,40 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="account-panel" :aria-busy="busy">
-    <header class="account-heading">
-      <div class="account-title">
-        <span class="heading-icon"><UsersRound :size="20" /></span>
-        <div>
-          <h2>{{ lookupOnly ? 'Retrouver un compte' : 'Annuaire des comptes' }}</h2>
-          <p>
-            {{
-              lookupOnly
-                ? 'Cherchez un utilisateur pour ouvrir son espace en assistance.'
-                : 'Gérez les comptes et leurs droits par espace.'
-            }}
-          </p>
-        </div>
-      </div>
-      <form class="controls search" @submit.prevent="lookup">
-        <label>
-          <span>Rechercher un compte</span>
-          <input v-model="search" type="search" placeholder="Identifiant ou e-mail" />
-        </label>
-        <button type="submit" class="secondary" :disabled="busy">
-          <Search :size="16" /> Rechercher
-        </button>
-      </form>
-    </header>
+  <section class="comptes" :class="{ recherche: lookupOnly }" :aria-busy="busy">
+    <form class="comptes-recherche" @submit.prevent="lookup">
+      <h2>{{ lookupOnly ? 'Aider quelqu’un' : 'Tous les comptes' }}</h2>
+      <label>
+        <span>{{
+          lookupOnly
+            ? 'Trouvez son compte pour ouvrir son espace à sa place.'
+            : 'Rechercher un compte'
+        }}</span>
+        <input v-model="search" type="search" placeholder="Identifiant ou e-mail" />
+      </label>
+      <button type="submit" class="primary" :disabled="busy">Rechercher</button>
+    </form>
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-if="notice" role="status">{{ notice }}</p>
     <p v-if="busy" role="status">Traitement en cours…</p>
-    <p v-else-if="!error && !accounts.length && (!lookupOnly || filter)" class="empty">
-      Aucun compte trouvé.
-    </p>
-    <ul v-if="accounts.length" class="accounts">
+    <p v-else-if="!error && !accounts.length && (!lookupOnly || filter)">Aucun compte trouvé.</p>
+    <ul v-if="accounts.length">
       <li v-for="account in accounts" :key="account.id">
-        <div class="identity">
+        <div class="compte-qui">
           <strong>{{ account.username }}</strong>
-          <span class="badge" :class="account.active ? 'active' : 'suspended'">
-            {{ account.active ? 'Compte actif' : 'Compte suspendu' }}
-          </span>
-        </div>
-        <div class="grants">
+          <span v-if="!account.active" class="suspendu">Compte suspendu</span>
           <span
             v-for="grant in account.memberships"
             :key="grant.workspace"
-            class="badge"
-            :class="!grant.active ? 'suspended' : grant.workspace"
+            :class="{ suspendu: !grant.active }"
           >
-            {{ spaces[grant.workspace] }} ·
-            {{ grant.role === 'administrator' ? 'Administrateur' : grant.role }}
-            {{ grant.active ? '' : '· Accès suspendu' }}
+            {{ spaces[grant.workspace] }} · {{ roles[grant.role] || grant.role
+            }}{{ grant.active ? '' : ' (accès suspendu)' }}
           </span>
-          <span v-if="!account.memberships.length" class="no-grants">Aucun accès par espace</span>
+          <span v-if="!account.memberships.length">Aucun accès par espace</span>
         </div>
-        <span v-if="account.protected" class="badge protected"
-          ><ShieldCheck :size="15" /> Compte protégé</span
-        >
-        <div v-else class="controls">
+        <span v-if="account.protected">Compte protégé</span>
+        <div v-else class="compte-actions">
           <button
             v-if="account.active && account.memberships.some((grant) => grant.active)"
             type="button"
@@ -169,15 +152,18 @@ onMounted(() => {
             Se connecter en tant que
           </button>
           <button type="button" class="secondary" :disabled="busy" @click="open(account)">
-            <SlidersHorizontal :size="15" /> Gérer
+            Gérer
           </button>
         </div>
         <form
           v-if="selected && selected.id === account.id"
-          class="controls action-form"
+          class="compte-action"
           @submit.prevent="apply"
         >
-          <strong>{{ selected.username }}</strong>
+          <h3>
+            {{ action === 'support' ? 'Se connecter en tant que' : 'Gérer' }}
+            {{ selected.username }}
+          </h3>
           <label v-if="action !== 'support'"
             >Action<select
               v-model="action"
@@ -213,7 +199,7 @@ onMounted(() => {
               </template>
             </select></label
           >
-          <label>Motif<input v-model="reason" required minlength="3" maxlength="500" /></label>
+          <label>Pourquoi ?<input v-model="reason" required minlength="3" maxlength="500" /></label>
           <button type="submit" class="primary" :disabled="busy">
             {{ action === 'support' ? 'Ouvrir ce compte' : 'Confirmer' }}
           </button>
@@ -223,7 +209,7 @@ onMounted(() => {
         </form>
       </li>
     </ul>
-    <div v-if="page > 1 || hasNext" class="controls">
+    <div v-if="page > 1 || hasNext" class="supervision-pages">
       <button
         type="button"
         class="secondary"
@@ -243,119 +229,3 @@ onMounted(() => {
     </div>
   </section>
 </template>
-
-<style scoped>
-.account-panel {
-  padding: clamp(16px, 3vw, 26px);
-  background: #fff;
-  border: 1px solid var(--trait);
-  border-radius: 16px;
-}
-.account-heading,
-.account-title,
-.controls,
-.grants {
-  display: flex;
-  align-items: end;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.account-heading {
-  justify-content: space-between;
-  align-items: center;
-}
-.account-title {
-  align-items: center;
-}
-.account-title h2,
-.account-title p {
-  margin: 0;
-}
-.account-title p,
-.no-grants {
-  color: var(--encre-claire);
-  font-size: 0.88rem;
-}
-.heading-icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: #e7f3ed;
-  color: #236452;
-}
-.accounts {
-  list-style: none;
-  padding: 0;
-  margin: 18px 0 0;
-  border-top: 1px solid var(--trait);
-}
-.accounts li {
-  display: grid;
-  grid-template-columns: minmax(170px, 1fr) minmax(170px, 1.5fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--trait);
-}
-.identity {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-  overflow-wrap: anywhere;
-}
-.badge,
-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.badge {
-  padding: 4px 9px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 650;
-}
-.active,
-.assurance {
-  color: #195746;
-  background: #e7f3ed;
-}
-.isolation,
-.protected {
-  color: var(--encre-claire);
-  background: var(--fond-fonce);
-}
-.suspended {
-  color: #8a4218;
-  background: #fff1e5;
-}
-.controls label {
-  display: grid;
-  gap: 4px;
-}
-.action-form {
-  grid-column: 1 / -1;
-  margin-top: 0;
-  border-radius: 12px;
-  background: var(--fond);
-  padding: 14px;
-}
-.empty {
-  color: var(--encre-claire);
-  padding: 14px;
-  background: var(--fond);
-  border-radius: 10px;
-}
-@media (max-width: 720px) {
-  .accounts li {
-    grid-template-columns: 1fr;
-    justify-items: start;
-  }
-  .search,
-  .search label {
-    flex: 1 1 190px;
-  }
-}
-</style>
