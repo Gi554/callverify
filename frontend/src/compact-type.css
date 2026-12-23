@@ -21,18 +21,18 @@
   font-size: 14px !important;
 }
 .crm-shell.compact-type .amx-main :is(td, th) {
-  font-size: 11.5px !important;
+  font-size: 14px !important;
 }
 .crm-shell.compact-type .amx-main :is(button, label) {
-  font-size: 11.5px !important;
+  font-size: 14px !important;
 }
 .crm-shell.compact-type .amx-main :is(input, select, textarea) {
-  font-size: 12px !important;
+  font-size: 14px !important;
 }
 .crm-shell.compact-type .amx-main .amx-heading .subtle,
 .crm-shell.compact-type .amx-main .discovery-copy p,
 .crm-shell.compact-type .amx-main .advisor-list-heading p {
-  font-size: 12px !important;
+  font-size: 14px !important;
 }
 .crm-shell.compact-type .amx-main .crm-welcome h2 {
   font-size: 25px !important;

@@ -272,7 +272,9 @@ onBeforeUnmount(() => version++);
                 ><span>{{ treated(row) }} %</span
                 ><small>{{ row.left }} à appeler sur {{ row.assigned }}</small>
               </td>
-              <td v-else class="admin-lot">{{ row.assigned || 'Aucun lot' }}</td>
+              <td v-else class="admin-lot" :data-label="row.assigned ? 'Prospects en cours' : null">
+                {{ row.assigned || 'Aucun lot' }}
+              </td>
             </tr>
           </tbody>
         </table>

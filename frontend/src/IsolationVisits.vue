@@ -492,7 +492,7 @@ onMounted(() => run(load));
       absence ni validation n’est déduite automatiquement.
     </p>
     <h3 v-if="!visitId && prospect">Visites · {{ prospect.name || prospect.raw_phone }}</h3>
-    <p v-if="!visitId && role !== 'client'">
+    <p v-if="!visitId && role !== 'client' && period !== 'missing_updates'">
       Les visites concernent le client Isolation unique. Les conflits internes sont toujours
       contrôlés. La publication dans l’agenda Google du client est facultative.
     </p>

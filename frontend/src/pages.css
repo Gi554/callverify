@@ -994,7 +994,7 @@
   .crm-shell.crm-connected .crm-stage .task-column {
     min-width: 0;
   }
-  .crm-shell.crm-connected .crm-stage .task-card.au-dela {
+  .crm-shell.crm-connected .crm-stage :is(.task-card, .prospect-card).au-dela {
     display: none;
   }
   .crm-shell.crm-connected
@@ -4509,5 +4509,147 @@
   & .bar-label {
     min-height: 2.6em;
     font-size: 13px;
+  }
+}
+
+/* Administrateur sur téléphone : rien ne sort de l’écran. */
+.crm-stage .amx-main .lots-tete > *,
+.crm-stage .amx-main .lots-tete form > * {
+  min-width: 0;
+}
+.crm-stage .amx-main .lots-tete form {
+  grid-template-columns: minmax(0, 1fr);
+}
+.crm-stage .amx-main .lots-tete form :is(input, select, .primary) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+@media (max-width: 760px) {
+  .crm-shell.crm-connected
+    .crm-stage
+    .prospect-stack:has(.au-dela)
+    > .more-prospects:not(.suite-telephone) {
+    display: none;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main td.row-actions {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 8px;
+    white-space: normal;
+  }
+  .admin-equipe .admin-lot[data-label]::before {
+    content: attr(data-label) ' : ';
+  }
+  .crm-stage .amx-main .en-liste {
+    overflow: visible;
+    border: 0;
+    & thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    & :is(table, tbody, tr) {
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
+    & tr {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--trait);
+    }
+    & td {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      width: auto;
+      padding: 5px 0;
+      border: 0;
+      white-space: normal;
+      text-align: right;
+    }
+    & td:first-child {
+      font-weight: 700;
+      text-align: left;
+    }
+    & td[data-label]::before {
+      content: attr(data-label);
+      color: var(--encre-claire);
+      text-align: left;
+    }
+  }
+  .crm-shell.crm-connected
+    .crm-stage
+    .amx-main
+    :is(.admin-search, .admin-journal)
+    td:is([data-label='Référence'], [data-label='Setter actuel'], [data-label='Résultat'])::before {
+    content: attr(data-label) ' : ';
+    display: inline !important;
+    color: var(--encre-claire);
+  }
+}
+.crm-stage .amx-main .statistics-groups :is(th, td) {
+  white-space: normal;
+}
+
+/* Rendez-vous sans mise à jour : le nombre d’abord, sans cadres. */
+.crm-shell.crm-connected .crm-stage .amx-main .iso-visits {
+  & .iso-notice {
+    border: 0;
+    border-radius: 0;
+    background: var(--rose-pale);
+    color: var(--encre);
+    font-size: 15px;
+  }
+  & .iso-panel:has(> .iso-panel-heading) {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  & .iso-panel-heading h2 {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: end;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-bottom: 12px !important;
+    font: 800 36px/1 var(--police-titre) !important;
+    text-transform: uppercase;
+  }
+  & .iso-counter {
+    flex: none;
+    margin: 0;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    background: none;
+    color: var(--rouge);
+    font: 800 96px/0.8 var(--police-titre);
+  }
+  & :is(.iso-panel-heading p, .iso-toolbar-note) {
+    color: var(--encre);
+    font-size: 15px;
+  }
+  & .iso-empty {
+    border: 0;
+    border-radius: 0;
+    background: var(--rose-pale);
+    color: var(--encre);
+  }
+  & .iso-empty-icon {
+    display: none;
+  }
+  & .iso-empty strong {
+    font: 800 28px/1 var(--police-titre);
+    text-transform: uppercase;
+  }
+  & .iso-empty p {
+    color: var(--encre);
+    font-size: 15px;
   }
 }

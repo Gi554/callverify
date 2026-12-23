@@ -240,7 +240,7 @@ onMounted(load);
       </ul>
       <div v-if="result.setters" class="stats-table">
         <h3>Détail par setter</h3>
-        <div class="table-scroll">
+        <div class="table-scroll en-liste">
           <table>
             <thead>
               <tr>
