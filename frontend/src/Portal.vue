@@ -68,6 +68,12 @@ const workspace = ref(''),
 const supportError = ref('');
 const stoppingSupport = ref(false);
 const supportSwitchOpen = ref(false);
+const supportRoles: Record<string, string> = {
+  administrator: 'Administrateur',
+  setter: 'Setter',
+  advisor: 'Conseiller',
+  client: 'Client',
+};
 const supportSwitchBusy = ref(false);
 const supportTargetSearch = ref('');
 const supportTargets = ref<any[]>([]);
@@ -161,11 +167,7 @@ async function portal(path: string, body?: any, method?: string) {
   if (!response.ok) {
     const result = await response.json().catch(() => ({}));
     const failure = new Error(
-      result.detail ||
-        Object.entries(result)
-          .map(([key, value]) => key + ': ' + String(value))
-          .join(' · ') ||
-        'Accès indisponible',
+      result.detail || fieldErrors(result) || 'Accès indisponible',
     ) as Error & { payload?: any; status?: number };
     failure.payload = result;
     failure.status = response.status;
@@ -173,6 +175,23 @@ async function portal(path: string, body?: any, method?: string) {
   }
   if (response.headers.get('Content-Disposition')?.includes('attachment')) return response.blob();
   return response.status === 204 ? null : response.json();
+}
+// Account forms: name the field in French when the message alone is ambiguous.
+const fieldNames: Record<string, string> = {
+  username: 'Identifiant',
+  email: 'Adresse e-mail',
+  mobile: 'Téléphone',
+  role: 'Rôle',
+  workspace: 'Espace',
+};
+function fieldErrors(result: Record<string, unknown>) {
+  return Object.entries(result)
+    .map(([key, value]) => {
+      const message = errorMessages(value).join(' ');
+      return message && fieldNames[key] ? `${fieldNames[key]} : ${message}` : message;
+    })
+    .filter(Boolean)
+    .join(' · ');
 }
 function errorMessages(value: unknown): string[] {
   if (typeof value === 'string') return value.trim() ? [value] : [];
@@ -850,7 +869,8 @@ onMounted(async () => {
             :key="grant.workspace"
             :value="grant.workspace"
           >
-            {{ grant.workspace === 'assurance' ? 'Assurance' : 'Isolation' }} · {{ grant.role }}
+            {{ grant.workspace === 'assurance' ? 'Assurance' : 'Isolation' }} ·
+            {{ supportRoles[grant.role] || grant.role }}
           </option>
         </select>
       </label>

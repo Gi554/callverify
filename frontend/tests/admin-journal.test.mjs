@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import test from 'node:test'
@@ -45,6 +45,14 @@ code = code
 code = code.replace(
   /import \{ actorNames \} from ['"]\.\/actor-names['"]/g,
   `const actorNames=async(portal,workspace,ids)=>portal?Object.fromEntries((await portal(workspace+'/actor-names/?ids='+ids.join(','))).results.map(row=>[row.id,row.name])):{}`,
+)
+const labels = await import(
+  url(readFileSync(new URL('../src/journal-actions.ts', import.meta.url), 'utf8'))
+)
+globalThis.journalActionLabel = labels.actionLabel
+code = code.replace(
+  /import \{ actionLabel \} from ['"]\.\/journal-actions['"]/g,
+  'const actionLabel=globalThis.journalActionLabel',
 )
 code =
   withStatComponents(code)
@@ -147,4 +155,27 @@ test('journal failure stays visible without a false empty history', async () => 
   } finally {
     f.app.unmount()
   }
+})
+test('recorded actions read in French and an unknown code is shown as recorded', () => {
+  assert.equal(labels.actionLabel('appointment.booked'), 'Rendez-vous pris')
+  assert.equal(labels.actionLabel('isolation.visit.booked'), 'Visite prise')
+  assert.equal(labels.actionLabel('isolation.visit.changed'), 'isolation.visit.changed')
+})
+test('every action code written by the two services has a French name', () => {
+  const codes = (folder, pattern) => {
+    const base = new URL(folder, import.meta.url)
+    return readdirSync(base)
+      .filter((name) => name.endsWith('.py') && !name.startsWith('test'))
+      .flatMap((name) => [...readFileSync(new URL(name, base), 'utf8').matchAll(pattern)])
+      .map((match) => match[1])
+  }
+  const written = new Set([
+    ...codes(
+      '../../apps/assurance/backend/crm/',
+      /'((?:admin_search|advisor|appointment|assignment|calendly|contacts?|lot|policy|schema|statistics)\.[a-z_]+)'/g,
+    ),
+    ...codes('../../core/', /'(isolation\.[a-z_]+\.[a-z0-9_]+)'/g),
+  ])
+  assert.ok(written.size > 60)
+  assert.deepEqual([...written].filter((code) => !labels.journalActions[code]).sort(), [])
 })
