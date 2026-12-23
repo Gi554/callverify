@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import EntreeCadre from './EntreeCadre.vue';
 const props = defineProps<{
   id: string;
   token: string;
@@ -32,31 +33,51 @@ async function accept() {
 }
 </script>
 <template>
-  <section class="amx-login">
-    <h1>Accepter votre invitation</h1>
-    <p v-if="error" role="alert">{{ error }}</p>
-    <p v-if="done" role="status">
-      Votre compte est prêt. Connectez-vous avec l’identifiant reçu par e-mail.
-    </p>
-    <form v-else @submit.prevent="accept">
-      <label
-        >Choisissez votre mot de passe<input
-          v-model="password"
-          type="password"
-          required
-          minlength="12"
-          maxlength="256"
-          autocomplete="new-password" /></label
-      ><label
-        >Confirmez le mot de passe<input
-          v-model="confirmation"
-          type="password"
-          required
-          minlength="12"
-          maxlength="256"
-          autocomplete="new-password" /></label
-      ><button class="primary" :disabled="busy">Créer mon accès</button>
+  <EntreeCadre :title="done ? 'C’est prêt\u00a0!' : 'Bienvenue\u00a0!'" photo="invitation">
+    <form @submit.prevent="accept">
+      <template v-if="done">
+        <p role="status">
+          Votre compte est prêt. Connectez-vous avec l’identifiant reçu par e-mail.
+        </p>
+        <button type="button" class="connexion-entrer" @click="$emit('close')">Me connecter</button>
+      </template>
+      <template v-else>
+        <p>Choisissez votre mot de passe pour ouvrir votre accès à Orvia.</p>
+        <div>
+          <label for="invite-password">Mot de passe</label>
+          <input
+            id="invite-password"
+            v-model="password"
+            type="password"
+            autocomplete="new-password"
+            minlength="12"
+            maxlength="256"
+            required
+            :disabled="busy"
+          />
+        </div>
+        <div>
+          <label for="invite-confirmation">Le même, encore une fois</label>
+          <input
+            id="invite-confirmation"
+            v-model="confirmation"
+            type="password"
+            autocomplete="new-password"
+            minlength="12"
+            maxlength="256"
+            required
+            :disabled="busy"
+          />
+        </div>
+        <p class="connexion-aide">12 caractères au minimum.</p>
+        <p v-if="error" class="connexion-erreur" role="alert">{{ error }}</p>
+        <button class="connexion-entrer" :disabled="busy">
+          {{ busy ? 'Création…' : 'Créer mon accès' }}
+        </button>
+        <button type="button" class="connexion-oubli" @click="$emit('close')">
+          Retour à la connexion
+        </button>
+      </template>
     </form>
-    <button class="secondary" @click="$emit('close')">Retour à la connexion</button>
-  </section>
+  </EntreeCadre>
 </template>
