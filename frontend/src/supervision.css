@@ -20,7 +20,7 @@
 }
 .supervision-barre img {
   display: block;
-  height: 42px;
+  height: 30px;
 }
 .supervision-barre nav {
   display: flex;
@@ -465,7 +465,7 @@
     min-height: 62px;
   }
   .supervision-barre img {
-    height: 34px;
+    height: 26px;
   }
   .supervision-barre > div span {
     display: none;

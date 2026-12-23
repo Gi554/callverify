@@ -4,7 +4,11 @@ defineProps<{ title: string; photo?: 'invitation' | 'oubliee' }>();
 </script>
 <template>
   <div class="connexion" :class="photo && 'connexion-' + photo">
-    <a class="connexion-logo" href="/crm"><img src="/marque/orvia-clair.svg" alt="Orvia" /></a>
+    <a class="connexion-logo" href="/crm"
+      ><picture
+        ><source media="(max-width: 760px)" srcset="/marque/orvia-petit-blanc.svg" />
+        <img src="/marque/orvia-blanc.svg" alt="Orvia" /></picture
+    ></a>
     <main>
       <h1>{{ title }}</h1>
       <slot />
@@ -51,7 +55,7 @@ defineProps<{ title: string; photo?: 'invitation' | 'oubliee' }>();
 }
 .connexion .connexion-logo img {
   display: block;
-  height: 54px;
+  height: 56px;
 }
 .connexion main {
   flex: 1;
@@ -156,8 +160,11 @@ defineProps<{ title: string; photo?: 'invitation' | 'oubliee' }>();
     background: #db3757 url('./assets/brand/connexion-mobile.webp') 50% 100% / 100% 520px no-repeat;
     background-position: 50% 0;
   }
+  .connexion .connexion-logo {
+    margin-bottom: 16px;
+  }
   .connexion .connexion-logo img {
-    height: 42px;
+    height: 38px;
   }
   .connexion-invitation {
     background: #f0703f url('./assets/brand/entree-invitation-mobile.webp') 50% 0 / 100% auto

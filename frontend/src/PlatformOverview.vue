@@ -244,7 +244,7 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', navigate));
 <template>
   <div class="supervision">
     <header class="supervision-barre">
-      <a href="/crm"><img src="/marque/orvia-clair.svg" alt="Orvia" /></a>
+      <a href="/crm"><img src="/marque/orvia-petit-blanc.svg" alt="Orvia" /></a>
       <nav aria-label="Super administration">
         <a
           v-for="item in sections"
