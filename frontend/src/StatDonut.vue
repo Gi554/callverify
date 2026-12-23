@@ -63,19 +63,18 @@ const share = (value: number) =>
   display: grid;
   gap: 14px;
   align-content: start;
-  padding: 18px;
-  border: 1px solid var(--trait);
-  border-radius: 14px;
-  background: white;
+  padding: 18px 0 0;
+  border-top: 2px solid var(--encre);
 }
-.donut-card h3 {
+.crm-shell.crm-connected .crm-stage .donut-card h3 {
   margin: 0;
-  font-size: 15px;
   color: var(--encre);
+  font: 800 28px/1 var(--police-titre) !important;
+  text-transform: uppercase;
 }
 .donut {
   position: relative;
-  width: min(170px, 100%);
+  width: min(210px, 100%);
   margin: 0 auto;
 }
 .donut svg {
@@ -86,10 +85,10 @@ const share = (value: number) =>
 .donut-track,
 .donut-arc {
   fill: none;
-  stroke-width: 14;
+  stroke-width: 20;
 }
 .donut-track {
-  stroke: #eef1f6;
+  stroke: var(--fond-fonce);
 }
 .donut-center {
   position: absolute;
@@ -99,12 +98,12 @@ const share = (value: number) =>
   text-align: center;
 }
 .donut-center strong {
-  font-size: 24px;
   color: var(--encre);
+  font: 800 40px/1 var(--police-titre);
 }
 .donut-center span {
   color: var(--encre-claire);
-  font-size: 11px;
+  font-size: 13px;
 }
 .donut-card ul {
   display: grid;
@@ -112,8 +111,8 @@ const share = (value: number) =>
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 12px;
-  color: var(--encre-claire);
+  font-size: 15px;
+  color: var(--encre);
 }
 .donut-card li {
   display: flex;
@@ -121,15 +120,14 @@ const share = (value: number) =>
   gap: 8px;
 }
 .donut-card li i {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
+  width: 14px;
+  height: 14px;
   flex: none;
 }
 .donut-card li b {
   margin-left: auto;
   color: var(--encre);
-  font-weight: 600;
+  font-weight: 750;
   white-space: nowrap;
 }
 </style>

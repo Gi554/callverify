@@ -1,13 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue';
-import {
-  BarChart3,
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  PhoneCall,
-  Users,
-} from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight } from 'lucide-vue-next';
 import IsolationPageHeader from './IsolationPageHeader.vue';
 import StatKpi from './StatKpi.vue';
 import StatBars from './StatBars.vue';
@@ -53,6 +46,10 @@ const metrics = [
   { key: 'awaiting_result', label: 'Résultats attendus' },
   { key: 'sale_unknown', label: 'Résultat commercial attendu' },
 ];
+const long = (day: string) =>
+  new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+    .format(new Date(day + 'T12:00:00Z'))
+    .replace(/^1 /, '1er ');
 const days = computed(() => data.value?.daily || []);
 const reportDayLabel = computed(() =>
   new Intl.DateTimeFormat('fr-CA', {
@@ -207,19 +204,16 @@ onBeforeUnmount(() => version++);
   <div class="iso-page setter-performance">
     <IsolationPageHeader
       :title="admin ? 'Performance des setters' : 'Ma performance'"
-      subtitle="Votre activité et vos résultats, dans un seul espace. Heure du Québec."
+      :subtitle="
+        admin
+          ? 'L’activité et les résultats de chaque setter. Heure du Québec.'
+          : 'Votre activité et vos résultats, dans un seul espace. Heure du Québec.'
+      "
       :eyebrow="workspace.toUpperCase() + ' · PERFORMANCE'"
       :busy="busy"
       @refresh="load"
     />
     <form class="iso-panel performance-filters" @submit.prevent="load">
-      <div class="filter-intro">
-        <span class="filter-icon"><CalendarDays :size="18" /></span>
-        <div>
-          <strong>Période d’analyse</strong
-          ><small>Heure du Québec · sélectionnez un setter ou toute l’équipe.</small>
-        </div>
-      </div>
       <label v-if="admin"
         >Setter à consulter<select v-model="agent" :disabled="busy" @change="load">
           <option v-for="item in agents" :key="item.id" :value="String(item.id)">
@@ -235,7 +229,6 @@ onBeforeUnmount(() => version++);
     <section v-if="admin && agents.length" class="iso-panel team-report">
       <div class="section-heading">
         <div>
-          <div class="section-kicker"><Users :size="15" /> SUIVI DE L’ÉQUIPE</div>
           <h2>Rapport quotidien</h2>
           <p>Comparez les setters sur une journée précise.</p>
         </div>
@@ -355,26 +348,25 @@ onBeforeUnmount(() => version++);
       </details>
     </section>
     <template v-if="data"
-      ><section class="selected-setter-heading">
-        <div>
-          <span class="selected-setter-eyebrow">DÉTAIL DU SETTER SÉLECTIONNÉ</span>
-          <h2><BarChart3 :size="20" />{{ data.agent_name }}</h2>
+      ><section class="chiffre-geant">
+        <div class="chiffre-texte">
+          <p>
+            <strong>{{ data.agent_name }}</strong
+            >, du {{ long(from) }} au {{ long(to) }}
+          </p>
+          <StatKpi class="geant" :label="metrics[0].label" :value="data.totals.booked" />
+          <div class="chiffre-suite">
+            <StatKpi
+              v-for="item in metrics.slice(1, 3)"
+              :key="item.key"
+              :label="item.label"
+              :value="data.totals[item.key]"
+            />
+          </div>
         </div>
-        <span class="selected-setter-period">{{ from }} → {{ to }}</span>
       </section>
       <section class="metric-group">
-        <div class="metric-group-title"><CalendarDays :size="16" /> Rendez-vous</div>
-        <div class="performance-kpis">
-          <StatKpi
-            v-for="item in metrics.slice(0, 3)"
-            :key="item.key"
-            :label="item.label"
-            :value="data.totals[item.key]"
-          />
-        </div>
-      </section>
-      <section class="metric-group">
-        <div class="metric-group-title"><Users :size="16" /> Portefeuille</div>
+        <h2>{{ admin ? 'Prospects du setter' : 'Mes prospects' }}</h2>
         <div class="performance-kpis">
           <StatKpi
             v-for="item in metrics.slice(3, 6)"
@@ -385,7 +377,7 @@ onBeforeUnmount(() => version++);
         </div>
       </section>
       <section class="metric-group">
-        <div class="metric-group-title"><BarChart3 :size="16" /> Résultats commerciaux</div>
+        <h2>Résultats commerciaux</h2>
         <div class="performance-kpis">
           <StatKpi
             v-for="item in metrics.slice(6)"
@@ -411,7 +403,6 @@ onBeforeUnmount(() => version++);
         </p>
       </section>
       <section class="iso-panel calls-panel">
-        <div class="section-kicker"><PhoneCall :size="15" /> TÉLÉPHONIE</div>
         <h2>Appels Orvia</h2>
         <p v-if="callError" role="alert" class="error">{{ callError }}</p>
         <div class="performance-kpis">
@@ -439,9 +430,9 @@ onBeforeUnmount(() => version++);
         title="Rendez-vous et résultats"
         :days="days"
         :series="[
-          { key: 'scheduled', label: 'Planifiés', color: '#7661e8' },
-          { key: 'held', label: 'Tenus', color: '#2f6fed' },
-          { key: 'closed', label: 'Ventes', color: '#2ab48b' },
+          { key: 'scheduled', label: 'Planifiés', color: '#f6bcc4' },
+          { key: 'held', label: 'Tenus', color: '#1f2350' },
+          { key: 'closed', label: 'Ventes', color: '#d92e58' },
         ]"
       />
       <StatBars
@@ -449,8 +440,8 @@ onBeforeUnmount(() => version++);
         title="Appels Orvia"
         :days="callDays"
         :series="[
-          { key: 'attempts', label: 'Tentatives', color: '#a5b4fc' },
-          { key: 'calls', label: 'Acceptés par le poste', color: '#2f6fed' },
+          { key: 'attempts', label: 'Tentatives', color: '#f6bcc4' },
+          { key: 'calls', label: 'Acceptés par le poste', color: '#1f2350' },
         ]"
       />
       <p class="performance-definition">{{ data.definition }}</p></template
@@ -463,42 +454,23 @@ onBeforeUnmount(() => version++);
   flex-wrap: wrap;
   align-items: end;
   gap: 16px;
-  padding: 18px;
-  background: #fff;
 }
-.filter-intro {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  flex: 1 1 240px;
-  color: var(--encre);
-}
-.filter-intro small,
 .day-nav small {
   display: block;
   margin-top: 3px;
   color: var(--encre-claire);
   font-size: 11px;
 }
-.filter-icon {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  color: var(--encre);
-  background: var(--rose-pale);
-}
 .performance-filters label {
   display: grid;
   gap: 8px;
-  flex: 1 1 180px;
-  font-size: 12px;
+  flex: 0 1 240px;
+  font-size: 14px;
 }
 .performance-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 26px 20px;
 }
 h2 {
   display: flex;
@@ -506,41 +478,13 @@ h2 {
   gap: 9px;
 }
 .performance-definition {
-  font-size: 12px;
+  max-width: 80ch;
+  font-size: 14px;
   color: var(--encre-claire);
   line-height: 1.7;
 }
-.selected-setter-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 28px 0 14px;
-  padding: 18px 20px;
-  border: 1px solid var(--trait);
-  border-radius: 16px;
-  background: var(--rose-pale);
-}
-.section-kicker {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--encre-claire);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-}
 .metric-group {
-  margin: 20px 0;
-}
-.metric-group-title {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0 0 10px 2px;
-  color: var(--encre);
-  font-size: 13px;
-  font-weight: 750;
+  margin: 36px 0;
 }
 .day-nav {
   display: flex;
@@ -596,24 +540,6 @@ h2 {
     transform: rotate(360deg);
   }
 }
-.calls-panel {
-  border-top: 3px solid var(--encre);
-}
-.selected-setter-heading h2 {
-  margin: 6px 0 0;
-  color: var(--encre);
-}
-.selected-setter-eyebrow {
-  color: var(--encre-claire);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-}
-.selected-setter-period {
-  color: var(--encre-claire);
-  font-size: 12px;
-  white-space: nowrap;
-}
 .team-report tbody tr {
   cursor: pointer;
   transition: background 0.15s ease;
@@ -655,9 +581,6 @@ h2 {
   }
 }
 @media (max-width: 560px) {
-  .performance-kpis {
-    grid-template-columns: 1fr;
-  }
   .performance-filters button {
     width: 100%;
   }

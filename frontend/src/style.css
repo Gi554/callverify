@@ -494,38 +494,6 @@ label textarea {
   font-weight: 400;
   color: var(--encre-claire);
 }
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 25px;
-}
-.kpi-card {
-  background: white;
-  border-radius: 13px;
-  padding: 20px 21px;
-  border: 1px solid var(--trait);
-  position: relative;
-}
-.kpi-card > span:not(.kpi-icon) {
-  display: block;
-  color: var(--encre-claire);
-  font-size: 11px;
-  margin-bottom: 14px;
-}
-.kpi-card > strong {
-  display: block;
-  font-family: var(--police-texte);
-  font-weight: 750;
-  font-size: 31px;
-  letter-spacing: -1.2px;
-  line-height: 1.2;
-}
-.kpi-card > small {
-  font-size: 9px;
-  margin-top: 11px;
-  color: var(--encre-claire);
-}
 .kpi-icon {
   display: flex;
   align-items: center;

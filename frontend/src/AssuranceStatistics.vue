@@ -79,12 +79,12 @@ const percent = (value: number | null | undefined) =>
     ? '—'
     : new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(value) + ' %';
 const outcomes = computed(() => [
-  { label: 'Effectués', value: totals.value.performed || 0, color: '#2f6fed' },
-  { label: 'Absences déclarées', value: totals.value.absent || 0, color: '#38bdf8' },
-  { label: 'Autres non effectués', value: totals.value.other_not_performed || 0, color: '#a5b4fc' },
-  { label: 'Sans compte rendu', value: totals.value.reports_due || 0, color: '#f59e0b' },
-  { label: 'À venir', value: totals.value.upcoming || 0, color: '#d0d5dd' },
-  { label: 'Annulés', value: totals.value.cancelled || 0, color: '#f97066' },
+  { label: 'Effectués', value: totals.value.performed || 0, color: '#1f2350' },
+  { label: 'Absences déclarées', value: totals.value.absent || 0, color: '#d92e58' },
+  { label: 'Autres non effectués', value: totals.value.other_not_performed || 0, color: '#ff7a52' },
+  { label: 'Sans compte rendu', value: totals.value.reports_due || 0, color: '#f6bcc4' },
+  { label: 'À venir', value: totals.value.upcoming || 0, color: '#a9abc0' },
+  { label: 'Annulés', value: totals.value.cancelled || 0, color: '#e3e1ea' },
 ]);
 const period = computed(() => {
   const format = (day: string) =>
@@ -99,9 +99,9 @@ const period = computed(() => {
 const secondary = [
   { key: 'incidents', label: 'Signalements ultérieurs' },
   { key: 'problem_reports', label: 'Comptes rendus avec problème' },
-  { key: 'open_tasks', label: 'Tâches ouvertes' },
-  { key: 'overdue_tasks', label: 'Tâches en retard' },
-  { key: 'closed_tasks', label: 'Tâches clôturées' },
+  { key: 'open_tasks', label: 'Tâches ouvertes après un rendez-vous' },
+  { key: 'overdue_tasks', label: 'Tâches en retard après un rendez-vous' },
+  { key: 'closed_tasks', label: 'Tâches clôturées après un rendez-vous' },
 ];
 async function load() {
   busy.value = true;
@@ -140,16 +140,6 @@ onMounted(load);
 
 <template>
   <section class="stats">
-    <header class="stats-hello">
-      <h2>Bonjour{{ username ? ', ' + username : '' }}</h2>
-      <p>
-        {{
-          role === 'administrator'
-            ? 'Voici l’activité de rendez-vous de toute l’équipe Assurance.'
-            : 'Voici l’activité de vos rendez-vous Assurance.'
-        }}
-      </p>
-    </header>
     <header class="stats-toolbar">
       <div class="stats-presets" role="group" aria-label="Période">
         <button
@@ -175,7 +165,7 @@ onMounted(load);
         <label>Au<input v-model="to" type="date" required /></label>
         <button class="primary" :disabled="busy"><RefreshCw :size="15" />Calculer</button>
       </form>
-      <div class="stats-exports">
+      <div v-if="role !== 'setter'" class="stats-exports">
         <span><Download :size="15" />Exporter</span>
         <button class="secondary" :disabled="busy" @click="download('xlsx')">Excel</button>
         <button class="secondary" :disabled="busy" @click="download('csv')">CSV</button
@@ -183,18 +173,20 @@ onMounted(load);
       </div>
     </header>
     <p v-if="error" role="alert" class="stats-error">{{ error }}</p>
-    <p class="stats-period">
-      {{ period }} · {{ role === 'administrator' ? 'toute l’équipe' : 'vos rendez-vous' }}
-      <span v-if="result"> · calculé le {{ new Date(result.as_of).toLocaleString('fr-FR') }}</span>
-    </p>
     <p v-if="busy && !result" role="status" class="stats-loading">Calcul des statistiques…</p>
     <template v-if="result">
+      <section class="chiffre-geant">
+        <div class="chiffre-texte">
+          <p>{{ period }}, {{ role === 'administrator' ? 'toute l’équipe' : 'vos rendez-vous' }}</p>
+          <StatKpi
+            class="geant"
+            label="Rendez-vous pris pendant la période"
+            :value="value('booked')"
+            hint="Selon la date de création, quelle que soit la date prévue."
+          />
+        </div>
+      </section>
       <div class="stats-kpis">
-        <StatKpi
-          label="Rendez-vous pris pendant la période"
-          :value="value('booked')"
-          hint="Selon la date de création, quelle que soit la date prévue."
-        />
         <StatKpi
           label="Rendez-vous"
           :value="value('appointments')"
@@ -235,8 +227,8 @@ onMounted(load);
           title="Volume des rendez-vous"
           :days="daily"
           :series="[
-            { key: 'appointments', label: 'Réservés', color: '#7dd3fc' },
-            { key: 'performed', label: 'Effectués', color: '#2f6fed' },
+            { key: 'appointments', label: 'Réservés', color: '#f6bcc4' },
+            { key: 'performed', label: 'Effectués', color: '#1f2350' },
           ]"
         />
       </div>
@@ -334,23 +326,13 @@ onMounted(load);
 .stats {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: 32px;
   container: stats / inline-size;
-}
-.stats-hello h2 {
-  margin: 0;
-  color: var(--encre);
-  font-size: 24px;
-}
-.stats-hello p {
-  margin: 4px 0 0;
-  color: var(--encre-claire);
-  font-size: 14px;
 }
 .stats-charts {
   display: grid;
   grid-template-columns: minmax(240px, 1fr) minmax(0, 2.2fr);
-  gap: 14px;
+  gap: 32px;
 }
 @container stats (max-width: 760px) {
   .stats-charts {
@@ -358,15 +340,14 @@ onMounted(load);
   }
 }
 .stats-table {
-  padding: 18px;
-  border: 1px solid var(--trait);
-  border-radius: 14px;
-  background: white;
+  padding-top: 18px;
+  border-top: 2px solid var(--encre);
 }
-.stats-table h3 {
+.crm-shell.crm-connected .crm-stage .stats-table h3 {
   margin: 0 0 12px;
-  font-size: 15px;
   color: var(--encre);
+  font: 800 28px/1 var(--police-titre) !important;
+  text-transform: uppercase;
 }
 .stats-toolbar {
   display: flex;
@@ -375,25 +356,25 @@ onMounted(load);
   gap: 10px 16px;
 }
 .stats-presets {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--fond-fonce);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .stats-presets button {
-  border: 0;
-  border-radius: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--trait-champ);
+  border-radius: 4px;
   background: none;
-  color: var(--encre-claire);
-  padding: 8px 12px;
-  font-size: 12px;
-  font-weight: 600;
+  color: var(--encre);
+  font-size: 15px;
+  font-weight: 650;
   cursor: pointer;
 }
 .stats-presets button.is-active {
-  background: white;
-  color: var(--encre);
-  box-shadow: 0 1px 4px #1f2f4518;
+  border-color: var(--encre);
+  background: var(--encre);
+  color: #fff;
 }
 .stats-range {
   display: flex;
@@ -405,8 +386,8 @@ onMounted(load);
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
-  color: var(--encre-claire);
+  font-size: 14px;
+  color: var(--encre);
 }
 .stats-range button,
 .stats-exports span {
@@ -419,13 +400,8 @@ onMounted(load);
   align-items: center;
   gap: 8px;
   margin-left: auto;
-  font-size: 12px;
-  color: var(--encre-claire);
-}
-.stats-period {
-  margin: 0;
-  color: var(--encre-claire);
-  font-size: 13px;
+  font-size: 14px;
+  color: var(--encre);
 }
 .stats-error {
   color: #b42318;
@@ -433,7 +409,7 @@ onMounted(load);
 .stats-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 26px 20px;
 }
 .rate-bar {
   display: block;
@@ -445,12 +421,12 @@ onMounted(load);
 .rate-bar span {
   display: block;
   height: 100%;
-  background: #23784a;
+  background: var(--rouge);
 }
 .stats-secondary {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 14px 32px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -459,15 +435,12 @@ onMounted(load);
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: 99px;
-  background: var(--fond);
-  color: var(--encre-claire);
-  font-size: 12px;
+  color: var(--encre);
+  font-size: 14px;
 }
 .stats-secondary strong {
   color: var(--encre);
-  font-size: 14px;
+  font: 800 30px/1 var(--police-titre);
 }
 .stats-table td small {
   color: var(--encre-claire);
@@ -497,18 +470,17 @@ onMounted(load);
   align-items: center;
   gap: 8px;
   margin-top: 10px;
-  color: var(--encre-claire);
-  font-size: 12px;
+  color: var(--encre);
+  font-size: 14px;
 }
 .stats-pages span {
   margin-right: auto;
 }
 .stats-method {
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: var(--fond);
-  color: var(--encre-claire);
-  font-size: 13px;
+  padding: 14px 0;
+  border-top: 1px solid var(--trait);
+  color: var(--encre);
+  font-size: 14px;
 }
 .stats-method summary {
   display: flex;
@@ -526,11 +498,6 @@ onMounted(load);
 @container stats (max-width: 640px) {
   .stats-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@container stats (max-width: 460px) {
-  .stats-kpis {
-    grid-template-columns: 1fr;
   }
 }
 </style>

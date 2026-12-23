@@ -102,18 +102,22 @@ const details = [
   'upcoming',
   'cancelled',
 ];
+const long = (day: string) =>
+  new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' })
+    .format(new Date(day + 'T12:00:00Z'))
+    .replace(/^1 /, '1er ');
 const outcomes = computed(() => [
-  { label: 'Ventes conclues', value: totals.value.closed || 0, color: '#2f6fed' },
-  { label: 'Tenus, vente non conclue', value: totals.value.not_closed || 0, color: '#7dd3fc' },
+  { label: 'Ventes conclues', value: totals.value.closed || 0, color: '#d92e58' },
+  { label: 'Tenus, vente non conclue', value: totals.value.not_closed || 0, color: '#1f2350' },
   {
     label: 'Tenus, vente non renseignée',
     value: totals.value.closure_unknown || 0,
-    color: '#a5b4fc',
+    color: '#7d80a3',
   },
-  { label: 'Non tenus déclarés', value: totals.value.not_performed || 0, color: '#f97066' },
-  { label: 'Résultat manquant', value: totals.value.results_due || 0, color: '#f59e0b' },
-  { label: 'À venir', value: totals.value.upcoming || 0, color: '#d0d5dd' },
-  { label: 'Annulés', value: totals.value.cancelled || 0, color: '#98a2b3' },
+  { label: 'Non tenus déclarés', value: totals.value.not_performed || 0, color: '#ff7a52' },
+  { label: 'Résultat manquant', value: totals.value.results_due || 0, color: '#f6bcc4' },
+  { label: 'À venir', value: totals.value.upcoming || 0, color: '#a9abc0' },
+  { label: 'Annulés', value: totals.value.cancelled || 0, color: '#e3e1ea' },
 ]);
 async function load(criteria = query(), target = 1) {
   if (busy.value) return;
@@ -153,7 +157,7 @@ onMounted(() => load());
 <template>
   <section class="isolation-statistics iso-page">
     <IsolationPageHeader
-      title="Vos résultats, en perspective"
+      title="Statistiques"
       :subtitle="
         'Bonjour' +
         (username ? ', ' + username : '') +
@@ -190,31 +194,44 @@ onMounted(() => load());
     </p>
     <template v-if="result"
       ><div class="statistics-period">
-        <strong>{{ result.from }} → {{ result.to }}</strong
-        ><span>{{ result.timezone }}</span
-        ><button class="secondary" :disabled="busy" @click="download('xlsx')">
-          Télécharger Excel</button
-        ><button class="secondary" :disabled="busy" @click="download('csv')">Télécharger CSV</button
-        ><button class="secondary" :disabled="busy" @click="download('pdf')">PDF</button>
+        <strong>Du {{ long(result.from) }} au {{ long(result.to) }}</strong
+        ><template v-if="role !== 'setter'"
+          ><button class="secondary" :disabled="busy" @click="download('xlsx')">
+            Télécharger Excel</button
+          ><button class="secondary" :disabled="busy" @click="download('csv')">
+            Télécharger CSV</button
+          ><button class="secondary" :disabled="busy" @click="download('pdf')">
+            PDF
+          </button></template
+        >
       </div>
-      <section v-if="result.payable" aria-label="Rendez-vous payables">
-        <h3>Rendez-vous payables sur la période</h3>
-        <div class="statistics-kpis">
+      <section
+        v-if="result.payable"
+        class="chiffre-geant avec-photo"
+        aria-label="Rendez-vous payables"
+      >
+        <div class="chiffre-texte">
           <StatKpi
-            label="Présentés — non closés"
-            :value="number(result.payable.presented_not_closed)"
+            class="geant"
+            label="Rendez-vous payables sur la période"
+            :value="number(result.payable.payable)"
           />
-          <StatKpi label="Présentés — closés" :value="number(result.payable.presented_closed)" />
-          <StatKpi label="Total payable" :value="number(result.payable.payable)" />
+          <div class="chiffre-suite">
+            <StatKpi
+              label="Présentés — non closés"
+              :value="number(result.payable.presented_not_closed)"
+            />
+            <StatKpi label="Présentés — closés" :value="number(result.payable.presented_closed)" />
+          </div>
+          <p>
+            Un seul crédit de présence par dossier commercial ; la présence est payable même sans
+            vente.
+          </p>
+          <p v-if="result.payable.sale_unknown">
+            {{ number(result.payable.sale_unknown) }} présence(s) payable(s) dont la vente reste à
+            préciser.
+          </p>
         </div>
-        <p>
-          Un seul crédit de présence par dossier commercial ; la présence est payable même sans
-          vente.
-        </p>
-        <p v-if="result.payable.sale_unknown">
-          {{ number(result.payable.sale_unknown) }} présence(s) payable(s) dont la vente reste à
-          préciser.
-        </p>
       </section>
       <div class="statistics-kpis">
         <StatKpi
@@ -257,9 +274,9 @@ onMounted(() => load());
           title="Volume des rendez-vous"
           :days="daily"
           :series="[
-            { key: 'visits', label: 'Réservés', color: '#7dd3fc' },
-            { key: 'performed', label: 'Tenus', color: '#2f6fed' },
-            { key: 'closed', label: 'Ventes', color: '#12a05c' },
+            { key: 'visits', label: 'Réservés', color: '#f6bcc4' },
+            { key: 'performed', label: 'Tenus', color: '#1f2350' },
+            { key: 'closed', label: 'Ventes', color: '#d92e58' },
           ]"
         />
       </div>
@@ -331,7 +348,7 @@ onMounted(() => load());
           Suivant
         </button>
       </div>
-      <p>
+      <p v-if="role !== 'setter'">
         Les exports contiennent toutes les lignes autorisées du regroupement affiché, au-delà de
         cette page. Ils ne contiennent ni coordonnées de prospects ni notes.
       </p></template
@@ -365,37 +382,22 @@ onMounted(() => load());
 }
 .statistics-period span {
   color: var(--encre-claire);
-  font-size: 12px;
-}
-.statistics-hello h2 {
-  margin: 0;
-  color: var(--encre);
-  font-size: 24px;
-}
-.statistics-hello p {
-  margin: 4px 0 0;
-  color: var(--encre-claire);
   font-size: 14px;
 }
 .statistics-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin: 20px 0 14px;
+  gap: 26px 20px;
+  margin: 36px 0;
 }
 .statistics-charts {
   display: grid;
   grid-template-columns: minmax(240px, 1fr) minmax(0, 2.2fr);
-  gap: 14px;
+  gap: 32px;
 }
 @container stats (max-width: 640px) {
   .statistics-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@container stats (max-width: 460px) {
-  .statistics-kpis {
-    grid-template-columns: 1fr;
   }
 }
 @container stats (max-width: 760px) {
@@ -406,8 +408,8 @@ onMounted(() => load());
 .statistics-details {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 14px 0;
+  gap: 14px 32px;
+  margin: 32px 0;
   padding: 0;
   list-style: none;
 }
@@ -415,34 +417,29 @@ onMounted(() => load());
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: 99px;
-  background: var(--fond);
-  color: var(--encre-claire);
-  font-size: 12px;
-}
-.statistics-details strong {
   color: var(--encre);
   font-size: 14px;
 }
-.statistics-groups {
-  margin: 18px 0;
-  padding: 18px;
-  border: 1px solid var(--trait);
-  border-radius: 14px;
-  background: white;
+.statistics-details strong {
+  color: var(--encre);
+  font: 800 30px/1 var(--police-titre);
 }
-.statistics-groups h4 {
+.statistics-groups {
+  margin: 32px 0;
+  padding-top: 18px;
+  border-top: 2px solid var(--encre);
+}
+.crm-shell .statistics-groups h4 {
   margin: 0 0 12px;
-  font-size: 15px;
+  font: 800 28px/1 var(--police-titre) !important;
+  text-transform: uppercase;
   color: var(--encre);
 }
 .isolation-statistics details {
-  padding: 16px;
-  border: 1px solid var(--trait);
-  border-radius: 10px;
+  padding: 14px 0;
+  border-top: 1px solid var(--trait);
   margin: 18px 0;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.8;
 }
 .isolation-statistics summary {
@@ -452,7 +449,8 @@ onMounted(() => load());
   min-width: 105px;
 }
 .isolation-statistics p {
-  font-size: 12px;
+  max-width: 80ch;
+  font-size: 14px;
   line-height: 1.7;
 }
 </style>
