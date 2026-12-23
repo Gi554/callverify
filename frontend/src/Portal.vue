@@ -945,6 +945,23 @@ onMounted(async () => {
         error = '';
       "
     />
+    <PortalInvitationAccept
+      v-else-if="inviteId"
+      :id="inviteId"
+      :token="inviteToken"
+      :request="portal"
+      @close="
+        inviteId = '';
+        inviteToken = '';
+      "
+    />
+    <PortalRecovery
+      v-else-if="recoveryOpen"
+      :uid="resetUid"
+      :token="resetToken"
+      :request="portal"
+      @close="closeRecovery"
+    />
     <PortalMfaSetup
       v-else-if="ready && user?.mfa_required && !user?.mfa_enabled"
       :portal="portal"
@@ -1007,24 +1024,7 @@ onMounted(async () => {
         />
         <p v-if="calendarNotice" role="status">{{ calendarNotice }}</p>
         <p v-if="error" role="alert" class="error">{{ error }}</p>
-        <PortalInvitationAccept
-          v-if="ready && inviteId"
-          :id="inviteId"
-          :token="inviteToken"
-          :request="portal"
-          @close="
-            inviteId = '';
-            inviteToken = '';
-          "
-        />
-        <PortalRecovery
-          v-else-if="ready && recoveryOpen"
-          :uid="resetUid"
-          :token="resetToken"
-          :request="portal"
-          @close="closeRecovery"
-        />
-        <template v-else-if="user">
+        <template v-if="user">
           <div
             v-if="
               !['agenda-settings', 'client-folders'].includes(activeModule) ||
@@ -1396,9 +1396,6 @@ onMounted(async () => {
           </template>
         </template></main
     ></CrmShell>
-    <footer v-if="!user && (recoveryOpen || inviteId)" class="amx-footer">
-      Orvia · Votre espace de travail.
-    </footer>
   </div>
 </template>
 <style>
@@ -1502,20 +1499,11 @@ onMounted(async () => {
   margin-bottom: 40px;
 }
 .amx-heading h1,
-.amx-login h1 {
-  font-size: 38px;
-  letter-spacing: -1.3px;
-  margin: 10px 0 15px;
-}
 .amx-eyebrow {
   color: var(--encre-claire);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.8px;
-}
-.amx-login {
-  max-width: 420px;
-  margin: 40px auto 70px;
 }
 .crm-legacy-link {
   margin-top: 26px;
@@ -1527,14 +1515,6 @@ onMounted(async () => {
 .crm-legacy-link summary {
   cursor: pointer;
   font-weight: 600;
-}
-.is-authenticated .amx-footer {
-  display: none;
-}
-.amx-login form {
-  display: grid;
-  gap: 22px;
-  margin-top: 32px;
 }
 .amx-root label {
   display: grid;
@@ -1551,17 +1531,8 @@ onMounted(async () => {
   color: var(--encre);
 }
 .amx-footnote,
-.amx-footer {
-  font-size: 12px;
-  color: var(--encre-claire);
-  line-height: 1.7;
-}
 .amx-footnote {
   margin-top: 25px;
-}
-.amx-footer {
-  text-align: center;
-  padding: 16px;
 }
 .amx-content {
   padding: 28px;
