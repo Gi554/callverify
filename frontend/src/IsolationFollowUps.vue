@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue';
+import { inject, ref, onMounted, watch } from 'vue';
 import { bookingInterval } from './booking-time';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => window.confirm(message));
 const props = defineProps<{
   prospectId?: number;
   request: (path: string, body?: any) => Promise<any>;
@@ -75,13 +77,21 @@ async function load() {
   rows.value = data.results;
   count.value = data.count;
 }
-function create() {
-  if (draftDirty && !window.confirm('Abandonner la saisie du rappel ?')) return;
+async function create() {
+  if (
+    draftDirty &&
+    !(await confirmer('Abandonner la saisie du rappel ?', 'Abandonner', 'Continuer la saisie'))
+  )
+    return;
   reset();
   creating.value = true;
 }
-function open(row: any, close = false) {
-  if (draftDirty && !window.confirm('Abandonner la saisie du rappel ?')) return;
+async function open(row: any, close = false) {
+  if (
+    draftDirty &&
+    !(await confirmer('Abandonner la saisie du rappel ?', 'Abandonner', 'Continuer la saisie'))
+  )
+    return;
   reset();
   editing.value = row;
   note.value = row.note;
@@ -115,9 +125,17 @@ async function save() {
     emit('saved');
   });
 }
-function close() {
+async function close() {
   if (busy.value || props.blocked) return;
-  if (draftDirty && !window.confirm('Quitter sans enregistrer ce rappel ?')) return;
+  if (
+    draftDirty &&
+    !(await confirmer(
+      'Quitter sans enregistrer ce rappel ?',
+      'Quitter sans enregistrer',
+      'Continuer la saisie',
+    ))
+  )
+    return;
   reset();
   emit('close');
 }

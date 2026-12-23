@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
+import { inject, ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => window.confirm(message));
 const props = defineProps<{
   prospectId: number;
   request: (path: string, body?: any) => Promise<any>;
@@ -104,7 +106,11 @@ async function ensureSaved(includeDefaults = false) {
 async function reload() {
   if (
     dirty.value &&
-    !window.confirm('Recharger et abandonner les modifications de qualification ?')
+    !(await confirmer(
+      'Recharger et abandonner les modifications de qualification ?',
+      'Recharger',
+      'Garder ma saisie',
+    ))
   )
     return;
   try {

@@ -359,7 +359,7 @@ function open(row: any) {
   selected.value = row;
 }
 async function openNotification(id: number) {
-  if (detailBusy.value || (advisorDetail.value && !advisorDetail.value.close())) return;
+  if (detailBusy.value || (advisorDetail.value && !(await advisorDetail.value.close()))) return;
   try {
     const row = await props.request(`appointments/${id}/`);
     month.value = dayKey(new Date(row.starts_at), zone.value).slice(0, 7);
@@ -369,9 +369,9 @@ async function openNotification(id: number) {
     error.value = e.message;
   }
 }
-function closeDetail() {
+async function closeDetail() {
   if (detailBusy.value) return;
-  if (advisorDetail.value && !advisorDetail.value.close()) return;
+  if (advisorDetail.value && !(await advisorDetail.value.close())) return;
   if (isolationDetail.value) {
     isolationDetail.value.close();
     return;

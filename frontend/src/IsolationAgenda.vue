@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { inject, ref, computed, onMounted } from 'vue';
 import SidePanel from './SidePanel.vue';
 import CrmAppointmentsCalendar from './CrmAppointmentsCalendar.vue';
 import { RefreshCw } from 'lucide-vue-next';
 import PortalCalendars from './PortalCalendars.vue';
 import IsolationReminderPolicy from './IsolationReminderPolicy.vue';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => window.confirm(message));
 const props = defineProps<{
   role: string;
   request: (path: string, body?: any) => Promise<any>;
@@ -39,8 +41,16 @@ function edit() {
   draft.value = JSON.parse(JSON.stringify(value.value));
   base.value = JSON.stringify(draft.value);
 }
-function close() {
-  if (!busy.value && (!dirty.value || window.confirm('Abandonner les horaires non enregistrés ?')))
+async function close() {
+  if (
+    !busy.value &&
+    (!dirty.value ||
+      (await confirmer(
+        'Abandonner les horaires non enregistrés ?',
+        'Abandonner',
+        'Continuer la saisie',
+      )))
+  )
     draft.value = null;
 }
 async function save() {
@@ -139,7 +149,6 @@ onMounted(load);
       v-if="tab === 'connection' && role === 'client'"
       workspace="isolation"
       :request="portal"
-      simple
     />
     <IsolationReminderPolicy v-if="role === 'administrator'" :request="request" />
     <SidePanel

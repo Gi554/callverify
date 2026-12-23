@@ -85,7 +85,6 @@ async function save() {
     </section>
     <PortalReminderPhone :request="request" /><PortalSessions :request="request" /><PortalCalendars
       :request="request"
-      simple
     />
   </section>
 </template>

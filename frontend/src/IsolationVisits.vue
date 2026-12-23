@@ -17,6 +17,8 @@ import IsolationSharedActivities from './IsolationSharedActivities.vue';
 import IsolationVisitSupplements from './IsolationVisitSupplements.vue';
 import IsolationVisitHistory from './IsolationVisitHistory.vue';
 import SidePanel from './SidePanel.vue';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => window.confirm(message));
 const nonqualified = ref(false),
   nonqualifiedReason = ref(''),
   nonqualifiedNote = ref('');
@@ -68,12 +70,12 @@ const place = (row: any) => {
   return [fields?.address, fields?.city, fields?.postal_code].filter(Boolean).join(', ');
 };
 // A record with unsaved work refuses to close and stays selected.
-function leaveVisit() {
-  detailRef.value?.close();
+async function leaveVisit() {
+  await detailRef.value?.close();
   return !detailRef.value || !selectedVisit.value;
 }
-function chooseVisit(id: number) {
-  if (id !== selectedVisit.value?.id && leaveVisit())
+async function chooseVisit(id: number) {
+  if (id !== selectedVisit.value?.id && (await leaveVisit()))
     selectedVisit.value = rows.value.find((row) => row.id === id);
 }
 const prospectEmail = ref('');
@@ -121,13 +123,21 @@ const c2 = ref<any>(null),
   // Keep the existing Google flow as the default while exposing the explicit
   // ORVIA-only option for setters/admins when no client link is available.
   publication = ref<'internal' | 'google'>('google');
-function cancelReport() {
+async function cancelReport() {
   if (resultBusy.value) return;
-  if (resultDirty.value && !window.confirm('Abandonner ce résultat sans enregistrer ?')) return;
+  if (
+    resultDirty.value &&
+    !(await confirmer(
+      'Abandonner ce résultat sans enregistrer ?',
+      'Abandonner',
+      'Continuer la saisie',
+    ))
+  )
+    return;
   reporting.value = null;
   resultDirty.value = false;
 }
-function close() {
+async function close() {
   if (busy.value || c2Busy.value || resultBusy.value) return;
   if (
     (!c2Dirty.value &&
@@ -135,7 +145,11 @@ function close() {
       !nonqualifiedNote.value &&
       !resultDirty.value &&
       prospectEmail.value === prospectEmailInitial.value) ||
-    window.confirm('Quitter sans enregistrer les modifications ?')
+    (await confirmer(
+      'Quitter sans enregistrer les modifications ?',
+      'Quitter sans enregistrer',
+      'Continuer la saisie',
+    ))
   )
     emit('close');
 }
@@ -334,11 +348,11 @@ async function saveUnqualified() {
     emit('changed');
   });
 }
-function closeUnqualified() {
+async function closeUnqualified() {
   if (
     !busy.value &&
     ((!nonqualifiedReason.value && !nonqualifiedNote.value) ||
-      window.confirm('Abandonner cette saisie ?'))
+      (await confirmer('Abandonner cette saisie ?', 'Abandonner', 'Continuer la saisie')))
   )
     nonqualified.value = false;
 }

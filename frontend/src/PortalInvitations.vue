@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { inject, ref, onMounted } from 'vue';
 import {
   MailPlus,
   RefreshCw,
@@ -10,6 +10,8 @@ import {
   UserRound,
   Trash2,
 } from 'lucide-vue-next';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => window.confirm(message));
 const props = defineProps<{
   space: string;
   request: (path: string, body?: any, method?: string) => Promise<any>;
@@ -74,7 +76,7 @@ async function create() {
 async function action(row: any, action: string) {
   if (
     action === 'delete' &&
-    !window.confirm(`Supprimer définitivement l’invitation de ${row.username} ?`)
+    !(await confirmer(`Supprimer définitivement l’invitation de ${row.username} ?`, 'Supprimer'))
   ) {
     return;
   }

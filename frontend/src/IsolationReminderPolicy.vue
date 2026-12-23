@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { inject, onMounted, ref } from 'vue';
 import SidePanel from './SidePanel.vue';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => window.confirm(message));
 const props = defineProps<{ request: (path: string, body?: any) => Promise<any> }>();
 const value = ref<any>(null),
   draft = ref<any>(null),
@@ -18,11 +20,15 @@ function edit() {
   draft.value = JSON.parse(JSON.stringify(value.value));
   reason.value = '';
 }
-function close() {
+async function close() {
   if (
     !busy.value &&
     ((!reason.value && JSON.stringify(draft.value) === JSON.stringify(value.value)) ||
-      window.confirm('Abandonner les modifications de relance ?'))
+      (await confirmer(
+        'Abandonner les modifications de relance ?',
+        'Abandonner',
+        'Continuer la saisie',
+      )))
   )
     draft.value = null;
 }

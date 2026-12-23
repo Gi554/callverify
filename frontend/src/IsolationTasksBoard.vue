@@ -153,6 +153,9 @@ function saved() {
   emit('saved');
   void load();
 }
+async function editDetails() {
+  if (await editor.value?.canClose()) pane.value = 'edit';
+}
 function requestClose() {
   if (editor.value) editor.value.close();
   else selected.value = null;
@@ -332,7 +335,7 @@ onBeforeUnmount(() => {
           type="button"
           class="secondary"
           :disabled="detailBusy"
-          @click="editor?.canClose() && (pane = 'edit')"
+          @click="editDetails"
         >
           Modifier le rappel
         </button>
@@ -1083,19 +1086,6 @@ onBeforeUnmount(() => {
   border-radius: 10px;
   font-size: 12px;
   line-height: 1.7;
-}
-.task-discard {
-  background: #fff4e9;
-  padding: 18px;
-  border: 1px solid #f2dfca;
-  border-radius: 12px;
-  font-size: 12px;
-  line-height: 1.7;
-  margin-bottom: 22px;
-  color: #b79c7c;
-}
-.task-discard button {
-  margin: 5px;
 }
 .setter-tasks button:disabled,
 .task-detail-footer button:disabled {

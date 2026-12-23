@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { inject, ref, computed, onMounted } from 'vue';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => confirm(message));
 const props = defineProps<{
   request: (path: string, body?: any) => Promise<any>;
   portal: (path: string, body?: any) => Promise<any>;
@@ -89,7 +91,8 @@ async function give() {
 async function takeBack(person: Person, former = false) {
   if (busy.value || reading.value) return;
   const label = (person.name || 'Compte #' + person.id) + (former ? ' (compte inactif)' : '');
-  if (!confirm('Reprendre les prospects non travaillés de ' + label + ' ?')) return;
+  if (!(await confirmer('Reprendre les prospects non travaillés de ' + label + ' ?', 'Reprendre')))
+    return;
   busy.value = true;
   error.value = notice.value = '';
   try {

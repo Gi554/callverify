@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { inject, ref, onMounted } from 'vue';
 import { RefreshCw } from 'lucide-vue-next';
 import googleLogo from './assets/calendar/google-calendar.png';
 import outlookLogo from './assets/calendar/microsoft-outlook.png';
 import { bookingInterval } from './booking-time';
 import PortalCalendly from './PortalCalendly.vue';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => confirm(message));
 const providers = [
   {
     id: 'google',
@@ -22,9 +24,18 @@ const providers = [
 const props = defineProps<{
   request: (path: string, body?: any) => Promise<any>;
   workspace?: string;
-  simple?: boolean;
 }>();
 const zone = ref('America/Toronto');
+const zones: Record<string, string> = {
+  'America/Toronto': 'Toronto / Montréal',
+  'America/Vancouver': 'Vancouver',
+  'America/Edmonton': 'Edmonton',
+  'America/Winnipeg': 'Winnipeg',
+  'America/Halifax': 'Halifax',
+  'America/St_Johns': 'Saint-Jean',
+};
+const moment = (value: string, timeZone = zone.value) =>
+  new Date(value).toLocaleString('fr-CA', { timeZone, dateStyle: 'long', timeStyle: 'short' });
 const loaded = ref(false);
 const rows = ref<any[]>([]),
   busy = ref(false),
@@ -84,10 +95,8 @@ async function check(row: any) {
     checkedSpace.value = '';
     periods.value = [];
     const result = await props.request(`calendar/${row.workspace}/busy/`, {
-      starts_at: props.simple
-        ? bookingInterval(start.value, zone.value, 15).starts_at
-        : start.value,
-      ends_at: props.simple ? bookingInterval(end.value, zone.value, 15).starts_at : end.value,
+      starts_at: bookingInterval(start.value, zone.value, 15).starts_at,
+      ends_at: bookingInterval(end.value, zone.value, 15).starts_at,
     });
     periods.value = result.busy;
     checkedSpace.value = row.workspace;
@@ -111,9 +120,10 @@ async function sync(row: any) {
 }
 async function withdraw(row: any) {
   if (
-    !confirm(
+    !(await confirmer(
       'Retirer les événements Orvia de cet agenda et arrêter leur synchronisation ? Les rendez-vous CRM sont conservés.',
-    )
+      'Retirer les événements',
+    ))
   )
     return;
   await run(async () => {
@@ -234,39 +244,22 @@ onMounted(() => run(load));
       </div>
       <ol v-if="!row.connected" class="agenda-etapes" aria-label="Les étapes de connexion">
         <li><b>1</b>Connectez votre compte</li>
-        <li><b>2</b>Choisissez vos plages{{ simple ? ' dans « Mes disponibilités »' : '' }}</li>
+        <li><b>2</b>Choisissez vos plages dans « Mes disponibilités »</li>
         <li><b>3</b>Activez la publication</li>
       </ol>
       <div v-if="row.connected" class="connected-tools">
         <form class="availability-check" @submit.prevent="check(row)">
           <fieldset :disabled="busy">
             <legend>Vérifier une période (31 jours maximum)</legend>
-            <label v-if="simple"
+            <label
               >Fuseau de consultation<select v-model="zone">
-                <option value="America/Toronto">Toronto / Montréal</option>
-                <option value="America/Vancouver">Vancouver</option>
-                <option value="America/Edmonton">Edmonton</option>
-                <option value="America/Winnipeg">Winnipeg</option>
-                <option value="America/Halifax">Halifax</option>
-                <option value="America/St_Johns">Saint-Jean</option>
+                <option v-for="(name, id) in zones" :key="id" :value="id">{{ name }}</option>
               </select></label
             >
             <label
-              >{{ simple ? 'Début de la période' : 'Début ISO 8601 avec décalage'
-              }}<input
-                v-model="start"
-                :type="simple ? 'datetime-local' : 'text'"
-                placeholder="2026-12-01T00:00:00-05:00"
-                required
+              >Début de la période<input v-model="start" type="datetime-local" required
             /></label>
-            <label
-              >{{ simple ? 'Fin de la période' : 'Fin ISO 8601 avec décalage'
-              }}<input
-                v-model="end"
-                :type="simple ? 'datetime-local' : 'text'"
-                placeholder="2026-12-02T00:00:00-05:00"
-                required
-            /></label>
+            <label>Fin de la période<input v-model="end" type="datetime-local" required /></label>
             <button class="primary">Vérifier les disponibilités</button>
           </fieldset>
         </form>
@@ -276,9 +269,7 @@ onMounted(() => run(load));
             réserve rien et ne vérifie pas les autres agendas.
           </p>
           <p v-for="(period, index) in periods" :key="index">
-            {{ new Date(period.start).toLocaleString('fr-FR', simple ? { timeZone: zone } : {}) }} →
-            {{ new Date(period.end).toLocaleString('fr-FR', simple ? { timeZone: zone } : {}) }}
-            {{ simple ? zone : '' }}
+            {{ moment(period.start) }} → {{ moment(period.end) }} · {{ zones[zone] }}
           </p>
         </section>
       </div>
@@ -315,11 +306,7 @@ onMounted(() => run(load));
                 >· {{ errors[event.error_code] || 'Vérification nécessaire' }}</span
               >
               ·
-              {{
-                event.checked_at
-                  ? new Date(event.checked_at).toLocaleString('fr-FR')
-                  : 'Non vérifié'
-              }}
+              {{ event.checked_at ? moment(event.checked_at, 'America/Toronto') : 'Non vérifié' }}
             </p>
             <button
               class="secondary"

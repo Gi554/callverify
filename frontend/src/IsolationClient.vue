@@ -67,18 +67,18 @@ async function open(id: number) {
   visit.value = null;
   await loadVisits(id);
 }
-function leave() {
-  detail.value?.close();
+async function leave() {
+  await detail.value?.close();
   return !detail.value || visit.value === null;
 }
-function choose(id: number) {
-  if (id !== selected.value && leave()) void open(id);
+async function choose(id: number) {
+  if (id !== selected.value && (await leave())) void open(id);
 }
-function chooseVisit(id: number) {
-  if (id !== visit.value && leave()) visit.value = id;
+async function chooseVisit(id: number) {
+  if (id !== visit.value && (await leave())) visit.value = id;
 }
-function back() {
-  if (!leave()) return;
+async function back() {
+  if (!(await leave())) return;
   version++;
   selected.value = null;
 }

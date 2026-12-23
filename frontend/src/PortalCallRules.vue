@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // Call guard rails: the hours when calls may be placed, and the numbers that must never be called.
-import { computed, ref, onMounted } from 'vue';
+import { inject, computed, ref, onMounted } from 'vue';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => confirm(message));
 const props = defineProps<{
   space: string;
   request: (path: string, body?: any, method?: string) => Promise<any>;
@@ -102,7 +104,8 @@ const add = () =>
   });
 const remove = (row: any) =>
   run(async () => {
-    if (!confirm('Retirer ' + row.number + ' de la liste d’exclusion ?')) return;
+    if (!(await confirmer('Retirer ' + row.number + ' de la liste d’exclusion ?', 'Retirer')))
+      return;
     await props.request(`${base()}call-exclusions/${row.id}/`, undefined, 'DELETE');
     await loadList();
   });

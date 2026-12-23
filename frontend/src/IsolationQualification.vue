@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { inject, computed, onMounted, ref } from 'vue';
 import { Download, FileUp, Plus, RefreshCw, Search, ShieldCheck } from 'lucide-vue-next';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => window.confirm(message));
 
 const props = defineProps<{
   request: (path: string, body?: any, method?: string) => Promise<any>;
@@ -127,7 +129,12 @@ async function lookup(id: number) {
   });
 }
 async function deleteCampaign(campaign: any) {
-  if (!window.confirm(`Supprimer définitivement la liste « ${campaign.name} » et ses prospects ?`))
+  if (
+    !(await confirmer(
+      `Supprimer définitivement la liste « ${campaign.name} » et ses prospects ?`,
+      'Supprimer',
+    ))
+  )
     return;
   await run(async () => {
     await props.request(`qualification/${campaign.id}/`, undefined, 'DELETE');
@@ -137,9 +144,10 @@ async function deleteCampaign(campaign: any) {
 }
 async function clearCampaign(campaign: any) {
   if (
-    !window.confirm(
+    !(await confirmer(
       `Vider la liste « ${campaign.name} » ? Seules les fiches non traitées seront supprimées. Les fiches traitées ou en cours seront conservées.`,
-    )
+      'Vider la liste',
+    ))
   )
     return;
   await run(async () => {

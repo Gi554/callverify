@@ -220,9 +220,9 @@ test('client conflict retains edits and panel close protects unsaved work', asyn
     await flush()
     assert.match(text(f.root), /Fiche modifiée/)
     globalThis.window = { confirm: () => false }
-    assert.equal(f.exposed.close(), false)
+    assert.equal(await f.exposed.close(), false)
     globalThis.window = { confirm: () => true }
-    assert.equal(f.exposed.close(), true)
+    assert.equal(await f.exposed.close(), true)
     const sent = f.calls.find((c) => c.body)?.body
     assert.equal(sent.name, 'Changed name')
     assert.equal(sent.revision, 3)

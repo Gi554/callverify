@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { inject, computed, onMounted, ref } from 'vue';
 import { CalendarDays, Clock3, Link2, Plus, Save, X } from 'lucide-vue-next';
 import PortalCalendars from './PortalCalendars.vue';
 import SidePanel from './SidePanel.vue';
 import CrmAppointmentsCalendar from './CrmAppointmentsCalendar.vue';
 import AdvisorBookingLink from './AdvisorBookingLink.vue';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => confirm(message));
 const props = defineProps<{
   request: (path: string, body?: any) => Promise<any>;
   portal: (path: string, body?: any) => Promise<any>;
@@ -44,14 +46,27 @@ function edit() {
   error.value = '';
   message.value = '';
 }
-function close() {
-  if (!busy.value && (!dirty.value || confirm('Abandonner les horaires non enregistrés ?')))
+async function close() {
+  if (
+    !busy.value &&
+    (!dirty.value ||
+      (await confirmer(
+        'Abandonner les horaires non enregistrés ?',
+        'Abandonner',
+        'Continuer la saisie',
+      )))
+  )
     draft.value = null;
 }
 async function reloadDraft() {
   if (
     busy.value ||
-    (dirty.value && !confirm('Abandonner les saisies et recharger les horaires actuels ?'))
+    (dirty.value &&
+      !(await confirmer(
+        'Abandonner les saisies et recharger les horaires actuels ?',
+        'Recharger',
+        'Garder ma saisie',
+      )))
   )
     return;
   draft.value = null;
@@ -155,7 +170,7 @@ onMounted(load);
       :connected-agenda="true"
     />
     <div v-show="tab === 'connection'" class="agenda-connection">
-      <PortalCalendars :request="portal" workspace="assurance" simple />
+      <PortalCalendars :request="portal" workspace="assurance" />
     </div>
     <SidePanel
       :open="!!draft"

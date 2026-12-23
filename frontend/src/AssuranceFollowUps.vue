@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue';
+import { inject, ref, onMounted, watch } from 'vue';
 import AssuranceFollowUpPolicy from './AssuranceFollowUpPolicy.vue';
 import { bookingInterval } from './booking-time';
 import AssuranceTaskAssignment from './AssuranceTaskAssignment.vue';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => window.confirm(message));
 const props = defineProps<{
   role: string;
   taskId?: number;
@@ -102,15 +104,19 @@ async function close() {
   }
 }
 watch(busy, (value) => emit('busy', value), { flush: 'sync' });
-function canLeave() {
+async function canLeave() {
   return (
     !busy.value &&
     (!(selected.value || planning.value || reassignment.value) ||
-      window.confirm('Quitter sans enregistrer les modifications du suivi ?'))
+      (await confirmer(
+        'Quitter sans enregistrer les modifications du suivi ?',
+        'Quitter sans enregistrer',
+        'Continuer la saisie',
+      )))
   );
 }
-function closePanel() {
-  if (canLeave()) emit('close');
+async function closePanel() {
+  if (await canLeave()) emit('close');
 }
 defineExpose({ close: closePanel, canLeave });
 function preparePlan(row: any, reopen = false) {

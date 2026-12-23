@@ -59,15 +59,15 @@ function open(id: number) {
   selected.value = id;
   appointment.value = rows.value.find((row) => row.id === id)?.appointment_id ?? null;
 }
-const leave = () => !detail.value || detail.value.close();
-function choose(id: number) {
-  if (id !== selected.value && leave()) open(id);
+const leave = async () => !detail.value || (await detail.value.close());
+async function choose(id: number) {
+  if (id !== selected.value && (await leave())) open(id);
 }
-function back() {
-  if (leave()) selected.value = null;
+async function back() {
+  if (await leave()) selected.value = null;
 }
-function openPrevious(id: number) {
-  if (leave()) appointment.value = id;
+async function openPrevious(id: number) {
+  if (await leave()) appointment.value = id;
 }
 function searchRows() {
   page.value = 1;

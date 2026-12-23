@@ -60,15 +60,15 @@ async function load() {
   loading.value = false;
 }
 // The record protects unsaved work: it only closes when nothing is lost.
-function leave() {
-  detail.value?.close();
+async function leave() {
+  await detail.value?.close();
   return !detail.value || selected.value === null;
 }
-function choose(id: number) {
-  if (id !== selected.value && leave()) selected.value = id;
+async function choose(id: number) {
+  if (id !== selected.value && (await leave())) selected.value = id;
 }
-function back() {
-  if (leave()) selected.value = null;
+async function back() {
+  if (await leave()) selected.value = null;
 }
 function changed() {
   emit('refresh');

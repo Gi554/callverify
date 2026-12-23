@@ -294,7 +294,7 @@ test('calendar connection shows missing OAuth configuration and uses local dates
     calls = []
   const app = renderer.createApp(connectionComponent, {
     workspace: 'assurance',
-    simple: true,
+
     request: async (path, body) => {
       calls.push({ path, body })
       if (path === 'calendar/')
