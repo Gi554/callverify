@@ -4061,3 +4061,13 @@
   color: var(--encre);
   font: 800 44px/1 var(--police-titre);
 }
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-heading {
+  flex-wrap: wrap;
+  gap: 14px 20px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-heading .calendar-view-switch {
+  flex: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-heading h1 {
+  white-space: nowrap;
+}
