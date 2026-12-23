@@ -7,7 +7,6 @@ import {
   Plus,
   Clock3,
   RefreshCw,
-  ArrowRight,
   Search,
 } from 'lucide-vue-next';
 import SidePanel from './SidePanel.vue';
@@ -62,8 +61,14 @@ const assurance = computed(() => props.workspace === 'assurance'),
   admin = computed(() => props.role === 'administrator');
 // Administrator only: the existing list keeps its management tools.
 const listView = ref(false);
-// Administrators start on the current week; the month stays one click away.
-const weekView = ref(props.role === 'administrator');
+// Everyone starts on the current week; the month stays one click away.
+const weekView = ref(true);
+const views = computed<['week' | 'month' | 'list', string][]>(() => [
+  ['week', 'Semaine'],
+  ['month', 'Mois'],
+  ...(admin.value ? ([['list', 'Liste']] as ['list', string][]) : []),
+]);
+const view = computed(() => (listView.value ? 'list' : weekView.value ? 'week' : 'month'));
 const mondayOf = (day: string) => {
   const date = new Date(day + 'T12:00:00Z');
   date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
@@ -193,8 +198,12 @@ const weekTitle = computed(() => {
 const setters = computed(
   () => memberGroups.value.find((group) => group.kind === 'setter')?.options || [],
 );
-const setterName = (row: any) => (assurance.value ? row.setter : row.original_setter)?.name || '';
+// The person who matters to the reader: a setter already knows who booked.
+const setterName = (row: any) =>
+  (props.role === 'setter' ? row.advisor : assurance.value ? row.setter : row.original_setter)
+    ?.name || '';
 function weekTone(row: any) {
+  if (row.external_busy) return 'occupe';
   if (row.status === 'cancelled') return 'annule';
   if (assurance.value)
     return (
@@ -207,14 +216,16 @@ function weekTone(row: any) {
   return row.result.performed ? 'fait' : 'absent';
 }
 const weekState = (row: any) =>
-  assurance.value
-    ? appointmentStatus(row)
-    : {
-        annule: row.next_visit_id ? 'Reprogrammé' : 'Annulé',
-        fait: 'Visite faite',
-        absent: 'Visite non effectuée',
-        attendu: 'Résultat attendu',
-      }[weekTone(row)] || '';
+  row.external_busy
+    ? ''
+    : assurance.value
+      ? appointmentStatus(row)
+      : {
+          annule: row.next_visit_id ? 'Reprogrammé' : 'Annulé',
+          fait: 'Visite faite',
+          absent: 'Visite non effectuée',
+          attendu: 'Résultat attendu',
+        }[weekTone(row)] || '';
 const dayRows = computed(() =>
   selectedDay.value ? eventsForDay(visibleRows.value, selectedDay.value, zone.value) : [],
 );
@@ -408,10 +419,6 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <section class="appointment-calendar" :class="{ 'connected-agenda': connectedAgenda }">
-    <details v-if="assurance && role === 'advisor' && !connectedAgenda">
-      <summary>Mon lien de réservation</summary>
-      <AdvisorBookingLink :request="request" />
-    </details>
     <AssuranceAppointmentNotifications
       v-if="assurance && role === 'advisor' && !connectedAgenda"
       :request="request"
@@ -422,22 +429,18 @@ onBeforeUnmount(() => {
         <span class="calendar-eyebrow"
           >{{ admin ? 'ÉQUIPE' : 'MON ESPACE' }} {{ assurance ? 'ASSURANCE' : 'ISOLATION' }}</span
         >
-        <h1>{{ assurance ? 'Rendez-vous' : 'Visites' }}</h1>
+        <h1>{{ role === 'advisor' ? 'Mon calendrier' : assurance ? 'Rendez-vous' : 'Visites' }}</h1>
         <p>
           {{ admin ? 'L’agenda de toute l’équipe.' : 'Vos prochains échanges prennent place ici.' }}
         </p>
       </div>
-      <div v-if="admin" class="calendar-view-switch" role="group" aria-label="Affichage">
+      <div class="calendar-view-switch" role="group" aria-label="Affichage">
         <button
-          v-for="[view, label] in [
-            ['week', 'Semaine'],
-            ['month', 'Mois'],
-            ['list', 'Liste'],
-          ] as const"
-          :key="view"
-          :class="{ 'is-active': (listView ? 'list' : weekView ? 'week' : 'month') === view }"
-          :aria-pressed="(listView ? 'list' : weekView ? 'week' : 'month') === view"
-          @click="show(view)"
+          v-for="[id, label] in views"
+          :key="id"
+          :class="{ 'is-active': view === id }"
+          :aria-pressed="view === id"
+          @click="show(id)"
         >
           {{ label }}
         </button>
@@ -487,8 +490,19 @@ onBeforeUnmount(() => {
       />
     </div>
     <div v-else class="calendar-surface" :class="{ 'vue-semaine': weekView }">
+      <div v-if="connectedAgenda" class="calendar-view-switch" role="group" aria-label="Affichage">
+        <button
+          v-for="[id, label] in views"
+          :key="id"
+          :class="{ 'is-active': view === id }"
+          :aria-pressed="view === id"
+          @click="show(id)"
+        >
+          {{ label }}
+        </button>
+      </div>
       <div
-        v-if="weekView && setters.length"
+        v-if="admin && weekView && setters.length"
         class="semaine-equipe"
         role="group"
         aria-label="Setter"
@@ -659,11 +673,6 @@ onBeforeUnmount(() => {
           </button>
         </li>
       </ol>
-      <p v-if="!weekView" class="calendar-mobile-hint">
-        Faites défiler le calendrier vers la droite pour voir toute la semaine.<ArrowRight
-          :size="13"
-        />
-      </p>
       <div
         v-if="!weekView"
         class="calendar-scroll"
@@ -701,13 +710,14 @@ onBeforeUnmount(() => {
               :aria-current="cell.day === today ? 'date' : undefined"
               @click="selectedDay = cell.day"
             >
-              <time :datetime="cell.day">{{ Number(cell.day.slice(-2)) }}</time>
+              <time :datetime="cell.day">{{ Number(cell.day.slice(-2)) }}</time
+              ><i v-if="cell.rows.length" aria-hidden="true">{{ cell.rows.length }}</i>
             </button>
             <button
               v-for="row in cell.rows.slice(0, 3)"
               :key="row.id"
               class="calendar-event"
-              :class="color(row)"
+              :class="[color(row), weekTone(row)]"
               :title="`${person(row)} · ${time(row.starts_at)} – ${time(row.ends_at)} · ${zone}`"
               @click="open(row)"
             >
@@ -728,24 +738,17 @@ onBeforeUnmount(() => {
           </div>
         </div>
       </div>
-      <footer v-if="weekView" class="semaine-legende">
+      <footer class="semaine-legende">
         <span class="prevu">Prévu</span><span class="fait">Fait</span
-        ><span class="attendu">Résultat attendu</span><span class="absent">Absent ou annulé</span>
-      </footer>
-      <footer v-else class="calendar-footer">
-        <span v-if="connectedAgenda"
-          ><span class="legend-dot external"></span>Occupé dans l’agenda personnel</span
-        >
-        <span><span class="legend-dot"></span>Planifié</span
-        ><template v-if="assurance"
-          ><span><span class="legend-dot done"></span>Fait</span
-          ><span><span class="legend-dot absent"></span>Absent / non effectué</span
-          ><span><span class="legend-dot pending"></span>Report / à renseigner</span></template
-        ><span><span class="legend-dot cancelled"></span>Annulé</span
-        ><small>Cliquer sur un créneau pour consulter et gérer le rendez-vous.</small>
+        ><span class="attendu">Résultat attendu</span><span class="absent">Absent ou annulé</span
+        ><span v-if="connectedAgenda" class="occupe">Occupé dans l’agenda personnel</span>
       </footer>
     </div>
 
+    <details class="replie" v-if="assurance && role === 'advisor' && !connectedAgenda">
+      <summary>Mon lien de réservation</summary>
+      <AdvisorBookingLink :request="request" />
+    </details>
     <SidePanel
       :open="!!selected"
       :title="selected ? person(selected) : 'Rendez-vous'"

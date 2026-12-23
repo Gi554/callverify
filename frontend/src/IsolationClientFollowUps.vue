@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { Clock3, ArrowUpRight, Phone, CalendarDays } from 'lucide-vue-next';
-import IsolationPageHeader from './IsolationPageHeader.vue';
-import { initials } from './isolation-visit-display';
-import SidePanel from './SidePanel.vue';
+import { computed, ref, onMounted } from 'vue';
+import CarnetFiches from './CarnetFiches.vue';
+import FicheTete from './FicheTete.vue';
+import { dateComplete, jourOuHeure, type Ligne } from './agenda-jour';
 import IsolationVisits from './IsolationVisits.vue';
 import { bookingInterval } from './booking-time';
 const props = defineProps<{
@@ -97,6 +96,36 @@ function close() {
     return;
   visits.value?.close();
 }
+const zone = 'America/Toronto';
+const late = (row: any) => !!row.due_at && Date.parse(row.due_at) <= Date.now();
+const lines = computed<Ligne[]>(() => {
+  const first = rows.value.find(late)?.id;
+  return rows.value.map((row) => ({
+    id: row.id,
+    time: row.due_at ? jourOuHeure(row.due_at, zone) : undefined,
+    name: row.name,
+    detail: late(row) ? 'À recontacter' : row.due_at ? row.reason : 'Date à choisir',
+    alert: late(row),
+    first: row.id === first,
+  }));
+});
+// Another record only opens once the current one agrees to close.
+let next: any = null;
+function choose(id: number) {
+  if (id === selected.value?.id) return;
+  const row = rows.value.find((entry) => entry.id === id);
+  if (!selected.value) return open(row);
+  next = row;
+  close();
+  next = null;
+}
+function closed() {
+  if (next) open(next);
+  else {
+    selected.value = null;
+    dirty.value = false;
+  }
+}
 async function save() {
   if (busy.value || visitBusy.value) return;
   busy.value = true;
@@ -141,106 +170,64 @@ async function changed() {
 onMounted(load);
 </script>
 <template>
-  <section class="iso-page">
-    <IsolationPageHeader
-      title="Mes relances personnelles"
-      subtitle="Le bon moment pour reprendre contact, avec toutes les informations sous la main."
-      eyebrow="À RECONTACTER PAR MOI-MÊME · ISOLATION"
-      :busy="busy"
-      @refresh="load"
-    />
-    <section class="iso-closer-banner">
-      <div>
-        <span class="iso-quick-icon"><Clock3 :size="23" /></span>
-        <div>
-          <h2>{{ count }} relance(s) dans votre carnet</h2>
-          <p>
-            Ces suivis restent dans l’espace du client. Les rappels du setter sont gérés séparément.
-          </p>
-        </div>
-      </div>
-      <span class="iso-toolbar-note"><CalendarDays :size="16" />Heure du Québec</span>
-    </section>
-    <p v-if="error" role="alert">{{ error }}</p>
-    <p v-if="bookingNotice" class="iso-notice info" role="status">{{ bookingNotice }}</p>
-    <div v-if="rows.length" class="iso-visits-grid">
-      <article v-for="row in rows" :key="row.id" class="iso-visit-card iso-personal-card">
-        <div class="iso-visit-top">
-          <span class="iso-avatar">{{ initials(row.name) }}</span
-          ><span
-            class="iso-status"
-            :class="!row.due_at ? 'muted' : Date.parse(row.due_at) <= Date.now() ? 'amber' : 'blue'"
-            ><span></span
-            >{{
-              !row.due_at
-                ? 'À planifier'
-                : Date.parse(row.due_at) <= Date.now()
-                  ? 'À recontacter'
-                  : 'Rappel prévu'
-            }}</span
-          >
-        </div>
-        <h3>{{ row.name }}</h3>
-        <p class="iso-card-phone"><Phone :size="13" />{{ row.phone }}</p>
-        <div class="iso-personal-due">
-          <Clock3 :size="15" />
-          <div>
-            <strong>{{ row.due_at ? date(row.due_at) : 'Choisir une date de rappel' }}</strong
-            ><small>{{
-              row.due_at ? 'Heure du Québec' : 'Une date peut être ajoutée dans la fiche.'
-            }}</small>
-          </div>
-        </div>
-        <p class="iso-personal-reason">{{ row.reason }}</p>
-        <p class="iso-note-preview">
-          {{ row.note || 'Ajoutez une note pour préparer le prochain échange.' }}
-        </p>
-        <p v-if="role === 'administrator'" class="iso-toolbar-note">
-          Client · {{ row.client.name }}
-        </p>
-        <button class="iso-card-open" :disabled="busy" @click="open(row)">
-          Ouvrir la fiche <ArrowUpRight :size="17" />
+  <CarnetFiches
+    :rows="lines"
+    :selected="selected?.id ?? null"
+    back="Toutes les relances"
+    hint="Choisissez une personne pour préparer votre appel."
+    @select="choose"
+    @back="close"
+  >
+    <template #head>
+      <h1>{{ role === 'client' ? 'Mes relances' : 'Relances du client' }}</h1>
+      <p v-if="error && !selected" role="alert">{{ error }}</p>
+      <p v-if="bookingNotice" role="status">{{ bookingNotice }}</p>
+      <p v-if="rows.length">
+        {{ count }} personne(s) à recontacter vous-même. Le setter garde ses propres rappels.
+      </p>
+      <p v-else role="status">
+        {{ busy ? 'Chargement des relances…' : 'Personne à recontacter pour le moment.' }}
+      </p>
+    </template>
+    <template #foot>
+      <div v-if="count > 25" class="carnet-pages">
+        <button
+          class="secondary"
+          :disabled="busy || page === 1"
+          @click="
+            page--;
+            load();
+          "
+        >
+          Précédent</button
+        ><span>Page {{ page }}</span
+        ><button
+          class="secondary"
+          :disabled="busy || page * 25 >= count"
+          @click="
+            page++;
+            load();
+          "
+        >
+          Suivant
         </button>
-      </article>
-    </div>
-    <div v-else class="iso-empty">
-      <span class="iso-empty-icon"><Clock3 :size="27" /></span
-      ><strong>{{
-        busy ? 'Chargement des relances…' : 'Votre carnet de relances est à jour'
-      }}</strong>
-      <p>Les prospects que vous choisissez de recontacter personnellement apparaîtront ici.</p>
-    </div>
-    <footer class="iso-pagination">
-      <span>{{ count }} relance(s) · page {{ page }}</span
-      ><button
-        class="secondary"
-        :disabled="busy || page === 1"
-        @click="
-          page--;
-          load();
-        "
+      </div>
+      <nav class="carnet-liens"><button :disabled="busy" @click="load">Actualiser</button></nav>
+    </template>
+    <template v-if="selected">
+      <FicheTete
+        :when="selected.due_at ? dateComplete(selected.due_at, zone) : 'Date à choisir'"
+        :name="selected.name"
+        :phone="selected.phone"
       >
-        Précédent</button
-      ><button
-        class="secondary"
-        :disabled="busy || page * 25 >= count"
-        @click="
-          page++;
-          load();
-        "
-      >
-        Suivant
-      </button>
-    </footer>
-    <SidePanel
-      :open="!!selected"
-      :title="selected?.name || 'Relance personnelle'"
-      :close-disabled="busy || visitBusy"
-      @request-close="close"
-    >
-      <section v-if="selected" class="iso-detail">
-        <p>{{ selected.phone }} · {{ selected.reason }}</p>
-        <p v-if="error" role="alert">{{ error }}</p>
+        <p>
+          {{ selected.reason
+          }}{{ role === 'administrator' ? ` · Client : ${selected.client.name}` : '' }}
+        </p>
+      </FicheTete>
+      <p v-if="error" role="alert">{{ error }}</p>
+      <section class="fiche-bloc">
+        <h3>{{ role === 'client' ? 'Quand le rappeler ?' : 'Note de relance' }}</h3>
         <form
           class="iso-form"
           v-if="role === 'client'"
@@ -256,50 +243,50 @@ onMounted(load);
           </fieldset>
         </form>
         <p v-else>{{ selected.note || 'Aucune note.' }}</p>
-        <details>
-          <summary>Historique des dates et notes de relance</summary>
-          <article v-for="entry in historyRows" :key="entry.id">
-            <small>{{ date(entry.created_at) }} · Québec</small>
-            <p>Rappel : {{ entry.due_at ? date(entry.due_at) : 'Date non définie' }}</p>
-            <p style="white-space: pre-wrap">{{ entry.note || 'Aucune note.' }}</p>
-          </article>
-          <p v-if="!historyRows.length">
-            {{ historyBusy ? 'Chargement…' : 'Aucune modification de relance enregistrée.' }}
-          </p>
-          <button
-            class="secondary"
-            :disabled="historyBusy || historyPage === 1"
-            @click="
-              historyPage--;
-              loadHistory();
-            "
-          >
-            Précédent
-          </button>
-          <button
-            class="secondary"
-            :disabled="historyBusy || historyPage * 25 >= historyCount"
-            @click="
-              historyPage++;
-              loadHistory();
-            "
-          >
-            Suivant
-          </button>
-        </details>
-        <IsolationVisits
-          ref="visits"
-          :key="selected.id"
-          :role="role"
-          :prospect-id="selected.prospect_id"
-          :client-followup-id="role === 'client' ? selected.id : undefined"
-          :portal="portal"
-          :request="request"
-          @busy="visitBusy = $event"
-          @close="selected = null"
-          @changed="changed"
-        />
       </section>
-    </SidePanel>
-  </section>
+      <details class="replie">
+        <summary>Historique des dates et notes de relance</summary>
+        <article v-for="entry in historyRows" :key="entry.id">
+          <small>{{ date(entry.created_at) }} · Québec</small>
+          <p>Rappel : {{ entry.due_at ? date(entry.due_at) : 'Date non définie' }}</p>
+          <p style="white-space: pre-wrap">{{ entry.note || 'Aucune note.' }}</p>
+        </article>
+        <p v-if="!historyRows.length">
+          {{ historyBusy ? 'Chargement…' : 'Aucune modification de relance enregistrée.' }}
+        </p>
+        <button
+          class="secondary"
+          :disabled="historyBusy || historyPage === 1"
+          @click="
+            historyPage--;
+            loadHistory();
+          "
+        >
+          Précédent
+        </button>
+        <button
+          class="secondary"
+          :disabled="historyBusy || historyPage * 25 >= historyCount"
+          @click="
+            historyPage++;
+            loadHistory();
+          "
+        >
+          Suivant
+        </button>
+      </details>
+      <IsolationVisits
+        ref="visits"
+        :key="selected.id"
+        :role="role"
+        :prospect-id="selected.prospect_id"
+        :client-followup-id="role === 'client' ? selected.id : undefined"
+        :portal="portal"
+        :request="request"
+        @busy="visitBusy = $event"
+        @close="closed"
+        @changed="changed"
+      />
+    </template>
+  </CarnetFiches>
 </template>

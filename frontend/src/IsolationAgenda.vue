@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue';
 import SidePanel from './SidePanel.vue';
 import CrmAppointmentsCalendar from './CrmAppointmentsCalendar.vue';
-import IsolationPageHeader from './IsolationPageHeader.vue';
+import { RefreshCw } from 'lucide-vue-next';
 import PortalCalendars from './PortalCalendars.vue';
 import IsolationReminderPolicy from './IsolationReminderPolicy.vue';
 const props = defineProps<{
@@ -63,27 +63,31 @@ async function save() {
 onMounted(load);
 </script>
 <template>
-  <section class="isolation-agenda iso-page">
-    <IsolationPageHeader
-      title="Mon agenda et mes disponibilités"
-      subtitle="Vos horaires de visite et votre agenda, réunis au même endroit, à l’heure du Québec."
-      :busy="busy"
-      @refresh="refresh"
-    />
-    <nav class="iso-tabs" aria-label="Réglages de l’agenda">
+  <section class="mon-agenda">
+    <header class="page-tete">
+      <h1>Mon agenda</h1>
+      <button class="lien" :disabled="busy" @click="refresh">
+        <RefreshCw :size="16" />Actualiser
+      </button>
+    </header>
+    <p>Vos visites et vos horaires, à l’heure du Québec.</p>
+    <nav class="segmented" aria-label="Réglages de l’agenda">
       <button
-        class="secondary"
-        :class="{ active: tab === 'calendar' }"
+        :class="{ 'is-active': tab === 'calendar' }"
         :aria-pressed="tab === 'calendar'"
         @click="tab = 'calendar'"
       >
         Mon calendrier
       </button>
-      <button class="secondary" :aria-pressed="tab === 'hours'" @click="tab = 'hours'">
+      <button
+        :class="{ 'is-active': tab === 'hours' }"
+        :aria-pressed="tab === 'hours'"
+        @click="tab = 'hours'"
+      >
         Mes disponibilités</button
       ><button
         v-if="role === 'client'"
-        class="secondary"
+        :class="{ 'is-active': tab === 'connection' }"
         :aria-pressed="tab === 'connection'"
         @click="tab = 'connection'"
       >
@@ -100,16 +104,20 @@ onMounted(load);
             : 'Les restrictions horaires ne sont pas encore activées. Activez-les pour limiter les réservations à vos disponibilités.'
         }}
       </p>
-      <div class="days">
-        <article v-for="(day, index) in days" :key="day">
+      <ol class="plages">
+        <li
+          v-for="(day, index) in days"
+          :key="day"
+          :class="{ ferme: !value.windows.some((row: any) => row.weekday === index) }"
+        >
           <strong>{{ day }}</strong
-          ><template v-for="(row, i) in value.windows" :key="i"
-            ><span v-if="row.weekday === index">{{ row.start }} – {{ row.end }}</span></template
-          ><small v-if="!value.windows.some((r: any) => r.weekday === index)">{{
+          ><b v-for="(row, n) in value.windows.filter((row: any) => row.weekday === index)" :key="n"
+            >{{ row.start }} – {{ row.end }}</b
+          ><span v-if="!value.windows.some((row: any) => row.weekday === index)">{{
             value.enabled ? 'Fermé' : 'Aucune plage configurée'
-          }}</small>
-        </article>
-      </div>
+          }}</span>
+        </li>
+      </ol>
       <div class="iso-form-actions">
         <button class="primary" :disabled="busy" @click="edit">Modifier mes horaires</button>
       </div>
@@ -179,50 +187,3 @@ onMounted(load);
     </SidePanel>
   </section>
 </template>
-<style scoped>
-.isolation-agenda,
-.hours {
-  display: grid;
-  gap: 20px;
-}
-h2,
-h3,
-p {
-  margin: 0;
-}
-p {
-  font-size: 13px;
-  color: var(--encre-claire);
-  line-height: 1.6;
-}
-nav,
-.window {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  align-items: end;
-}
-.days {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
-  gap: 12px;
-}
-article {
-  display: grid;
-  gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--trait);
-  border-radius: 14px;
-  background: var(--fond);
-}
-article small {
-  color: var(--encre-claire);
-}
-.window label {
-  display: grid;
-  gap: 6px;
-}
-[role='alert'] {
-  color: #b42318;
-}
-</style>

@@ -50,7 +50,6 @@ onMounted(load);
 </script>
 <template>
   <form class="booking-link-settings" @submit.prevent="save">
-    <h3>Lien de réservation du conseiller</h3>
     <p>
       Ajoutez votre page Microsoft Bookings, Calendly ou votre autre outil de réservation. Les
       setters l’ouvriront dans un nouvel onglet.
@@ -68,31 +67,7 @@ onMounted(load);
     <small>Laissez vide pour retirer le lien.</small>
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-if="message" role="status">{{ message }}</p>
-    <button type="submit" :disabled="busy || !ready">Enregistrer le lien</button>
+    <button class="primary" type="submit" :disabled="busy || !ready">Enregistrer le lien</button>
     <button type="button" class="secondary" :disabled="busy" @click="load">Recharger</button>
   </form>
 </template>
-<style scoped>
-.booking-link-settings {
-  padding: 20px;
-  border: 1px solid var(--trait);
-  border-radius: 16px;
-  margin: 16px 0;
-  background: white;
-}
-.booking-link-settings label {
-  display: grid;
-  gap: 8px;
-}
-.booking-link-settings input {
-  width: 100%;
-  box-sizing: border-box;
-}
-.booking-link-settings small {
-  display: block;
-  margin: 8px 0 16px;
-}
-.booking-link-settings button {
-  margin-right: 8px;
-}
-</style>
