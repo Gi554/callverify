@@ -295,6 +295,8 @@ test('advisor uses the calendar and its own appointment panel without booking to
   const f = fixture({ role: 'advisor' })
   try {
     await flush()
+    button(f, 'Mois').props.onClick()
+    await flush()
     assert.equal(memberSelect(f), undefined)
     assert.equal(button(f, 'Liste'), undefined)
     assert.equal(button(f, 'Nouveau rendez-vous'), undefined)
@@ -382,6 +384,8 @@ test('visual owner calendar combines real CRM meetings with private busy blocks 
   const f = fixture({ workspace: 'isolation', role: 'client', connectedAgenda: true })
   try {
     await flush()
+    button(f, 'Mois').props.onClick()
+    await flush()
     assert.equal(count(f), '2')
     assert.match(text(f.root), /Occupé · agenda personnel/)
     assert.doesNotMatch(text(f.root), /Secret événement/)
@@ -404,6 +408,8 @@ test('an external provider failure preserves the CRM meetings and explicitly war
     externalFail: true,
   })
   try {
+    await flush()
+    button(f, 'Mois').props.onClick()
     await flush()
     assert.equal(count(f), '2')
     assert.match(text(f.root), /Maison Gamma/)
