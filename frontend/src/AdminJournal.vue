@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { RefreshCw, Search } from 'lucide-vue-next';
 import SidePanel from './SidePanel.vue';
 import { actorNames } from './actor-names';
+import { actionLabel } from './journal-actions';
 const props = defineProps<{
   workspace: string;
   request: (path: string) => Promise<any>;
@@ -31,6 +32,12 @@ const from = ref(day.slice(0, 8) + '01'),
   busy = ref(false),
   error = ref(''),
   selected = ref<any>(null);
+// The chosen action stays selectable even when the new period has none of it.
+const actionOptions = computed(() =>
+  [...new Set<string>([...(data.value?.actions || []), ...(action.value ? [action.value] : [])])]
+    .map((code) => ({ code, label: actionLabel(code) }))
+    .sort((a, b) => a.label.localeCompare(b.label, 'fr')),
+);
 let version = 0;
 const date = (s: string) =>
   new Intl.DateTimeFormat('fr-CA', {
@@ -104,14 +111,13 @@ onBeforeUnmount(() => version++);
           :disabled="busy"
       /></label>
       <label
-        >Type d’action<input
-          v-model="action"
-          list="journal-actions"
-          placeholder="Toutes les actions"
-          maxlength="100"
-          :disabled="busy" /><datalist id="journal-actions">
-          <option v-for="item in data?.actions || []" :key="item" :value="item" /></datalist
-      ></label>
+        >Type d’action<select v-model="action" :disabled="busy">
+          <option value="">Toutes les actions</option>
+          <option v-for="item in actionOptions" :key="item.code" :value="item.code">
+            {{ item.label }}
+          </option>
+        </select></label
+      >
       <button class="primary" :disabled="busy"><Search :size="16" />Rechercher</button>
     </form>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -133,7 +139,7 @@ onBeforeUnmount(() => version++);
               <td>
                 <strong>{{ actorLabel(row) }}</strong>
               </td>
-              <td data-label="Action">{{ row.action }}</td>
+              <td data-label="Action">{{ actionLabel(row.action) }}</td>
               <td data-label="Date">{{ date(row.created_at) }}</td>
               <td data-label="Référence">{{ row.object_id || '—' }}</td>
               <td><button class="secondary" @click="selected = row">Consulter</button></td>
@@ -161,9 +167,9 @@ onBeforeUnmount(() => version++);
     >
       <template v-if="selected"
         ><section class="iso-panel">
-          <h3>{{ selected.action }}</h3>
+          <h3>{{ actionLabel(selected.action) }}</h3>
           <p>{{ actorLabel(selected) }} · {{ date(selected.created_at) }}</p>
-          <p>Référence : {{ selected.object_id || '—' }}</p>
+          <p>Référence : {{ selected.object_id || '—' }} · Code : {{ selected.action }}</p>
         </section>
         <section
           v-if="changes(selected).before !== undefined || changes(selected).after !== undefined"
