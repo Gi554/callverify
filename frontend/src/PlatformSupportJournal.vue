@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { ClipboardList } from 'lucide-vue-next';
 
 type Session = {
   id: number;
@@ -45,6 +44,12 @@ const date = new Intl.DateTimeFormat('fr-CA', {
   timeZone: 'America/Toronto',
 });
 
+const minute = new Intl.DateTimeFormat('fr-CA', {
+  dateStyle: 'short',
+  timeStyle: 'short',
+  timeZone: 'America/Toronto',
+});
+
 async function load(next = 1) {
   if (busy.value) return;
   busy.value = true;
@@ -81,18 +86,19 @@ async function open(row: Session) {
 <template>
   <section class="support-journal" :aria-busy="busy">
     <header>
-      <h2><ClipboardList :size="20" /> Sessions d’assistance</h2>
+      <h2>Qui a aidé qui ?</h2>
       <button type="button" class="secondary" :disabled="busy" @click="load(page)">
         {{ sessions ? 'Actualiser' : 'Afficher le journal' }}
       </button>
     </header>
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-if="sessions && !sessions.length">Aucune session enregistrée.</p>
-    <ul v-if="sessions?.length" class="support-list">
+    <ul v-if="sessions?.length" class="supervision-journal">
       <li v-for="row in sessions" :key="row.id">
+        <time :datetime="row.started_at">{{ minute.format(new Date(row.started_at)) }}</time>
         <div>
-          <strong>{{ row.actor }} → {{ row.username || 'Compte #' + row.subject }}</strong>
-          <span>{{ spaces[row.workspace] }} · {{ date.format(new Date(row.started_at)) }}</span>
+          <strong>{{ row.actor }} pour {{ row.username || 'Compte #' + row.subject }}</strong>
+          <span>{{ spaces[row.workspace] }}</span>
           <p>{{ row.reason }}</p>
         </div>
         <button type="button" class="secondary" :disabled="busy" @click="open(row)">
@@ -100,7 +106,7 @@ async function open(row: Session) {
         </button>
       </li>
     </ul>
-    <nav v-if="page > 1 || more" aria-label="Pages des sessions">
+    <nav v-if="page > 1 || more" class="supervision-pages" aria-label="Pages des sessions">
       <button
         type="button"
         class="secondary"
@@ -114,7 +120,7 @@ async function open(row: Session) {
         Suivant
       </button>
     </nav>
-    <section v-if="selected && detail" class="support-detail">
+    <section v-if="selected && detail" class="incident-details">
       <h3>Actions pour {{ selected.username || 'le compte #' + selected.subject }}</h3>
       <p v-if="detail.ended_at">Session fermée le {{ date.format(new Date(detail.ended_at)) }}.</p>
       <p v-else-if="detail.expires">
@@ -131,8 +137,9 @@ async function open(row: Session) {
       <p v-if="detail.journal && !detail.actions.length && !detail.business_unavailable">
         Aucune action enregistrée.
       </p>
-      <ul v-if="detail.actions.length" class="support-list">
+      <ul v-if="detail.actions.length" class="supervision-journal">
         <li v-for="action in detail.actions" :key="action.source + '-' + action.id">
+          <time :datetime="action.created_at">{{ date.format(new Date(action.created_at)) }}</time>
           <div>
             <strong>{{ action.method }} {{ action.path }}</strong>
             <span
@@ -140,48 +147,8 @@ async function open(row: Session) {
               {{ action.status ? 'HTTP ' + action.status : 'Réponse indisponible' }}</span
             >
           </div>
-          <time :datetime="action.created_at">{{ date.format(new Date(action.created_at)) }}</time>
         </li>
       </ul>
     </section>
   </section>
 </template>
-
-<style scoped>
-.support-journal header,
-.support-list li,
-.support-journal nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.support-journal h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.support-list {
-  padding: 0;
-  list-style: none;
-}
-.support-list li {
-  border-bottom: 1px solid var(--trait);
-  padding: 12px 0;
-  overflow-wrap: anywhere;
-}
-.support-list span {
-  display: block;
-  color: var(--encre-claire);
-}
-.support-list p {
-  margin: 4px 0 0;
-}
-.support-journal nav {
-  justify-content: flex-start;
-}
-.support-detail {
-  margin-top: 1rem;
-}
-</style>
