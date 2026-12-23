@@ -7,7 +7,7 @@ from rest_framework.response import Response
 
 from .models import CallSessionProgress
 from .prospect_queue import apply_queue, call_block_reason
-from .visibility import visible_contacts
+from .visibility import own_contacts, visible_contacts
 
 
 class Conflict(APIException):
@@ -63,7 +63,7 @@ def call_session(request):
                 raise Conflict('Cette fiche est déjà terminée dans la session.')
             contact = (
                 apply_queue(
-                    visible_contacts(request.user).filter(assigned_setter_id=request.user.pk),
+                    own_contacts(visible_contacts(request.user), request.user),
                     'active',
                 )
                 .filter(pk=contact_id)

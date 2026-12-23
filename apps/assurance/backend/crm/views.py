@@ -2,7 +2,7 @@ from rest_framework import serializers, viewsets
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.exceptions import PermissionDenied
-from .visibility import visible_contacts
+from .visibility import own_contacts, visible_contacts
 from .agreements import AgreementMixin, AgreementDocumentMixin
 from .qualification import QualificationMixin
 from .phone_calls import PhoneCallMixin
@@ -83,7 +83,7 @@ class ContactViewSet(
                 matches |= Q(phone_normalized=digits[1:])
             qs = qs.filter(matches)
         if self.request.query_params.get('mine') == 'true':
-            qs = qs.filter(assigned_setter_id=self.request.user.pk)
+            qs = own_contacts(qs, self.request.user)
         status = self.request.query_params.get('status', '')
         if status:
             qs = qs.filter(status=status)
@@ -99,12 +99,9 @@ class ContactViewSet(
 def dashboard(request):
     qs = visible_contacts(request.user)
     if request.user.role == 'setter':
-        # Never expose the global pool size in the Setter home dashboard. The value is the
-        # assigned lot (plus contacts manually created by this Setter), even before the first lot
-        # has been distributed.
-        qs = Contact.objects.filter(
-            Q(assigned_setter_id=request.user.pk) | Q(created_by_id=request.user.pk)
-        )
+        # Never expose the global pool size in the Setter home dashboard: same rule as the
+        # Setter list, even before the first lot has been distributed.
+        qs = own_contacts(Contact.objects.all(), request.user)
     tasks = FollowUpTask.objects.filter(closed_at__isnull=True)
     if request.user.role == 'setter':
         tasks = tasks.filter(setter_id=request.user.pk)

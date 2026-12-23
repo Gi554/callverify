@@ -22,6 +22,7 @@
 | Site de présentation et pages légales | Sur `staging` : site d’après la maquette validée (version 7), pages légales au même style sans changer leur texte. La demande de démo ouvre la messagerie du visiteur, le site n’envoie rien. Tarif affiché de 12 500 FCFA : coût des minutes, accord de Phonetico et prix de l’installation à confirmer avant `main` |
 | Logo définitif « le combiné », icône du navigateur et de l’écran d’accueil | Sur `staging` : posé à la connexion, dans le menu du CRM, au choix des espaces et en super administration. Disponibilité du nom Orvia à vérifier |
 | Essai de la refonte avec les vrais serveurs et des comptes fictifs (administrateur, setter, conseiller, client) | Sur `staging` : connexion, double authentification, tous les menus, import, lot, résultat d’appel, réservation et report, résultat de visite. Défauts trouvés corrigés. Reste à essayer : vrai appel, courriels et SMS réels, agendas Google, Outlook et Calendly, invitation, mot de passe oublié, super administration |
+| Liste du setter Assurance : son lot et les fiches qu’il a créées | Sur `staging` : même règle pour la liste, le compteur de l’accueil et les sessions d’appels. Une fiche créée puis donnée à un autre setter reste seulement chez cet autre setter |
 
 Les droits, les règles métier et les API restent identiques.
 

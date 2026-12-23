@@ -126,3 +126,26 @@ class LotTests(TestCase):
         self.assertEqual(self.client.get('/api/assurance/contacts/').json()['count'], 5)
         self.auth(22, 'setter')
         self.assertEqual(self.client.get('/api/assurance/contacts/?mine=true').json()['count'], 0)
+
+    def test_setter_list_counter_and_session_include_the_files_they_created(self):
+        self.give(2)
+        created = Contact.objects.create(name='Créée', phone='5145550111', created_by_id=21)
+        given_away = Contact.objects.create(
+            name='Donnée', phone='5145550112', created_by_id=21, assigned_setter_id=22
+        )
+        self.auth(21, 'setter')
+        rows = self.client.get('/api/assurance/contacts/?mine=true').json()
+        ids = {row['id'] for row in rows['results']}
+        self.assertEqual(rows['count'], 3)
+        self.assertIn(created.pk, ids)
+        self.assertNotIn(given_away.pk, ids)
+        self.assertEqual(self.client.get('/api/assurance/dashboard/').data['contacts'], 3)
+
+        def session(action, **extra):
+            return self.client.post(
+                '/api/assurance/call-session/', {'action': action, **extra}, format='json'
+            )
+
+        self.assertEqual(session('start').status_code, 200)
+        self.assertEqual(session('begin', contact_id=given_away.pk).status_code, 400)
+        self.assertEqual(session('begin', contact_id=created.pk).status_code, 200)
