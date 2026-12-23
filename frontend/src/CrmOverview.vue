@@ -206,7 +206,7 @@ onMounted(() => {
         <header class="panel-heading">
           <div>
             <h2>Mes rendez-vous en un regard</h2>
-            <p>{{ activityPeriod }} · dates en UTC</p>
+            <p>{{ activityPeriod }} · heure du Québec</p>
           </div>
           <button
             class="round-link"
@@ -253,7 +253,6 @@ onMounted(() => {
     </div>
     <section v-if="assurance" class="home-alerts" aria-labelledby="home-alerts-title">
       <header class="home-alerts-head">
-        <span class="followup-summary-icon"><ListTodo :size="18" /></span>
         <div>
           <h2 id="home-alerts-title">Alertes et notifications</h2>
           <p>Les notifications de vos suivis, en un coup d’œil.</p>
@@ -820,16 +819,6 @@ onMounted(() => {
   margin: 3px 0 0;
   font-size: 12px;
   color: var(--encre-claire);
-}
-.followup-summary-icon {
-  background: var(--rose-pale);
-  color: var(--encre);
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  flex: none;
 }
 .home-alerts-grid {
   display: grid;
