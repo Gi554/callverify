@@ -51,9 +51,17 @@ onBeforeUnmount(() => {
       class="secondary"
       @click="open(row)"
     >
-      {{ row.label }} · {{ row.contact_name }} ·
-      {{ new Date(row.starts_at).toLocaleString('fr-CA', { timeZone: 'America/Toronto' }) }} —
-      Consulter
+      <span>
+        <strong>{{ row.label }} · {{ row.contact_name }}</strong>
+        {{
+          new Date(row.starts_at).toLocaleString('fr-CA', {
+            timeZone: 'America/Toronto',
+            dateStyle: 'long',
+            timeStyle: 'short',
+          })
+        }}
+      </span>
+      <span class="appointment-alerts-voir">Consulter</span>
     </button>
   </section>
 </template>
@@ -66,7 +74,26 @@ onBeforeUnmount(() => {
   background: var(--rose-pale);
 }
 .appointment-alerts button {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  height: auto;
   margin: 8px 0;
+  padding: 12px 16px;
+  text-align: left;
+  white-space: normal;
+}
+.appointment-alerts button strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.appointment-alerts button > span:first-child {
+  flex: 1;
+}
+.appointment-alerts-voir {
+  flex: none;
+  text-decoration: underline;
 }
 </style>
