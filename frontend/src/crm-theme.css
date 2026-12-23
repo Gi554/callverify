@@ -549,12 +549,10 @@
 .calls-page-layout .amx-main > .amx-heading {
   display: none;
 }
-.calls-page-layout .crm-connected .crm-stage .amx-main {
-  background: var(--fond);
-}
 .calls-page-layout .crm-connected .crm-stage .amx-workspace {
   padding: 0;
   border: 0;
+  border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
