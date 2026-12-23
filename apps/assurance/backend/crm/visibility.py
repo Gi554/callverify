@@ -15,3 +15,16 @@ def visible_contacts(user):
     if user.role == 'setter' and Contact.objects.filter(assigned_setter_id__isnull=False).exists():
         qs = qs.filter(Q(assigned_setter_id=user.pk) | Q(created_by_id=user.pk))
     return qs
+
+
+def own_contacts(qs, user):
+    """The user's calling list: their lot, plus for a setter the files they created.
+
+    A created file given to another setter belongs to that setter only, so two people
+    never call the same prospect. Administrators keep their lot alone: they are the
+    author of every import.
+    """
+    own = Q(assigned_setter_id=user.pk)
+    if user.role == 'setter':
+        own |= Q(created_by_id=user.pk, assigned_setter_id__isnull=True)
+    return qs.filter(own)
