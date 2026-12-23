@@ -4085,3 +4085,75 @@
 .crm-shell.crm-connected .crm-stage .amx-main .calendar-heading h1 {
   white-space: nowrap;
 }
+
+/* Orvia's own question box (confirmation.ts), above any open panel. */
+.confirmation {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 30px;
+  overflow-y: auto;
+  border: 0;
+  border-top: 10px solid var(--rouge);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--encre);
+  font-family: var(--police-texte);
+}
+.confirmation::backdrop {
+  background: rgb(31 35 80 / 62%);
+}
+.confirmation h2 {
+  margin: 0;
+  color: var(--encre);
+  font: 800 32px/1.05 var(--police-titre);
+  text-transform: uppercase;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.confirmation p {
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.confirmation > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+.confirmation button {
+  flex: 1 1 auto;
+  min-height: 50px;
+  padding: 10px 18px;
+  border: 2px solid var(--encre);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--encre);
+  font: 700 16px/1.2 var(--police-texte);
+  cursor: pointer;
+}
+.confirmation button.confirmation-oui {
+  border-color: var(--rouge);
+  background: var(--rouge);
+  color: #fff;
+}
+.confirmation button.confirmation-oui:hover {
+  border-color: var(--rouge-fonce);
+  background: var(--rouge-fonce);
+}
+.confirmation button:focus-visible {
+  outline: 3px solid var(--corail);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .confirmation[open] {
+    animation: confirmation-entree 0.2s ease-out;
+  }
+  @keyframes confirmation-entree {
+    from {
+      transform: translateY(18px) rotate(-1deg);
+      opacity: 0;
+    }
+  }
+}

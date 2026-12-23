@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, onBeforeUnmount, markRaw } from 'vue';
+import { computed, inject, ref, onMounted, onBeforeUnmount, markRaw } from 'vue';
 import {
   Rocket,
   Clock3,
@@ -18,6 +18,8 @@ import AssuranceFollowUps from './AssuranceFollowUps.vue';
 import AssuranceFollowUpPolicy from './AssuranceFollowUpPolicy.vue';
 import AssuranceContactEditor from './AssuranceContactEditor.vue';
 import { bookingInterval } from './booking-time';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => window.confirm(message));
 const props = defineProps<{
   request: (path: string, body?: any, method?: string) => Promise<any>;
   role?: string;
@@ -103,7 +105,6 @@ const selected = ref<any>(null),
   detailError = ref(''),
   boardMessage = ref(''),
   resolution = ref(''),
-  discard = ref(false),
   confirmed = ref(false);
 const hasDraft = computed(
   () => !selected.value?.closed_at && (editing.value || !!resolution.value.trim()),
@@ -206,7 +207,6 @@ async function open(row: any, showProspect = props.role === 'setter') {
     selected.value = detail;
     editing.value = false;
     resolution.value = '';
-    discard.value = false;
     confirmed.value = false;
     detailError.value = '';
     if (showProspect && props.portal) await openLinkedProspect();
@@ -216,24 +216,28 @@ async function open(row: any, showProspect = props.role === 'setter') {
     opening.value = false;
   }
 }
-function closePanel() {
+async function closePanel() {
   if (linkedProspect.value) {
     void prospectEditor.value?.close();
     return;
   }
   if (saving.value) return;
-  if (hasDraft.value) {
-    discard.value = true;
+  if (
+    hasDraft.value &&
+    !(await confirmer(
+      'Quitter sans enregistrer ? Votre justification n’a pas encore été enregistrée.',
+      'Quitter sans enregistrer',
+      'Continuer la saisie',
+    ))
+  )
     return;
-  }
   selected.value = null;
   resolution.value = '';
-  discard.value = false;
 }
 async function openLinkedProspect() {
   const id = selected.value?.contact_id;
   if (!id || saving.value || hasDraft.value || loadingProspect.value) return;
-  if (adminEditor.value && !adminEditor.value.canLeave()) return;
+  if (adminEditor.value && !(await adminEditor.value.canLeave())) return;
   const taskId = selected.value.id;
   loadingProspect.value = true;
   detailError.value = '';
@@ -644,21 +648,6 @@ onBeforeUnmount(() => {
           <CheckCircle2 :size="18" />Tâche clôturée. Votre résolution a été enregistrée.
         </p>
         <p v-if="detailError" role="alert" class="tasks-error">{{ detailError }}</p>
-        <div v-if="discard" class="task-discard">
-          <strong>Garder votre justification ?</strong>
-          <p>Elle n’a pas encore été enregistrée.</p>
-          <button class="tasks-filter" @click="discard = false">Continuer la saisie</button
-          ><button
-            class="tasks-filter"
-            @click="
-              resolution = '';
-              discard = false;
-              selected = null;
-            "
-          >
-            Abandonner et fermer
-          </button>
-        </div>
         <div class="task-detail-status">
           <span :class="selected.priority">{{
             priorityLabels[selected.priority] || selected.priority
@@ -1505,19 +1494,6 @@ onBeforeUnmount(() => {
   border-radius: 10px;
   font-size: 12px;
   line-height: 1.7;
-}
-.task-discard {
-  background: #fff4e9;
-  padding: 18px;
-  border: 1px solid #f2dfca;
-  border-radius: 12px;
-  font-size: 12px;
-  line-height: 1.7;
-  margin-bottom: 22px;
-  color: #b79c7c;
-}
-.task-discard button {
-  margin: 5px;
 }
 .setter-tasks button:disabled,
 .task-detail-footer button:disabled {

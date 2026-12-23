@@ -64,15 +64,15 @@ async function load() {
       : null;
   loading.value = false;
 }
-const leave = () => !detail.value || detail.value.close();
-function choose(id: number) {
-  if (id !== selected.value && leave()) selected.value = id;
+const leave = async () => !detail.value || (await detail.value.close());
+async function choose(id: number) {
+  if (id !== selected.value && (await leave())) selected.value = id;
 }
-function back() {
-  if (leave()) selected.value = null;
+async function back() {
+  if (await leave()) selected.value = null;
 }
-function showCalendar() {
-  if (!leave()) return;
+async function showCalendar() {
+  if (!(await leave())) return;
   selected.value = null;
   calendar.value = true;
 }
@@ -82,8 +82,8 @@ function hideCalendar() {
 }
 watch(
   () => props.appointmentId,
-  (id) => {
-    if (!id || !leave()) return;
+  async (id) => {
+    if (!id || !(await leave())) return;
     calendar.value = false;
     selected.value = id;
   },

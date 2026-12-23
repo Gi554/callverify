@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onBeforeUnmount, nextTick, ref } from 'vue';
+import { inject, computed, onMounted, onBeforeUnmount, nextTick, ref } from 'vue';
 import { Search, Users, CalendarCheck, RefreshCw, Phone, ListChecks } from 'lucide-vue-next';
 import SidePanel from './SidePanel.vue';
 import ClientCallHistory from './ClientCallHistory.vue';
@@ -9,6 +9,8 @@ import AssuranceAppointments from './AssuranceAppointments.vue';
 import IsolationProspectActivity from './IsolationProspectActivity.vue';
 import IsolationVisits from './IsolationVisits.vue';
 import { actorNames } from './actor-names';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => window.confirm(message));
 const props = defineProps<{
   workspace: 'assurance' | 'isolation';
   request: (path: string, body?: any, method?: string) => Promise<any>;
@@ -59,11 +61,15 @@ function openAppointment(row: any) {
   appointmentDirty.value = false;
   appointment.value = row;
 }
-function closeAppointment() {
+async function closeAppointment() {
   if (appointmentBusy.value) return;
   if (
     appointmentDirty.value &&
-    !window.confirm('Quitter sans enregistrer les modifications du rendez-vous ?')
+    !(await confirmer(
+      'Quitter sans enregistrer les modifications du rendez-vous ?',
+      'Quitter sans enregistrer',
+      'Continuer la saisie',
+    ))
   )
     return;
   appointment.value = null;

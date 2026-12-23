@@ -131,9 +131,9 @@ const lines = computed<Ligne[]>(() =>
 );
 const filters = computed(() => [city.value, postal.value, reason.value].filter(Boolean).length);
 // A booking being prepared must agree to close before another record opens.
-function choose(id: number) {
+async function choose(id: number) {
   if (id === selected.value?.id || busy.value || bookingBusy.value) return;
-  if (requalifying.value) booking.value?.close();
+  if (requalifying.value) await booking.value?.close();
   if (!requalifying.value) open(rows.value.find((row) => row.id === id));
 }
 onMounted(() => run(load));

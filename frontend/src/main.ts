@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import Portal from './Portal.vue'
 import { crmEntryRedirect } from './entrypoint'
+import { askConfirmation } from './confirmation'
 import './brand.css'
 import './style.css'
 import './workspace.css'
@@ -14,4 +15,6 @@ if (redirect) window.history.replaceState(null, '', redirect)
 
 document.title = 'Orvia — Portail CRM'
 if (import.meta.env.VITE_CRM_DEMO === 'true') document.title = 'Orvia — DÉMO FICTIVE'
-createApp(Portal).mount('#app')
+const app = createApp(Portal)
+app.provide('confirmer', askConfirmation)
+app.mount('#app')

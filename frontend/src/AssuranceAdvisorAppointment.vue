@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { inject, computed, onMounted, ref } from 'vue';
 import { Check, FilePenLine, Save, UserRound } from 'lucide-vue-next';
 import FicheTete from './FicheTete.vue';
 import AssuranceQualificationSnapshot from './AssuranceQualificationSnapshot.vue';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => window.confirm(message));
 
 const props = defineProps<{
   appointmentId: number;
@@ -57,10 +59,15 @@ function working(value: boolean) {
   busy.value = value;
   emit('busy', value);
 }
-function close() {
+async function close() {
   return (
     !busy.value &&
-    (!dirty.value || window.confirm('Abandonner les modifications non enregistrées ?'))
+    (!dirty.value ||
+      (await confirmer(
+        'Abandonner les modifications non enregistrées ?',
+        'Abandonner',
+        'Continuer la saisie',
+      )))
   );
 }
 defineExpose({ close });
@@ -100,7 +107,7 @@ async function load() {
   }
 }
 async function reload() {
-  if (close()) await load();
+  if (await close()) await load();
 }
 async function saveResult() {
   if (busy.value || !canReport.value || !performed.value) return;

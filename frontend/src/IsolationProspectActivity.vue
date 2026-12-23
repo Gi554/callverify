@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { bookingInterval } from './booking-time';
-import { ref, onMounted, watch, nextTick } from 'vue';
+import { inject, ref, onMounted, watch, nextTick } from 'vue';
 import { actorNames } from './actor-names';
 const names = ref<Record<number, string>>({});
 import IsolationCallResult from './IsolationCallResult.vue';
@@ -8,6 +8,8 @@ import IsolationFollowUps from './IsolationFollowUps.vue';
 import IsolationC2 from './IsolationC2.vue';
 import CallAction from './CallAction.vue';
 import type { FollowUpReference } from './follow-up';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => window.confirm(message));
 const tab = ref('qualification');
 const c2 = ref<InstanceType<typeof IsolationC2> | null>(null),
   c2Key = ref(0);
@@ -120,7 +122,7 @@ async function book() {
     tab.value = 'qualification';
     return;
   }
-  if (!props.followUp || canClose()) emit('book');
+  if (!props.followUp || (await canClose())) emit('book');
 }
 function reload() {
   if (!c2Dirty.value) c2Key.value++;
@@ -185,16 +187,20 @@ watch(
     ),
   { flush: 'sync' },
 );
-function canClose() {
+async function canClose() {
   if (busy.value || callBusy.value || taskBusy.value || c2Busy.value || commandBusy.value)
     return false;
   return (
     !(body.value || callback.value || callDirty.value || taskDirty.value || c2Dirty.value) ||
-    window.confirm('Quitter sans enregistrer les saisies ?')
+    (await confirmer(
+      'Quitter sans enregistrer les saisies ?',
+      'Quitter sans enregistrer',
+      'Continuer la saisie',
+    ))
   );
 }
-function close() {
-  if (canClose()) emit('close');
+async function close() {
+  if (await canClose()) emit('close');
 }
 defineExpose({ close, canClose, reload });
 onMounted(load);

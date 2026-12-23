@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue';
+import { inject, ref, onMounted, watch } from 'vue';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => window.confirm(message));
 const props = defineProps<{
   request: (path: string, body?: any, method?: string) => Promise<any>;
 }>();
@@ -59,11 +61,15 @@ async function loadHistory() {
   }
 }
 watch(busy, (value) => emit('busy', value), { flush: 'sync' });
-function close() {
+async function close() {
   if (busy.value) return;
   if (
     (reason.value || JSON.stringify(rules.value) !== baseline.value) &&
-    !window.confirm('Quitter sans enregistrer les règles ?')
+    !(await confirmer(
+      'Quitter sans enregistrer les règles ?',
+      'Quitter sans enregistrer',
+      'Continuer la saisie',
+    ))
   )
     return;
   emit('close');

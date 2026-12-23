@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
+import { computed, inject, ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
 import CallAction from './CallAction.vue';
 import AssuranceContactFollowups from './AssuranceContactFollowups.vue';
 import AssuranceQualification from './AssuranceQualification.vue';
@@ -13,6 +13,8 @@ import AssuranceContactDocuments from './AssuranceContactDocuments.vue';
 import AssuranceCustomValues from './AssuranceCustomValues.vue';
 import AssuranceSharedFields from './AssuranceSharedFields.vue';
 import type { FollowUpReference } from './follow-up';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => window.confirm(message));
 const props = defineProps<{
   contact: any;
   role: string;
@@ -96,8 +98,7 @@ const dirty = computed(() =>
 );
 const flowTab = ref('exchange'),
   flowBody = ref<HTMLElement | null>(null),
-  bookingArea = ref<HTMLElement | null>(null),
-  closePrompt = ref(false);
+  bookingArea = ref<HTMLElement | null>(null);
 const qualification = ref<InstanceType<typeof AssuranceQualification> | null>(null),
   qualificationBusy = ref(false),
   qualificationDirty = ref(false);
@@ -151,7 +152,6 @@ async function changeFlow(tab: string) {
     }
   }
   flowTab.value = tab;
-  closePrompt.value = false;
   await nextTick();
   if (tab === 'booking')
     bookingArea.value?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
@@ -330,7 +330,12 @@ async function release() {
 async function close() {
   if (blocked.value) return;
   if (pendingDrafts.value && !discarding) {
-    closePrompt.value = true;
+    const leave = await confirmer(
+      'Quitter sans enregistrer ? Des saisies de cette fiche ne sont pas encore enregistrées.',
+      'Quitter sans enregistrer',
+      'Continuer la saisie',
+    );
+    if (leave) await discardAndClose();
     return;
   }
   busy.value = true;
@@ -622,21 +627,8 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </div>
-    <footer
-      v-if="!followUp || closePrompt || saving || busy || pendingDrafts || dirty"
-      class="drawer-actions"
-    >
-      <div v-if="closePrompt" class="drawer-unsaved" role="alert">
-        <p>
-          Des modifications ne sont pas encore enregistrées. Vous pouvez les conserver en gardant
-          cette fiche ouverte.
-        </p>
-        <button class="secondary" @click="closePrompt = false">Rester sur la fiche</button
-        ><button class="drawer-discard" :disabled="blocked" @click="discardAndClose">
-          {{ followUp ? 'Revenir sans ces saisies' : 'Fermer sans ces saisies' }}
-        </button>
-      </div>
-      <div v-else class="drawer-save-state" role="status">
+    <footer v-if="!followUp || saving || busy || pendingDrafts || dirty" class="drawer-actions">
+      <div class="drawer-save-state" role="status">
         <LoaderCircle v-if="saving || busy" :size="14" class="save-spinner" /><StickyNote
           v-else-if="pendingDrafts || dirty"
           :size="14"
@@ -664,11 +656,6 @@ onBeforeUnmount(() => {
     @pointerdown="activity"
     @keydown="activity"
   >
-    <div v-if="closePrompt" class="drawer-unsaved" role="alert">
-      <p>Une qualification ou une saisie n’est pas encore enregistrée.</p>
-      <button class="secondary" @click="closePrompt = false">Continuer la saisie</button
-      ><button class="secondary" @click="discardAndClose">Abandonner et fermer</button>
-    </div>
     <header class="record-header">
       <button
         class="secondary"
@@ -1231,8 +1218,7 @@ onBeforeUnmount(() => {
   padding-block: 8px;
   box-shadow: none;
 }
-.task-prospect-editor .drawer-save-state,
-.task-prospect-editor .drawer-unsaved {
+.task-prospect-editor .drawer-save-state {
   margin-bottom: 0;
 }
 .call-number {
@@ -1560,26 +1546,6 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-}
-.drawer-unsaved {
-  padding: 12px;
-  background: #fff7e9;
-  border-radius: 9px;
-  margin-bottom: 13px;
-  color: #9c8054;
-}
-.drawer-unsaved p {
-  font-size: 11px;
-  line-height: 1.6;
-  margin: 0 0 9px;
-}
-.drawer-discard {
-  font-size: 11px;
-  color: #a66f64;
-  border: 0;
-  background: none;
-  padding: 8px;
-  cursor: pointer;
 }
 .save-spinner {
   animation: drawer-spin 1s linear infinite;

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue';
+import { inject, computed, ref, onMounted } from 'vue';
 import CarnetFiches from './CarnetFiches.vue';
 import FicheTete from './FicheTete.vue';
 import { dateComplete, jourOuHeure, type Ligne } from './agenda-jour';
 import IsolationVisits from './IsolationVisits.vue';
 import { bookingInterval } from './booking-time';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => window.confirm(message));
 const props = defineProps<{
   role: string;
   request: (path: string, body?: any) => Promise<any>;
@@ -90,9 +92,16 @@ function open(row: any) {
   historyCount.value = 0;
   loadHistory();
 }
-function close() {
+async function close() {
   if (busy.value || visitBusy.value) return;
-  if (dirty.value && !window.confirm('Quitter sans enregistrer la date et la note de relance ?'))
+  if (
+    dirty.value &&
+    !(await confirmer(
+      'Quitter sans enregistrer la date et la note de relance ?',
+      'Quitter sans enregistrer',
+      'Continuer la saisie',
+    ))
+  )
     return;
   visits.value?.close();
 }

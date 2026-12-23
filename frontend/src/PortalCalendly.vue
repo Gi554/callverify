@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { inject, computed, onMounted, ref } from 'vue';
 import { ArrowUpRight, CheckCircle2, Link2, RefreshCw, Unplug } from 'lucide-vue-next';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => confirm(message));
 
 type EventType = { uri: string; name: string; duration: number; scheduling_url: string };
 type Connection = {
@@ -83,7 +85,8 @@ async function save() {
   });
 }
 async function disconnect() {
-  if (!confirm('Retirer la connexion Calendly de votre compte Orvia ?')) return;
+  if (!(await confirmer('Retirer la connexion Calendly de votre compte Orvia ?', 'Retirer')))
+    return;
   await run(async () => {
     await props.request('calendly/disconnect/', { revision: account.value!.revision });
     await load();

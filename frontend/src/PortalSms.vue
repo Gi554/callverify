@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { inject, onMounted, ref } from 'vue';
+import type { Confirmer } from './confirmation';
+const confirmer = inject<Confirmer>('confirmer', async (message) => window.confirm(message));
 
 type Attempt = {
   request_id: string;
@@ -49,7 +51,7 @@ async function refresh() {
 }
 async function send() {
   if (busy.value || requestId.value || !enabled.value || !message.value.trim()) return;
-  if (!window.confirm('Envoyer ce SMS au ' + destination.value + ' ?')) return;
+  if (!(await confirmer('Envoyer ce SMS au ' + destination.value + ' ?', 'Envoyer'))) return;
   requestId.value = crypto.randomUUID();
   busy.value = true;
   error.value = '';
@@ -68,13 +70,18 @@ async function send() {
     busy.value = false;
   }
 }
-function reset() {
+async function reset() {
   if (
     !current.value ||
     current.value.state === 'unknown' ||
     current.value.state === 'dispatching'
   ) {
-    if (!window.confirm('La réception du SMS précédent est incertaine. Commencer un nouveau SMS ?'))
+    if (
+      !(await confirmer(
+        'La réception du SMS précédent est incertaine. Commencer un nouveau SMS ?',
+        'Nouveau SMS',
+      ))
+    )
       return;
   }
   requestId.value = '';
