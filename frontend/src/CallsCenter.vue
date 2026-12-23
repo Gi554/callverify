@@ -3,17 +3,7 @@ import { isDialableNumber } from './phone-number';
 // Calls module: setters and administrators dial through a prospect card; everyone in
 // charge reads the call history. Real dialing stays governed by the telephony settings.
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
-import {
-  Phone,
-  Search,
-  Delete,
-  History,
-  Info,
-  ArrowUpRight,
-  RefreshCw,
-  ContactRound,
-  ArrowRight,
-} from 'lucide-vue-next';
+import { Phone, Search, Delete, History, Info, ArrowUpRight, RefreshCw } from 'lucide-vue-next';
 const props = defineProps<{
   workspace: string;
   role: string;
@@ -231,11 +221,7 @@ onBeforeUnmount(() => {
   <section class="calls">
     <header class="calls-heading">
       <div>
-        <span class="calls-eyebrow"
-          >MON ESPACE · {{ workspace === 'assurance' ? 'ASSURANCE' : 'ISOLATION' }}</span
-        >
-        <h1>Gardez le contact<span>.</span></h1>
-        <p>Un prospect, un échange, une prochaine étape.</p>
+        <h1>Appels</h1>
       </div>
       <button
         class="secondary"
@@ -302,19 +288,13 @@ onBeforeUnmount(() => {
     <p v-if="reconciled" role="status" class="calls-reconciled">{{ reconciled }}</p>
     <div v-if="tab === 'compose'" class="compose-layout">
       <div class="dialer">
-        <header class="dialer-heading">
-          <span class="dialer-symbol"><Phone :size="23" /></span>
-          <div>
-            <h2>Quel numéro appeler ?</h2>
-            <p>Composez un numéro, ou retrouvez un prospect par son nom.</p>
-          </div>
-        </header>
+        <h2>Quel numéro appeler ?</h2>
         <form class="dialer-input" @submit.prevent="submit">
           <Search :size="18" />
           <input
             v-model="query"
             aria-label="Numéro ou nom du prospect"
-            placeholder="Numéro ou nom du prospect"
+            placeholder="Numéro ou nom"
             autocomplete="off"
           />
           <button
@@ -343,18 +323,21 @@ onBeforeUnmount(() => {
           <Search :size="16" />{{ searching ? 'Recherche…' : 'Trouver la fiche' }}
         </button>
         <p class="dialer-hint">
-          Le CRM retrouve la fiche de ce numéro, ou en crée une, puis prépare l’appel : contrôles,
-          qualification et historique restent rattachés à un dossier.
+          {{
+            workspace === 'assurance'
+              ? 'L’appel part dès que vous cliquez.'
+              : 'Orvia vous demande de confirmer avant d’appeler.'
+          }}
+          La fiche de ce numéro s’ouvre, ou elle est créée.
         </p>
       </div>
-      <aside class="contact-results" aria-live="polite" :aria-busy="searching">
-        <header>
-          <span class="results-icon"><ContactRound :size="21" /></span>
-          <div>
-            <h2>La bonne fiche, au bon moment</h2>
-            <p>Préparez votre échange sans perdre le fil.</p>
-          </div>
-        </header>
+      <aside
+        class="contact-results"
+        :class="{ accueil: matches === null }"
+        aria-live="polite"
+        :aria-busy="searching"
+      >
+        <h2 v-if="matches">Fiches trouvées</h2>
         <ul v-if="matches" class="dialer-results">
           <li v-for="row in matches" :key="row.id">
             <div>
@@ -376,16 +359,7 @@ onBeforeUnmount(() => {
         </ul>
 
         <div v-if="matches === null" class="contact-placeholder">
-          <span class="placeholder-orbit"><ContactRound :size="38" /></span>
-          <h3>Votre prochain échange commence ici</h3>
-          <p>
-            Saisissez un nom ou un numéro, puis ouvrez la fiche pour retrouver les informations du
-            prospect et préparer l’appel.
-          </p>
-          <div class="contact-steps">
-            <span>01 · Trouver</span><ArrowRight :size="15" /><span>02 · Échanger</span
-            ><ArrowRight :size="15" /><span>03 · Qualifier</span>
-          </div>
+          <p>Vous n’avez que son nom ? Tapez-le, Orvia retrouve sa fiche.</p>
         </div>
       </aside>
     </div>
@@ -521,164 +495,267 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.calls-reconciled {
-  margin: 0 0 12px;
-  color: #054f31;
-}
-.call-duration {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.call-duration.pending,
-.call-duration.not_found,
-.call-duration.ambiguous {
-  color: var(--encre-claire);
-  font-size: 13px;
-}
 .calls {
   display: grid;
+  gap: 24px;
+  color: var(--encre);
+}
+.calls-heading,
+.calls-topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 16px;
 }
-.calls-tabs {
-  display: inline-flex;
-  justify-self: start;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--fond-fonce);
-}
-.calls-tabs button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--encre-claire);
-  padding: 9px 16px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.calls-tabs button.is-active {
-  background: white;
-  color: var(--encre);
-  box-shadow: 0 1px 4px #1f2f4518;
-}
-.calls-notice {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
+.calls-heading h1 {
   margin: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--trait);
-  border-radius: 12px;
-  background: var(--rose-pale);
-  color: var(--encre);
-  font-size: 13px;
 }
-.calls-notice svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-.calls-error {
-  color: #b42318;
-}
-.dialer {
-  display: grid;
-  gap: 14px;
-  max-width: 420px;
-}
-.dialer-input {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 12px;
-  border: 1px solid var(--trait);
-  border-radius: 12px;
-  background: white;
-  color: var(--encre-claire);
-}
-.dialer-input input {
-  flex: 1;
-  border: 0;
-  padding: 14px 0;
-  background: none;
-  font-size: 18px;
-  letter-spacing: 0.04em;
-  outline: none;
-}
-.dialer-erase {
-  display: grid;
-  place-items: center;
-  border: 0;
-  background: none;
-  color: var(--encre-claire);
-  cursor: pointer;
-}
-.dialer-pad {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-.dialer-pad button {
-  height: 52px;
-  border: 1px solid var(--trait);
-  border-radius: 14px;
-  background: white;
-  color: var(--encre);
-  font-size: 20px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.dialer-pad button:active {
-  background: var(--fond-fonce);
-}
+.calls-heading button,
 .dialer-search,
 .dialer-results button,
 .row-action button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
+}
+.calls-tabs {
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
-.dialer-results {
-  display: grid;
+.calls-tabs button {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  min-height: 44px;
+  padding: 9px 18px;
+  border: 1px solid var(--trait-champ);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--encre);
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.calls-tabs button.is-active {
+  border-color: var(--encre);
+  background: var(--encre);
+  color: #fff;
+}
+.phone-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.phone-status i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--corail);
+}
+.phone-status i.ready {
+  background: #23784a;
+}
+.calls-notice span {
+  color: var(--encre);
+  font-size: 15px;
+}
+.calls-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   margin: 0;
+  padding: 14px 16px;
+  border-left: 5px solid var(--corail);
+  background: var(--rose-pale);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.calls-notice svg {
+  flex: none;
+  margin-top: 3px;
+}
+.calls-error {
+  margin: 0;
+  color: var(--rouge-fonce);
+  font-weight: 600;
+}
+.calls-reconciled {
+  margin: 0;
+  color: #054f31;
+}
+.compose-layout {
+  display: grid;
+  grid-template-columns: minmax(340px, 1fr) minmax(0, 1.25fr);
+  min-height: 600px;
+}
+.dialer {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+  padding: 32px;
+  background: var(--rose);
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .calls
+  :is(.dialer h2, .contact-results h2, .history-toolbar h3) {
+  margin: 0;
+  color: var(--encre);
+  font: 800 34px/1 var(--police-titre) !important;
+  text-transform: uppercase;
+}
+.dialer-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  border-bottom: 4px solid var(--encre);
+}
+.dialer-input > svg {
+  display: none;
+}
+.crm-shell.crm-connected .crm-stage .calls .dialer-input input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 76px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: none !important;
+  box-shadow: none;
+  color: var(--encre);
+  font: 800 54px/1 var(--police-titre) !important;
+}
+.crm-connected .calls .dialer-input input::placeholder {
+  color: var(--encre);
+  font: inherit;
+  opacity: 0.55;
+}
+.dialer-input:focus-within {
+  border-color: var(--rouge);
+}
+.dialer-erase {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: none;
+  color: var(--encre);
+  cursor: pointer;
+}
+.dialer-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.crm-connected .crm-stage .dialer-pad button {
+  height: 62px;
+  border: 0;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--encre);
+  cursor: pointer;
+}
+.crm-connected .crm-stage .dialer-pad button:is(:hover, :active) {
+  background: var(--encre);
+  color: #fff;
+}
+.crm-connected .crm-stage .dialer-search {
+  min-height: 48px;
+  font-size: 16px;
+}
+.crm-connected .crm-stage .dialer-search.primary {
+  min-height: 62px;
+  border-color: var(--rouge);
+  background: var(--rouge);
+  font: 800 26px/1 var(--police-titre) !important;
+  text-transform: uppercase;
+}
+.crm-connected .crm-stage .dialer-search.primary:hover:not(:disabled) {
+  border-color: var(--rouge-fonce);
+  background: var(--rouge-fonce);
+}
+.crm-connected .crm-stage .dialer-search.secondary {
+  border-color: var(--encre);
+  background: none;
+}
+.calls button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.dialer-hint {
+  max-width: 75ch;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.contact-results {
+  min-width: 0;
+  padding: 32px;
+  background: var(--rose-pale);
+}
+.contact-results.accueil {
+  display: flex;
+  align-items: flex-end;
   padding: 0;
+  background: url('./assets/brand/prochain-appel.webp') center 20% / cover no-repeat;
+}
+.crm-connected .crm-stage .contact-placeholder p {
+  max-width: 330px;
+  margin: 0;
+  padding: 18px 22px;
+  background: var(--encre);
+  color: #fff;
+  font: 800 30px/1.05 var(--police-titre) !important;
+  text-transform: uppercase;
+}
+.dialer-results {
+  margin: 20px 0 0;
+  padding: 0;
+  border-top: 2px solid var(--encre);
   list-style: none;
 }
 .dialer-results li {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border: 1px solid var(--trait);
-  border-radius: 12px;
-  background: white;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rose);
 }
 .dialer-results li div {
   display: grid;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
+.dialer-results li strong {
+  font: 800 25px/1 var(--police-titre);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
 .dialer-results li span {
-  color: var(--encre-claire);
-  font-size: 13px;
+  font-size: 15px;
 }
-.dialer-empty {
-  display: block !important;
-  color: var(--encre-claire);
-}
-.dialer-hint {
-  margin: 0;
-  color: var(--encre-claire);
-  font-size: 12px;
+.dialer-results li.dialer-empty {
+  display: block;
+  font-size: 16px;
+  line-height: 1.6;
 }
 .calls-history {
   display: grid;
-  gap: 12px;
+  gap: 20px;
+  min-width: 0;
 }
 .history-toolbar {
   display: flex;
@@ -686,50 +763,79 @@ onBeforeUnmount(() => {
   align-items: end;
   gap: 12px;
 }
-.history-toolbar h3 {
-  margin: 0 auto 0 0;
+.crm-shell.crm-connected .crm-stage .amx-main .calls .history-toolbar h3 {
+  flex: 1;
+  align-self: center;
 }
 .history-toolbar label {
   display: grid;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--encre-claire);
-}
-.call-state {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 99px;
-  background: var(--fond-fonce);
-  color: var(--encre-claire);
-  font-size: 12px;
+  gap: 6px;
+  font-size: 14px;
   font-weight: 600;
 }
-.call-state.accepted {
-  background: #e3f4ea;
-  color: #23784a;
+.calls .history-toolbar select {
+  min-width: 175px;
+  min-height: 44px;
 }
-.call-state.rejected,
-.call-state.blocked {
-  background: #fde9e5;
-  color: #8a281d;
+.calls table {
+  width: 100%;
+  border-collapse: collapse;
 }
-.call-state.dispatching {
-  background: var(--rose-pale);
+.crm-connected .crm-stage .calls .table-scroll {
+  border: 0;
+  border-radius: 0;
+}
+.crm-connected .crm-stage .calls table th {
+  padding: 10px 12px 10px 0;
+  border-bottom: 2px solid var(--encre);
+  background: none;
   color: var(--encre);
+  font-size: 14px !important;
+  text-align: left;
+}
+.crm-connected .crm-stage .calls table td {
+  padding: 14px 12px 14px 0;
+  border-bottom: 1px solid var(--trait);
+  color: var(--encre);
+  font-size: 15px !important;
+}
+.calls table td:first-child:not(.calls-empty) {
+  font-weight: 700;
+}
+.call-state {
+  font-weight: 700;
+}
+.call-state:is(.rejected, .blocked) {
+  color: var(--rouge-fonce);
+}
+.call-state:is(.unknown, .dispatching) {
+  color: var(--encre-claire);
+}
+.call-duration {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.call-duration:is(.pending, .not_found, .ambiguous) {
+  color: var(--encre-claire);
 }
 .row-action {
   text-align: right;
 }
-.calls-empty {
-  color: var(--encre-claire);
+.calls td.calls-empty {
+  padding: 56px 0;
+  font-size: 17px;
   text-align: center;
+}
+.calls-empty svg {
+  display: block;
+  margin: 0 auto 14px;
 }
 .history-pages {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  color: var(--encre-claire);
-  font-size: 12px;
+  font-size: 15px;
 }
 .history-pages span {
   margin-right: auto;
@@ -741,316 +847,59 @@ onBeforeUnmount(() => {
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
-@media (max-width: 700px) {
+@media (max-width: 860px) {
+  .compose-layout {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
   .dialer {
-    max-width: none;
+    padding: 22px 18px;
   }
-}
-
-.calls {
-  padding: 28px;
-  gap: 22px;
-  color: var(--encre);
-}
-.calls-heading,
-.calls-topline {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.calls-heading h1 {
-  margin: 8px 0;
-  font-size: 30px;
-  letter-spacing: -1px;
-  color: var(--encre);
-}
-.calls-heading h1 span {
-  color: var(--encre);
-}
-.calls-heading p,
-.dialer-heading p,
-.contact-results header p {
-  margin: 0;
-  color: var(--encre-claire);
-  font-size: 14px;
-}
-.calls-eyebrow {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: var(--encre-claire);
-}
-.calls-heading button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-radius: 12px;
-  background: white;
-}
-.calls-tabs {
-  background: var(--fond-fonce);
-  border-radius: 14px;
-  padding: 5px;
-}
-.calls-tabs button {
-  padding: 11px 20px;
-  border-radius: 11px;
-}
-.phone-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--encre-claire);
-}
-.phone-status i {
-  width: 7px;
-  height: 7px;
-  background: #d99a47;
-  border-radius: 50%;
-}
-.phone-status i.ready {
-  background: #3aab86;
-}
-.calls-notice {
-  border: 0;
-  background: var(--fond-fonce);
-  color: var(--encre-claire);
-  padding: 13px 18px;
-  font-size: 12px;
-}
-.compose-layout {
-  display: grid;
-  grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
-  gap: 22px;
-  align-items: stretch;
-}
-.dialer {
-  max-width: none;
-  padding: 24px;
-  background: white;
-  border: 1px solid var(--trait);
-  border-radius: 24px;
-  gap: 18px;
-  box-shadow: 0 8px 30px #24314704;
-}
-.dialer-heading,
-.contact-results header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.dialer-heading h2,
-.contact-results h2 {
-  font-size: 17px;
-  margin: 0 0 5px;
-  letter-spacing: -0.3px;
-}
-.dialer-heading p {
-  font-size: 12px;
-}
-.dialer-symbol,
-.results-icon {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  flex-shrink: 0;
-  background: #e5f5ef;
-  color: #3a9375;
-  border-radius: 16px;
-}
-.calls .dialer-input {
-  border: 1px solid var(--trait);
-  background: var(--fond);
-  padding: 0 12px;
-  min-width: 0;
-}
-.calls .dialer-input input {
-  border: 0;
-  box-shadow: none;
-  min-width: 0;
-  width: 100%;
-  font-size: 14px;
-  letter-spacing: 0;
-  background: transparent;
-  padding: 16px 0;
-}
-.dialer-input:focus-within {
-  outline: 2px solid var(--trait-champ);
-  outline-offset: 2px;
-}
-.dialer-pad {
-  gap: 10px;
-}
-.dialer-pad button {
-  border: 0;
-  background: var(--fond);
-  height: 58px;
-  border-radius: 16px;
-  font-size: 23px;
-  transition:
-    background 0.15s,
-    transform 0.15s;
-}
-.dialer-pad button:hover {
-  background: var(--rose-pale);
-  transform: translateY(-2px);
-}
-.calls .dialer-search {
-  background: var(--encre);
-  color: white;
-  border: 0;
-  border-radius: 14px;
-  min-height: 46px;
-  font-size: 13px;
-}
-.calls button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.calls button:focus-visible {
-  outline: 3px solid var(--trait-champ);
-  outline-offset: 3px;
-}
-.contact-results {
-  padding: 26px;
-  background: #fff;
-  border: 1px solid var(--trait);
-  border-radius: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  min-width: 0;
-}
-.results-icon {
-  background: var(--fond-fonce);
-  color: var(--encre);
-}
-.contact-placeholder {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 30px 12px;
-  background: var(--rose-pale);
-}
-.placeholder-orbit {
-  width: 112px;
-  height: 112px;
-  display: grid;
-  place-items: center;
-  border: 14px solid var(--trait);
-  background: var(--rose-pale);
-  border-radius: 36px;
-  color: var(--encre-claire);
-  transform: rotate(-7deg);
-  margin-bottom: 16px;
-}
-.contact-placeholder h3 {
-  font-size: 19px;
-  margin: 10px 0;
-}
-.contact-placeholder p {
-  max-width: 360px;
-  font-size: 14px;
-  color: var(--encre-claire);
-  line-height: 1.8;
-}
-.contact-steps {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  color: var(--encre-claire);
-  font-size: 11px;
-  margin-top: 20px;
-}
-.dialer-results li {
-  padding: 18px;
-  border-radius: 16px;
-  border-color: var(--trait);
-  background: var(--fond);
-}
-.dialer-results li strong {
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-.dialer-results button {
-  border-radius: 12px;
-}
-.dialer-hint {
-  line-height: 1.7;
-}
-.calls-history {
-  background: white;
-  border: 1px solid var(--trait);
-  padding: 24px;
-  border-radius: 24px;
-  gap: 22px;
-}
-.history-toolbar h3 {
-  font-size: 20px;
-}
-.calls .history-toolbar select {
-  background: var(--fond);
-  border-color: var(--trait);
-  border-radius: 12px;
-  min-width: 175px;
-}
-.calls-empty {
-  height: 210px;
-}
-.calls-empty svg {
-  display: block;
-  margin: 0 auto 16px;
-  color: var(--encre-claire);
-}
-.calls .table-scroll {
-  border-radius: 16px;
-}
-.calls table th {
-  background: var(--fond);
-}
-.calls table td {
-  padding: 18px 14px;
-}
-@media (max-width: 950px) {
-  .compose-layout {
-    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
-  }
-  .contact-steps {
-    gap: 6px;
+  .crm-shell.crm-connected .crm-stage .calls .dialer-input input {
+    font-size: 42px !important;
   }
   .contact-results {
-    padding: 20px;
+    padding: 22px 18px;
   }
-}
-@media (max-width: 760px) {
-  .calls {
-    padding: 18px;
-  }
-  .calls-heading h1 {
-    font-size: 26px;
-  }
-  .compose-layout {
-    grid-template-columns: 1fr;
-  }
-  .contact-results {
+  .contact-results.accueil {
     min-height: 300px;
   }
-  .calls-history {
-    padding: 16px;
+  .crm-shell.crm-connected .crm-stage .amx-main .calls .history-toolbar h3 {
+    flex: 1 0 100%;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dialer-pad button {
-    transition: none;
+  .calls thead {
+    display: none;
+  }
+  .calls :is(table, tbody, tr, td) {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+  }
+  .calls tbody tr {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--trait);
+  }
+  .crm-connected .crm-stage .calls table td:not(.calls-empty) {
+    padding: 3px 0;
+    border: 0;
+    white-space: normal;
+  }
+  .crm-connected .crm-stage .calls table td:first-child:not(.calls-empty) {
+    font: 800 24px/1.1 var(--police-titre) !important;
+    text-transform: uppercase;
+  }
+  .calls td[data-label]::before {
+    content: attr(data-label) ' : ';
+    color: var(--encre-claire);
+  }
+  .calls td.row-action {
+    text-align: left;
+  }
+  .calls .row-action button {
+    margin-top: 8px;
+  }
+  .history-toolbar :is(label, button, select) {
+    width: 100%;
   }
 }
 </style>
