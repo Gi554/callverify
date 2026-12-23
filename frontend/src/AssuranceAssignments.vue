@@ -217,7 +217,7 @@ onMounted(() =>
     <p v-if="error" role="alert" class="assignments-error">{{ error }}</p>
     <p v-if="message" role="status" class="assignments-message">{{ message }}</p>
     <div v-if="role === 'administrator' && linkAssignment">
-      <h3>{{ linkAssignment.advisor.name }}</h3>
+      <h3>Lien de réservation · {{ linkAssignment.advisor.name }}</h3>
       <AdvisorBookingLink
         :key="linkAssignment.id"
         :assignment-id="linkAssignment.id"
