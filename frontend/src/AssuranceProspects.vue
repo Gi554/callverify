@@ -37,6 +37,8 @@ const admin = computed(() => props.role === 'administrator');
 const listView = ref(false);
 // « Importer des contacts » opens the list view directly on the import screen.
 const importFirst = ref(false);
+// On phones each column starts with five prospects; the rest opens on demand.
+const unfolded = ref<Record<string, boolean>>({});
 const includeProcessed = ref(false);
 // Administrator only: hand out lots of prospects to setters.
 const lotsOpen = ref(props.role === 'administrator');
@@ -574,7 +576,12 @@ onBeforeUnmount(() => {
                 Réessayer
               </button>
             </p>
-            <article v-for="row in column.rows" :key="row.id" class="prospect-card">
+            <article
+              v-for="(row, index) in column.rows"
+              :key="row.id"
+              class="prospect-card"
+              :class="{ 'au-dela': index > 4 && !unfolded[column.key] }"
+            >
               <button
                 class="prospect-title"
                 :data-prospect-id="row.id"
@@ -623,6 +630,14 @@ onBeforeUnmount(() => {
             <p v-if="!column.busy && !column.error && !column.count" class="board-empty">
               Aucun prospect
             </p>
+            <button
+              v-if="column.rows.length > 5 && !unfolded[column.key]"
+              type="button"
+              class="secondary more-prospects suite-telephone"
+              @click="unfolded[column.key] = true"
+            >
+              Voir les {{ column.rows.length - 5 }} autres
+            </button>
             <button
               v-if="column.next"
               class="secondary more-prospects"

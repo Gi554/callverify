@@ -164,7 +164,8 @@ onMounted(load);
           />
         </div>
         <button class="primary" type="submit" :disabled="!canGive">
-          Donner {{ Math.min(count || 0, available) }} prospects à {{ chosen?.name }}
+          Donner {{ Math.min(count || 0, available) }}
+          {{ Math.min(count || 0, available) > 1 ? 'prospects' : 'prospect' }} à {{ chosen?.name }}
         </button>
         <p v-if="notice" class="lots-notice" role="status">{{ notice }}</p>
         <p v-if="error" class="lots-error" role="alert">{{ error }}</p>

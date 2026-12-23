@@ -159,9 +159,9 @@ onMounted(() => load());
     <IsolationPageHeader
       title="Statistiques"
       :subtitle="
-        'Bonjour' +
-        (username ? ', ' + username : '') +
-        '. Retrouvez vos rendez-vous, présences et ventes déclarées.'
+        role === 'administrator'
+          ? 'Les rendez-vous, présences et ventes de toute l’équipe.'
+          : 'Vos rendez-vous, présences et ventes déclarées.'
       "
       :busy="busy"
       @refresh="load()"
@@ -307,7 +307,7 @@ onMounted(() => load());
               : 'Par setter d’origine'
           }}
         </h4>
-        <div class="table-scroll">
+        <div class="table-scroll en-liste">
           <table>
             <thead>
               <tr>

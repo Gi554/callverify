@@ -23,6 +23,8 @@ import IsolationBulkAssignment from './IsolationBulkAssignment.vue';
 import IsolationDistribution from './IsolationDistribution.vue';
 import IsolationLots from './IsolationLots.vue';
 import IsolationQualification from './IsolationQualification.vue';
+// On phones each column starts with five prospects; the rest opens on demand.
+const unfolded = ref<Record<string, boolean>>({});
 const includeProcessed = ref(false);
 const callResult = ref('');
 const resultFrom = ref(''),
@@ -815,7 +817,12 @@ onBeforeUnmount(() => {
                 Réessayer
               </button>
             </p>
-            <article v-for="row in column.rows" :key="row.id" class="prospect-card">
+            <article
+              v-for="(row, index) in column.rows"
+              :key="row.id"
+              class="prospect-card"
+              :class="{ 'au-dela': index > 4 && !unfolded[column.key] }"
+            >
               <button class="prospect-title" @click="openActivity(row)">
                 {{ row.name || 'Prospect sans nom' }}</button
               ><small class="prospect-updated">{{
@@ -904,6 +911,14 @@ onBeforeUnmount(() => {
                 </div>
               </footer>
             </article>
+            <button
+              v-if="column.rows.length > 5 && !unfolded[column.key]"
+              type="button"
+              class="secondary more-prospects suite-telephone"
+              @click="unfolded[column.key] = true"
+            >
+              Voir les {{ column.rows.length - 5 }} autres
+            </button>
             <button
               v-if="column.next"
               class="secondary more-prospects"

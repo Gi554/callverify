@@ -294,7 +294,7 @@ onBeforeUnmount(() => version++);
       </div>
       <details class="comparer-detail">
         <summary>Tous les chiffres du jour</summary>
-        <div class="table-scroll">
+        <div class="table-scroll en-liste">
           <table>
             <thead>
               <tr>
@@ -323,15 +323,21 @@ onBeforeUnmount(() => version++);
                 <td>
                   <strong>{{ row.name }}</strong>
                 </td>
-                <td>{{ teamCallCount(row, 'attempts') }}</td>
-                <td>{{ teamCallCount(row, 'calls') }}</td>
-                <td>{{ teamCallCount(row, 'uncertain') }}</td>
-                <td>{{ teamCallCount(row, 'calls_over_minute') }}</td>
-                <td>{{ formatDuration(row.phone?.duration_total_seconds) }}</td>
-                <td>{{ formatDuration(row.phone?.duration_average_seconds) }}</td>
-                <td>{{ row.performance?.totals?.booked ?? '—' }}</td>
-                <td>{{ row.performance?.totals?.held ?? '—' }}</td>
-                <td>{{ row.performance?.totals?.closed ?? '—' }}</td>
+                <td data-label="Appels émis">{{ teamCallCount(row, 'attempts') }}</td>
+                <td data-label="Poste accepté">{{ teamCallCount(row, 'calls') }}</td>
+                <td data-label="Incertain">{{ teamCallCount(row, 'uncertain') }}</td>
+                <td data-label="Plus d’une minute">
+                  {{ teamCallCount(row, 'calls_over_minute') }}
+                </td>
+                <td data-label="Durée totale">
+                  {{ formatDuration(row.phone?.duration_total_seconds) }}
+                </td>
+                <td data-label="Durée moyenne">
+                  {{ formatDuration(row.phone?.duration_average_seconds) }}
+                </td>
+                <td data-label="RDV pris">{{ row.performance?.totals?.booked ?? '—' }}</td>
+                <td data-label="RDV présentés">{{ row.performance?.totals?.held ?? '—' }}</td>
+                <td data-label="Ventes">{{ row.performance?.totals?.closed ?? '—' }}</td>
               </tr>
               <tr v-if="!teamBusy && !teamRows.length">
                 <td colspan="10">Aucune donnée sur cette période.</td>
@@ -559,7 +565,6 @@ h2 {
 }
 .team-report table {
   width: 100%;
-  min-width: 900px;
   border-collapse: collapse;
 }
 .team-report th,
@@ -571,9 +576,7 @@ h2 {
 }
 .team-report th {
   color: var(--encre-claire);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  white-space: normal;
 }
 @media (max-width: 1000px) {
   .performance-kpis {
