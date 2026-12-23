@@ -3574,3 +3574,490 @@
   min-height: 50px;
   border-radius: 4px;
 }
+
+/* Relances, non qualifiés et agendas. */
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .replie {
+  margin: 18px 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .replie form,
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .iso-form {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .iso-form fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .iso-form label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-weight: 600;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .iso-form label:has([type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .carnet
+  :is(.iso-form, .criteres)
+  :is(input:not([type='checkbox']), select, textarea) {
+  width: 100%;
+  min-height: 50px;
+  border: 1px solid var(--trait-champ);
+  border-radius: 4px;
+  background: #fff;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .criteres {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  padding-bottom: 16px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .histoire {
+  margin: 0;
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rose);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .histoire :is(p, small) {
+  margin: 0 0 4px;
+  font-size: 16px !important;
+  white-space: pre-wrap;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .c2-copy {
+  margin: 24px 0;
+  padding: 0;
+  border: 0;
+  border-top: 2px solid var(--encre);
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .c2-copy summary {
+  min-height: 48px;
+  padding: 12px 0;
+  font-weight: 700;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .mon-agenda {
+  display: block;
+  padding: 12px 6px 24px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .amx-workspace:has(.mon-agenda) {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .mon-agenda > :is(p, div, details),
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .mon-agenda
+  :is(.agenda-note, .agenda-warning, .hours-heading p) {
+  font-size: 16px !important;
+  line-height: 1.5;
+  color: var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .mon-agenda > p {
+  margin: 18px 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .mon-agenda .hours-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 24px 0 14px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .mon-agenda :is(h2, h3) {
+  font: 800 34px/1 var(--police-titre) !important;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .mon-agenda .segmented {
+  margin: 0 0 20px;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .mon-agenda
+  :is(.hours-heading, .iso-form-actions, .booking-link-settings)
+  button {
+  min-height: 50px;
+  padding: 0 20px;
+  font-size: 16px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .mon-agenda .appointment-calendar {
+  padding: 0;
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .booking-link-settings {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  max-width: 640px;
+  padding: 0 0 20px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .booking-link-settings label {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  font-weight: 600;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .booking-link-settings input {
+  width: 100%;
+  min-height: 50px;
+  font-size: 16px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .plages {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .plages li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 170px;
+  padding: 16px 14px;
+  border-radius: 6px;
+  background: var(--rose);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .plages .ferme {
+  background: var(--fond-fonce);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .plages strong {
+  font-size: 16px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .plages b {
+  font: 800 30px/1 var(--police-titre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .plages b:first-of-type {
+  margin-top: auto;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .plages span {
+  margin-top: auto;
+  font-size: 16px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-view-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-view-switch button {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--trait-champ);
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: none;
+  color: var(--encre);
+  font-size: 16px !important;
+  font-weight: 700;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-view-switch button.is-active {
+  border-color: var(--encre);
+  background: var(--encre);
+  color: #fff;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-surface > .calendar-view-switch {
+  margin-bottom: 18px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .semaine .semaine-rdv.occupe,
+.crm-shell.crm-connected .crm-stage .amx-main .semaine-legende .occupe::before {
+  background: repeating-linear-gradient(45deg, var(--fond-fonce) 0 6px, #fff 6px 12px);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-scroll {
+  overflow: visible;
+  border: 0;
+  border-top: 2px solid var(--encre);
+  border-radius: 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main :is(.calendar-weekdays, .calendar-grid) {
+  min-width: 0;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 0;
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-weekdays > span {
+  padding: 10px 8px;
+  border: 0;
+  background: none;
+  color: var(--encre);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  text-transform: none;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .appointment-calendar
+  .calendar-weekdays
+  > .weekday-today {
+  background: none;
+  color: var(--rouge);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 150px;
+  padding: 8px;
+  border: 0;
+  border-top: 1px solid var(--trait);
+  border-left: 1px solid var(--trait);
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-cell:nth-child(7n + 1) {
+  border-left: 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-cell.is-today {
+  background: var(--rose-pale);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-cell.outside-month {
+  opacity: 0.45;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .appointment-calendar .calendar-day {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  height: auto;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--encre);
+  font: 800 34px/1 var(--police-titre) !important;
+  text-align: left;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .appointment-calendar .is-today .calendar-day {
+  background: none;
+  color: var(--rouge);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-day i {
+  display: none;
+  font-style: normal;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .appointment-calendar .calendar-event {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--rose);
+  color: var(--encre);
+  text-align: left;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .appointment-calendar
+  .calendar-event
+  :is(strong, small, span) {
+  color: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .appointment-calendar .calendar-event strong {
+  font-size: 14px;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .appointment-calendar
+  .calendar-event
+  :is(small, span) {
+  font-size: 13px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-event > span svg {
+  display: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .appointment-calendar .calendar-event.fait {
+  background: var(--encre);
+  color: #fff;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .appointment-calendar .calendar-event.attendu {
+  background: var(--rouge);
+  color: #fff;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .appointment-calendar
+  .calendar-event:is(.absent, .annule) {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .appointment-calendar .calendar-event.occupe {
+  background: repeating-linear-gradient(45deg, var(--fond-fonce) 0 6px, #fff 6px 12px);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-more {
+  min-height: 36px;
+  font-size: 14px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-filters :is(input, select) {
+  font-size: 16px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-connection-state {
+  font-size: 15px;
+}
+@media (max-width: 860px) {
+  .crm-shell.crm-connected .crm-stage .amx-main .plages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .plages li {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 0;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .plages :is(b:first-of-type, span) {
+    margin-top: 0;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .calendar-cell {
+    min-height: 72px;
+    padding: 4px;
+  }
+  .crm-shell.crm-connected
+    .crm-stage
+    .amx-main
+    .calendar-cell
+    :is(.calendar-event, .calendar-more) {
+    display: none;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .appointment-calendar .calendar-day {
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    min-height: 62px;
+    font-size: 26px !important;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .calendar-day i {
+    display: grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--rouge);
+    color: #fff;
+    font: 700 14px/1 var(--police-texte);
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .calendar-weekdays > span {
+    padding: 8px 0;
+    font-size: 14px;
+    text-align: center;
+  }
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .histoire {
+  margin: 0 !important;
+  padding: 14px 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--rose) !important;
+  border-radius: 0 !important;
+  background: none;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .actions button {
+  min-height: 52px;
+  padding: 0 20px;
+  font-size: 16px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet > section > .note,
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .fiche-tete + .note {
+  margin: 18px 0;
+  font-size: 16px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .carnet .iso-form legend {
+  margin-bottom: 12px;
+  padding: 0;
+  font: 800 28px/1 var(--police-titre);
+  text-transform: uppercase;
+}
+.calendar-layout .crm-shell.crm-connected .crm-stage .amx-main .mon-agenda {
+  padding: 26px 24px;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-today > span,
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-select > span {
+  font-size: 14px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-select {
+  font-size: 14px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .calendar-month-nav {
+  background: none;
+  border: 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main :is(.calendar-today-button, .calendar-icon-button) {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 15px !important;
+}
+.crm-shell.crm-connected
+  .crm-stage
+  .amx-main
+  .mon-agenda
+  :is(summary, small, .booking-link-settings label) {
+  font-size: 15px !important;
+}
+@media (max-width: 860px) {
+  .calendar-layout .crm-shell.crm-connected .crm-stage .amx-main .mon-agenda {
+    padding: 20px 14px;
+  }
+}
+.crm-shell.crm-connected .crm-stage .amx-main .appointment-calendar > .replie {
+  margin: 24px 0 0;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .appointment-calendar > .replie summary {
+  min-height: 44px;
+  font-size: 16px !important;
+  font-weight: 700;
+}
+.crm-shell.crm-connected .crm-stage .amx-main :is(.sync-settings, .mon-agenda, .compte) button {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .quota-countdown {
+  border: 0;
+  border-radius: 6px;
+  background: var(--rose);
+  color: var(--encre);
+}
+.crm-shell.crm-connected .crm-stage .amx-main .quota-countdown :is(span, small) {
+  color: inherit;
+  font-size: 14px !important;
+}
+.crm-shell.crm-connected .crm-stage .amx-main .quota-countdown strong {
+  color: var(--encre);
+  font: 800 44px/1 var(--police-titre);
+}
