@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { bookingInterval } from './booking-time';
 import { ref, onMounted, watch, nextTick } from 'vue';
 import { actorNames } from './actor-names';
 const names = ref<Record<number, string>>({});
@@ -153,7 +154,13 @@ async function save() {
       kind: kind.value,
       body: body.value,
       ...(kind.value === 'qualification'
-        ? { status: status.value, callback_at: status.value === 'callback' ? callback.value : null }
+        ? {
+            status: status.value,
+            callback_at:
+              status.value === 'callback'
+                ? bookingInterval(callback.value, 'America/Toronto', 30).starts_at
+                : null,
+          }
         : {}),
     });
     body.value = '';
@@ -313,8 +320,9 @@ const resultLabels: Record<string, string> = {
                     </option>
                   </select></label
                 ><label v-if="status === 'callback'"
-                  >Rappel ISO 8601 avec décalage (ex. 2026-12-01T10:00:00-05:00)<input
+                  >Date et heure du rappel · Québec<input
                     v-model="callback"
+                    type="datetime-local"
                     required
                 /></label>
                 <p>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { bookingInterval } from './booking-time';
 import { ref, onMounted } from 'vue';
 import { actorNames } from './actor-names';
 const names = ref<Record<number, string>>({});
@@ -52,8 +53,10 @@ async function load(reset = false) {
   try {
     const query = new URLSearchParams({ page: String(page.value) });
     if (kind.value) query.set('type', kind.value);
-    if (after.value) query.set('after', after.value);
-    if (before.value) query.set('before', before.value);
+    if (after.value)
+      query.set('after', bookingInterval(after.value, 'America/Toronto', 30).starts_at);
+    if (before.value)
+      query.set('before', bookingInterval(before.value, 'America/Toronto', 30).starts_at);
     const data = await props.request(`contacts/${props.contactId}/interactions/?${query}`);
     rows.value = data.results;
     names.value = await actorNames(
@@ -86,14 +89,8 @@ onMounted(() => load());
             <option value="">Tous</option>
             <option v-for="(label, key) in labels" :key="key" :value="key">{{ label }}</option>
           </select></label
-        ><label
-          >Depuis (ISO 8601 avec décalage)<input
-            v-model="after"
-            placeholder="2026-10-01T00:00:00-04:00" /></label
-        ><label
-          >Jusqu’au (ISO 8601 avec décalage)<input
-            v-model="before"
-            placeholder="2026-11-01T00:00:00-04:00" /></label
+        ><label>Depuis · Québec<input v-model="after" type="datetime-local" /></label
+        ><label>Jusqu’au · Québec<input v-model="before" type="datetime-local" /></label
         ><button class="secondary">Filtrer / actualiser</button>
       </fieldset>
     </form>

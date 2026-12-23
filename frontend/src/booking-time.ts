@@ -1,5 +1,22 @@
 // Convert a wall-clock choice to an explicit instant without using the PC's timezone.
 // Refuse nonexistent and repeated daylight-saving times instead of guessing.
+// Same instant as a value for <input type="datetime-local">, in the given timezone.
+export function wallClock(iso: string, zone: string) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: zone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(new Date(iso))
+      .map((part) => [part.type, part.value]),
+  )
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`
+}
 export function bookingInterval(local: string, zone: string, duration: number) {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(local)
   if (!match) throw new Error('Choisissez la date et l’heure du rendez-vous.')
