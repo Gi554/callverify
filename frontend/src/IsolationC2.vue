@@ -258,7 +258,8 @@ defineExpose({
   </section>
 </template>
 <style scoped>
-.c2-form fieldset {
+.crm-connected .crm-stage .c2-form fieldset {
+  display: block;
   min-width: 0;
   margin: 0;
   padding: 0;

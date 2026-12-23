@@ -9,7 +9,7 @@ import { dateComplete, jourOuHeure, wideScreen, type Ligne } from './agenda-jour
 import { visitName, initials, visitStatus, visitTone } from './isolation-visit-display';
 import IsolationC2 from './IsolationC2.vue';
 import IsolationC2Snapshot from './IsolationC2Snapshot.vue';
-import { bookingInterval } from './booking-time';
+import { bookingInterval, wallClock } from './booking-time';
 import type { FollowUpReference } from './follow-up';
 import AvailabilitySlots from './AvailabilitySlots.vue';
 import IsolationVisitResult from './IsolationVisitResult.vue';
@@ -160,9 +160,6 @@ const prospect = ref<any>(null),
   count = ref(0),
   busy = ref(false),
   error = ref(''),
-  start = ref(''),
-  end = ref(''),
-  zone = ref('America/Toronto'),
   reason = ref(''),
   editing = ref<any>(null),
   previousVisit = ref<any>(null),
@@ -278,9 +275,7 @@ async function save() {
       ? await props.request(`work-queue/${record.prospect.id}/`)
       : prospect.value;
     const proof = await attest(current);
-    const interval = record
-      ? { starts_at: start.value, ends_at: end.value, timezone: zone.value }
-      : bookingInterval(localStart.value, 'America/Toronto', Number(duration.value));
+    const interval = bookingInterval(localStart.value, 'America/Toronto', Number(duration.value));
     const body: any = { ...interval, proof, revision: record ? record.revision : current.revision };
     let saved: any;
     if (record) {
@@ -310,8 +305,8 @@ async function save() {
     editing.value = null;
     previousVisit.value = null;
     changed();
-    start.value = '';
-    end.value = '';
+    localStart.value = '';
+    duration.value = 60;
     reason.value = '';
     // Reactivation archives its source entry; it cannot be loaded for editing again.
     if (!props.reactivationId && !props.clientFollowupId) await load();
@@ -579,25 +574,24 @@ onMounted(() => run(load));
           ></template
         ><template v-else
           ><label
-            >Début ISO 8601 avec décalage<input
-              v-model="start"
-              placeholder="2026-12-01T10:00:00-05:00"
+            >Nouvelle date et heure<input
+              v-model="localStart"
+              type="datetime-local"
               required /></label
           ><label
-            >Fin ISO 8601 avec décalage<input
-              v-model="end"
-              placeholder="2026-12-01T11:00:00-05:00"
-              required /></label
-        ></template>
-        <p v-if="!editing">Heure du Québec · Montréal / Toronto</p>
-        <label v-else
-          >Heure du rendez-vous<select v-model="zone" required>
-            <option value="America/Toronto">Toronto / Montréal</option>
-            <option value="America/Vancouver">Vancouver</option>
-            <option value="America/Halifax">Halifax</option>
-            <option value="UTC">UTC</option>
-          </select></label
-        ><label v-if="editing"
+            >Durée<select v-model="duration">
+              <option v-if="![30, 60, 90, 120].includes(duration)" :value="duration">
+                {{ duration }} minutes
+              </option>
+              <option :value="30">30 minutes</option>
+              <option :value="60">1 heure</option>
+              <option :value="90">1 h 30</option>
+              <option :value="120">2 heures</option>
+            </select></label
+          ></template
+        >
+        <p>Heure du Québec · Montréal / Toronto</p>
+        <label v-if="editing"
           >Motif du report<textarea v-model="reason" required maxlength="1000"></textarea></label
         ><button class="primary">
           {{ editing ? 'Confirmer le report' : 'Programmer la visite' }}</button
@@ -607,8 +601,8 @@ onMounted(() => run(load));
           class="secondary"
           @click="
             editing = null;
-            start = '';
-            end = '';
+            localStart = '';
+            duration = 60;
             reason = '';
           "
         >
@@ -828,9 +822,10 @@ onMounted(() => run(load));
             @click="
               editing = row;
               cancelling = null;
-              start = row.starts_at;
-              end = row.ends_at;
-              zone = 'UTC';
+              localStart = wallClock(row.starts_at, 'America/Toronto');
+              duration = Math.round(
+                (new Date(row.ends_at).getTime() - new Date(row.starts_at).getTime()) / 60000,
+              );
               reason = '';
             "
           >

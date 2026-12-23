@@ -351,10 +351,12 @@
   width: 100%;
   min-height: 52px;
   font-family: var(--police-titre);
-  font-size: 22px !important;
+  padding: 8px 14px;
+  font-size: 20px !important;
   font-weight: 800;
   line-height: 1.1;
   text-transform: uppercase;
+  white-space: normal;
 }
 .crm-shell.crm-connected .crm-stage .amx-main .resultat-enregistrer:disabled {
   border-color: var(--trait);
@@ -439,6 +441,10 @@
   color: #fff;
   font-size: 13px;
   line-height: 1.4;
+}
+.crm-connected .crm-stage .panel-call .call-action .call-error {
+  color: var(--rouge-fonce);
+  font-weight: 600;
 }
 .crm-connected .panel-call .call-chrono > span {
   display: block;
@@ -1328,6 +1334,14 @@
   }
   .admin-equipe tbody td:nth-child(2)::after {
     content: ' appels';
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .admin-equipe tbody th {
+    display: flex;
+    align-items: center;
+    white-space: normal;
+  }
+  .crm-shell.crm-connected .crm-stage .amx-main .admin-equipe tbody tr > * {
+    border: 0 !important;
   }
   .admin-equipe tbody .admin-lot {
     grid-column: 1 / -1;

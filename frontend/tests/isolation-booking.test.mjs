@@ -128,6 +128,7 @@ function fixture({
   representatives = [],
   directoryFail = false,
   clientResults = false,
+  coming = false,
 } = {}) {
   const root = { children: [] },
     writes = [],
@@ -189,6 +190,23 @@ function fixture({
           ],
           count: 1,
         }
+      if (coming)
+        return {
+          results: [
+            {
+              id: 12,
+              revision: 4,
+              client: { id: 72, name: 'Client Isolation' },
+              original_setter: { id: 21, name: 'Agent' },
+              prospect: { id: 7, name: 'Client attendu' },
+              status: 'scheduled',
+              starts_at: '2030-11-30T20:00:00Z',
+              ends_at: '2030-11-30T21:30:00Z',
+              timezone: 'America/Toronto',
+            },
+          ],
+          count: 1,
+        }
       return {
         results: absent
           ? [
@@ -241,6 +259,27 @@ test('a no-show starts a new visit linked to the previous occurrence, without mo
     assert.equal(f.writes[0].path, 'visits/')
     assert.equal(f.writes[0].body.previous_visit_id, 12)
     assert.equal(f.writes[0].body.prospect_id, 7)
+  } finally {
+    f.app.unmount()
+  }
+})
+
+test('rescheduling starts from the current Québec date and length, never a typed ISO value', async () => {
+  const f = fixture({ coming: true })
+  try {
+    await flush()
+    all(f.root)
+      .find((n) => n.tag === 'button' && n.text?.trim() === 'Reporter')
+      .props.onClick()
+    await flush()
+    const input = all(f.root).find((n) => n.tag === 'input' && n.props.type === 'datetime-local')
+    const form = all(f.root).find((n) => n.tag === 'form' && all(n).includes(input))
+    await form.props.onSubmit({ preventDefault() {} })
+    await flush()
+    assert.equal(f.writes[0].path, 'visits/12/reschedule/')
+    assert.equal(f.writes[0].body.starts_at, '2030-11-30T15:00:00-05:00')
+    assert.equal(f.writes[0].body.ends_at, '2030-11-30T16:30:00-05:00')
+    assert.equal(f.writes[0].body.revision, 4)
   } finally {
     f.app.unmount()
   }
