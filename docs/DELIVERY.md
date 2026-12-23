@@ -19,8 +19,8 @@
 | Administrateur : équipe, comparaison des setters, rapports et heures d’appel | Livré dans staging |
 | Relances, non qualifiés, agenda du représentant et calendrier (semaine et mois) | Sur `staging` : liste et fiche côte à côte, semaine affichée en premier pour tous, mois lisible sur téléphone. À essayer avec un vrai compte |
 | Super administration (supervision, comptes, performances, journal), invitation et mot de passe oublié | Sur `staging` : même style que le CRM, photos à l’entrée. À essayer avec un vrai compte, une vraie invitation et un vrai lien de réinitialisation |
-| Site de présentation et pages légales | À faire |
-| Logo définitif « le combiné », icône du navigateur et de l’écran d’accueil | Sur `staging` : posé à la connexion, dans le menu du CRM, au choix des espaces et en super administration. Le site de présentation garde l’ancien logo jusqu’à sa refonte. Disponibilité du nom Orvia à vérifier |
+| Site de présentation et pages légales | Sur `staging` : site d’après la maquette validée (version 7), pages légales au même style sans changer leur texte. La demande de démo ouvre la messagerie du visiteur, le site n’envoie rien. Tarif affiché de 12 500 FCFA : coût des minutes, accord de Phonetico et prix de l’installation à confirmer avant `main` |
+| Logo définitif « le combiné », icône du navigateur et de l’écran d’accueil | Sur `staging` : posé à la connexion, dans le menu du CRM, au choix des espaces et en super administration. Disponibilité du nom Orvia à vérifier |
 
 Les droits, les règles métier et les API restent identiques.
 
