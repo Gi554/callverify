@@ -79,7 +79,19 @@ const visible = computed(() =>
       (c.count > 0 || !!c.error),
   ),
 );
-const total = computed(() => visible.value.reduce((n, c) => n + c.count, 0));
+// With processed files shown, callbacks also sit in their own status column: count them once.
+const total = computed(() => {
+  const everything =
+    includeProcessed.value ||
+    applied.value.callResult ||
+    applied.value.resultFrom ||
+    applied.value.resultTo;
+  return visible.value.reduce(
+    (n, c) =>
+      everything && c.key === 'callback_queue' && visible.value.length > 1 ? n : n + c.count,
+    0,
+  );
+});
 let generation = 0,
   disposed = false;
 const props = defineProps<{

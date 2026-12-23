@@ -82,7 +82,15 @@ const visible = computed(() =>
       (!stage.value || column.key === stage.value) && (column.count > 0 || !!column.error),
   ),
 );
-const total = computed(() => visible.value.reduce((n, c) => n + c.count, 0));
+// With processed files shown, callbacks also sit in their own status column: count them once.
+const total = computed(() => {
+  const everything = includeProcessed.value;
+  return visible.value.reduce(
+    (n, c) =>
+      everything && c.key === 'callback_queue' && visible.value.length > 1 ? n : n + c.count,
+    0,
+  );
+});
 // Call session (setters): prospects are called one after the other. Finishing a file starts a
 // countdown that the setter can stop; at zero the next prospect is opened and called.
 const COUNTDOWN = 5;
