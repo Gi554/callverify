@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="13" fill="#bba0ff" />
-  <path d="M12 14h15v7h9v14H21v-7h-9z" fill="#2310ef" />
-  <path
-    d="m23 18 7 7-7 7"
-    fill="none"
-    stroke="#fff"
-    stroke-width="3"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Orvia"><rect width="256" height="256" rx="56" fill="#d92e58"/><g transform="translate(64 28)"><path d="M56 0H62A14 14 0 0 1 76 14V38A14 14 0 0 1 62 52H56A14 14 0 0 0 42 66V134A14 14 0 0 0 56 148H62A14 14 0 0 1 76 162V186A14 14 0 0 1 62 200H56A56 56 0 0 1 0 144V56A56 56 0 0 1 56 0Z" fill="#fff"/><path d="M93.9 51L105.9 41M95.0 89L111.5 79M95.0 127L111.5 117M95.0 165L110.4 155" fill="none" stroke="#fff" stroke-width="25" stroke-linecap="round"/></g></svg>
