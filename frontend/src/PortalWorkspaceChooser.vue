@@ -17,7 +17,7 @@ const labels: Record<string, string> = {
 <template>
   <div class="espaces">
     <header>
-      <a href="/crm"><img src="/marque/orvia-clair.svg" alt="Orvia" /></a>
+      <a href="/crm"><img src="/marque/orvia-petit-blanc.svg" alt="Orvia" /></a>
       <h1>{{ spaces.length ? 'On travaille où ?' : 'Pas encore d’espace' }}</h1>
       <div class="espaces-compte">
         <span :title="username">{{ username }}</span>
@@ -81,7 +81,7 @@ const labels: Record<string, string> = {
 }
 .espaces header img {
   display: block;
-  height: 46px;
+  height: 36px;
 }
 .espaces h1 {
   font: 800 clamp(38px, 4.4vw, 64px) / 1 var(--police-titre);
@@ -211,7 +211,7 @@ const labels: Record<string, string> = {
     padding: 14px 20px 18px;
   }
   .espaces header img {
-    height: 38px;
+    height: 30px;
   }
   .espaces h1 {
     grid-column: 1 / -1;

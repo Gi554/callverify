@@ -77,7 +77,7 @@ function navigate(id: string) {
   >
     <header class="setter-header" @keydown.esc="moreOpen = profileOpen = mobile = false">
       <a class="setter-brand" href="/crm"
-        ><img src="/marque/orvia-clair.svg" alt="Orvia, accueil"
+        ><img src="/marque/orvia-petit-blanc.svg" alt="Orvia, accueil"
       /></a>
       <label v-if="spaces.length > 1" class="setter-space">
         <span class="visually-hidden">Espace actuel</span>
@@ -221,7 +221,7 @@ function navigate(id: string) {
   </div>
   <div v-else class="crm-shell">
     <header class="crm-public-header">
-      <a href="/crm"><img src="/marque/orvia-clair.svg" alt="Orvia, accueil" /></a>
+      <a href="/crm"><img src="/marque/orvia-petit-blanc.svg" alt="Orvia, accueil" /></a>
     </header>
     <div class="crm-stage"><slot /></div>
   </div>
@@ -427,7 +427,7 @@ function navigate(id: string) {
 }
 .setter-brand img {
   display: block;
-  height: 40px;
+  height: 29px;
 }
 .setter-space {
   position: relative;
@@ -631,7 +631,7 @@ function navigate(id: string) {
 }
 .crm-public-header img {
   display: block;
-  height: 42px;
+  height: 32px;
 }
 @media (max-width: 1240px) {
   .setter-identity {
@@ -645,7 +645,7 @@ function navigate(id: string) {
     padding: 0 14px;
   }
   .setter-brand img {
-    height: 34px;
+    height: 27px;
   }
   .setter-mobile {
     display: grid;
@@ -737,7 +737,7 @@ function navigate(id: string) {
 }
 @media (max-width: 440px) {
   .setter-brand img {
-    height: 28px;
+    height: 24px;
   }
   .setter-tools {
     gap: 0;
