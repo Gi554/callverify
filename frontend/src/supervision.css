@@ -1,0 +1,536 @@
+/* Super administration : même barre et mêmes titres que le CRM. */
+.supervision {
+  min-height: 100dvh;
+  background: #fff;
+  color: var(--encre);
+  font: 16px/1.5 var(--police-texte);
+}
+.supervision-barre {
+  display: flex;
+  align-items: stretch;
+  gap: 32px;
+  padding: 0 28px;
+  background: var(--encre);
+  color: #fff;
+}
+.supervision-barre > a {
+  display: grid;
+  align-items: center;
+  min-height: 76px;
+}
+.supervision-barre img {
+  display: block;
+  height: 42px;
+}
+.supervision-barre nav {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+.supervision-barre nav a {
+  display: grid;
+  place-items: center;
+  padding: 0 16px;
+  border-bottom: 4px solid transparent;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.supervision-barre nav a:is(:hover, [aria-current]) {
+  border-color: var(--rose);
+}
+.supervision-barre > div {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+.supervision-barre > div span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.supervision-barre button {
+  min-height: 44px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.supervision main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 44px;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 36px 28px 60px;
+}
+.supervision :is(h1, h2, h3) {
+  margin: 0;
+  color: inherit;
+  font: 800 38px/1 var(--police-titre);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.supervision main p {
+  margin: 0;
+  font-size: 16px;
+}
+.supervision h1 {
+  font-size: clamp(48px, 7vw, 96px);
+  line-height: 0.9;
+}
+.supervision h1 strong {
+  color: var(--rouge);
+  font-weight: 800;
+}
+.supervision h3 {
+  font-size: 28px;
+}
+.supervision h2 + p {
+  margin: 8px 0 18px !important;
+}
+.supervision :is(ul, ol, dl) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.supervision :is(dd, dt) {
+  margin: 0;
+}
+.supervision-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+}
+.supervision-tete > div {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.supervision main :is(.primary, .secondary) {
+  min-height: 50px;
+  padding: 0 20px;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.supervision main .primary {
+  border-color: var(--encre);
+  background: var(--encre);
+  color: #fff;
+}
+.supervision main .secondary {
+  border: 1px solid var(--trait-champ);
+  background: #fff;
+  color: var(--encre);
+}
+.supervision-lien {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--encre);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.supervision main [role='alert'] {
+  padding: 14px 16px;
+  border-radius: 4px;
+  background: var(--rose-pale);
+  color: #a3143b;
+  font-weight: 600;
+}
+.supervision main :is(input, select) {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--trait-champ);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--encre);
+  font-size: 16px;
+}
+.supervision label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
+}
+.supervision :is(a, button, input, select):focus-visible {
+  outline: 3px solid var(--corail);
+  outline-offset: 2px;
+}
+.supervision-pages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.comptes.recherche {
+  padding: 26px 28px 30px;
+  border-radius: 6px;
+  background: var(--rose);
+}
+.comptes-recherche {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 14px 28px;
+}
+.comptes-recherche h2 {
+  padding-bottom: 7px;
+}
+.comptes > :is(p, ul) {
+  margin-top: 22px !important;
+}
+.comptes > ul {
+  border-top: 2px solid var(--encre);
+}
+.comptes > ul > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--trait);
+}
+.comptes.recherche > ul > li {
+  border-color: #1f235033;
+}
+.compte-qui {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 18px;
+  min-width: 0;
+}
+.compte-qui strong {
+  flex-basis: 100%;
+  font: 800 28px/1.05 var(--police-titre);
+  overflow-wrap: anywhere;
+}
+.supervision .suspendu {
+  color: #a3143b;
+  font-weight: 700;
+}
+.compte-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.compte-action {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  align-items: end;
+  gap: 16px;
+  flex-basis: 100%;
+  padding: 22px;
+  border-radius: 6px;
+  background: var(--rose-pale);
+}
+.comptes.recherche .compte-action {
+  background: #fff;
+}
+.compte-action h3 {
+  grid-column: 1 / -1;
+}
+
+.incidents {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.incidents ul {
+  margin-top: 18px;
+}
+.incidents > div li button {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 12px;
+  border-top: 1px solid var(--trait);
+  border-radius: 0;
+  color: var(--encre);
+  font-size: 16px;
+  text-align: left;
+}
+.incidents > div li b {
+  font: 800 46px/1 var(--police-titre);
+}
+.incidents > div li strong {
+  display: block;
+  font-size: 18px;
+}
+.incidents > div li small {
+  font-size: 15px;
+}
+.incidents > div li button:is(:hover, [aria-current]) {
+  background: var(--rose-pale);
+}
+.incidents > div li:first-child button {
+  margin-bottom: 8px;
+  padding: 20px 14px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--rouge);
+  color: #fff;
+  transform: rotate(-1deg);
+}
+.incident-details {
+  padding: 26px 28px;
+  border-radius: 6px;
+  background: var(--rose-pale);
+}
+.supervision main p.incident-details {
+  padding: 26px 28px;
+}
+.incident-details > p {
+  margin: 8px 0 0 !important;
+}
+
+.supervision-journal {
+  margin-top: 18px !important;
+  border-top: 2px solid var(--encre);
+}
+.supervision-journal li {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--trait);
+  overflow-wrap: anywhere;
+}
+.supervision-journal time {
+  font-weight: 700;
+}
+.supervision-journal strong {
+  display: block;
+  font-size: 18px;
+}
+.supervision-journal span {
+  display: block;
+}
+.incident-details .supervision-journal li {
+  grid-template-columns: minmax(0, 1fr);
+  border-color: var(--rose);
+}
+.support-journal > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.support-journal > .incident-details {
+  margin-top: 22px;
+}
+
+.supervision-espaces {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.supervision-espaces > section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  padding: 26px 28px;
+  border-radius: 6px;
+  background: var(--encre);
+  color: #fff;
+}
+.supervision-espaces > .assurance {
+  background: var(--rouge);
+}
+.supervision-espaces h2 {
+  font-size: clamp(52px, 6vw, 88px);
+  line-height: 0.88;
+}
+.supervision-espaces dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 34px;
+}
+.supervision-espaces dd {
+  font: 800 46px/1 var(--police-titre);
+}
+.supervision-espaces section > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+.supervision-espaces button {
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--encre);
+  font-size: 15px;
+  font-weight: 700;
+}
+.supervision-espaces button:hover {
+  background: var(--rose);
+}
+
+.supervision-chiffres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 70px;
+}
+.supervision-chiffres dd {
+  color: var(--rouge);
+  font: 800 clamp(90px, 12vw, 170px) / 0.82 var(--police-titre);
+}
+.supervision-chiffres dt {
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.supervision-graphiques {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 28px;
+}
+.supervision .supervision-graphiques > * {
+  padding: 18px 0 0;
+  border: 0;
+  border-top: 2px solid var(--encre);
+  border-radius: 0;
+  box-shadow: none;
+}
+.supervision .supervision-graphiques :is(h3, .bars-card h3) {
+  color: var(--encre);
+  font-size: 28px;
+}
+.supervision .supervision-graphiques :is(small, li, button, .bars-legend) {
+  color: var(--encre);
+  font-size: 14px;
+}
+.supervision-temps {
+  border-top: 2px solid var(--encre);
+}
+.supervision-temps li {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--trait);
+}
+.supervision-temps b {
+  font: 800 40px/1 var(--police-titre);
+}
+.supervision-temps strong {
+  display: block;
+  font-size: 17px;
+}
+.supervision-temps dl {
+  display: grid;
+  grid-template-columns: repeat(4, 92px);
+  gap: 10px;
+}
+.supervision-temps dt {
+  font-size: 14px;
+}
+.supervision-temps dd {
+  font-weight: 700;
+}
+.supervision-temps .rouge {
+  color: var(--rouge-fonce);
+}
+
+@media (max-width: 860px) {
+  .supervision-barre {
+    flex-wrap: wrap;
+    gap: 0 16px;
+    padding: 0 14px;
+  }
+  .supervision-barre > a {
+    flex: 1;
+    min-height: 62px;
+  }
+  .supervision-barre img {
+    height: 34px;
+  }
+  .supervision-barre > div span {
+    display: none;
+  }
+  .supervision-barre nav {
+    order: 3;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .supervision-barre nav a {
+    flex: 1 0 auto;
+    min-height: 46px;
+    padding: 0 8px;
+    font-size: 15px;
+  }
+  .supervision main {
+    gap: 34px;
+    padding: 24px 14px 44px;
+  }
+  .supervision-tete > div {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .comptes.recherche {
+    padding: 20px 16px;
+  }
+  .comptes-recherche {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .compte-actions {
+    width: 100%;
+  }
+  .compte-actions button {
+    flex: 1 1 auto;
+  }
+  .incidents,
+  .supervision-espaces,
+  .supervision-graphiques {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .incidents > div li button {
+    grid-template-columns: 70px minmax(0, 1fr);
+  }
+  .incident-details,
+  .supervision main p.incident-details,
+  .supervision-espaces > section {
+    padding: 22px 16px;
+  }
+  .supervision-journal li,
+  .supervision-temps li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .supervision-temps dl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+.supervision small {
+  color: inherit;
+}
+.supervision main :is(input, select, button) {
+  margin: 0;
+}
+.supervision main label {
+  margin: 0;
+  font-size: 16px;
+}
