@@ -21,6 +21,10 @@ compiled = compiled.replace(/import \{([^}]+)\} from 'lucide-vue-next'/g, (_, na
     .join(';'),
 )
 compiled = compiled.replace(
+  /import EntreeCadre from '[^']+';?/,
+  "import { h } from 'vue';const EntreeCadre={props:['title'],setup(p,{slots}){return()=>[h('h1',p.title),slots.default?.()]}};",
+)
+compiled = compiled.replace(
   /from ['"]vue['"]/g,
   `from '${pathToFileURL(require.resolve('vue')).href}'`,
 )
