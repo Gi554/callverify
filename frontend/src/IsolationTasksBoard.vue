@@ -32,6 +32,8 @@ type Column = {
   busy: boolean;
   error: string;
 };
+// On phones each column starts with five tasks; the rest opens on demand.
+const unfolded = ref<Record<string, boolean>>({});
 const columns = ref<Column[]>([
   {
     key: 'upcoming',
@@ -232,7 +234,12 @@ onBeforeUnmount(() => {
             <p v-if="!column.busy && !column.error && !column.count" class="task-empty">
               Aucun rappel ici.
             </p>
-            <article v-for="row in column.rows" :key="row.id" class="task-card">
+            <article
+              v-for="(row, index) in column.rows"
+              :key="row.id"
+              class="task-card"
+              :class="{ 'au-dela': index > 4 && !unfolded[column.key] }"
+            >
               <button class="task-title" @click="open(row)">
                 {{ row.prospect_name || 'Prospect ' + row.prospect_id }}
               </button>
@@ -253,6 +260,14 @@ onBeforeUnmount(() => {
                 </button>
               </footer>
             </article>
+            <button
+              v-if="column.rows.length > 5 && !unfolded[column.key]"
+              type="button"
+              class="task-load-more suite-telephone"
+              @click="unfolded[column.key] = true"
+            >
+              Voir les {{ column.rows.length - 5 }} autres
+            </button>
             <button
               v-if="column.next"
               class="task-load-more"

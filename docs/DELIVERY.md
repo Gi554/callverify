@@ -25,6 +25,7 @@
 | Journal d’activité en français | Sur `staging` : chaque action a un nom lisible et se choisit dans une liste, le code reste dans le détail. Un test refuse un nouveau code sans nom |
 | Fenêtres de confirmation et dates des agendas | Sur `staging` : les questions du navigateur sont remplacées par une fenêtre Orvia, y compris dans la fiche Assurance et les tâches. La vérification d’un agenda se fait avec une date et une heure normales. À essayer avec un vrai agenda connecté |
 | Page Appels au nouveau style | Sur `staging` : composeur en grand, historique en liste sur téléphone. Aucun vrai appel passé |
+| Chiffres, tâches et accueil du setter au nouveau style | Sur `staging` : statistiques, performance, gains, tâches des deux espaces et accueil. Sur téléphone, les tableaux de rémunération s’empilent et chaque colonne de tâches montre 5 suivis avant « Voir les autres ». Les exports, déjà refusés au setter par le serveur, ne lui sont plus proposés |
 | Liste du setter Assurance : son lot et les fiches qu’il a créées | Sur `staging` : même règle pour la liste, le compteur de l’accueil et les sessions d’appels. Une fiche créée puis donnée à un autre setter reste seulement chez cet autre setter |
 
 Les droits, les règles métier et les API restent identiques.

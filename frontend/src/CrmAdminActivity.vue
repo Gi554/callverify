@@ -244,15 +244,6 @@ onBeforeUnmount(() => {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
-.activity-counters > :nth-child(3n + 1) {
-  background: var(--fond-fonce);
-}
-.activity-counters > :nth-child(3n + 2) {
-  background: var(--rose-pale);
-}
-.activity-counters > :nth-child(3n) {
-  background: #eaf6f1;
-}
 .admin-activity footer {
   display: flex;
   justify-content: space-between;

@@ -24,6 +24,10 @@ function thisWeek() {
   const monday = new Date(today.getTime() - ((today.getUTCDay() + 6) % 7) * 86400000);
   return { from: day(monday), to: day(new Date(monday.getTime() + 6 * 86400000)) };
 }
+const long = (day: string) =>
+  new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+    .format(new Date(day + 'T12:00:00Z'))
+    .replace(/^1 /, '1er ');
 const week = thisWeek();
 const from = ref(week.from),
   to = ref(week.to),
@@ -96,24 +100,32 @@ onBeforeUnmount(() => version++);
     </form>
     <p v-if="error" role="alert" class="error">{{ error }}</p>
     <template v-if="data">
-      <p class="payable-scope">
-        {{
-          admin && !agent
-            ? 'Toute l’équipe'
-            : data.rows[0]?.agent_name ||
-              agents.find((item) => String(item.id) === agent)?.name ||
-              'Vos rendez-vous'
-        }}
-        · du {{ data.from }} au {{ data.to }}
-      </p>
-      <div class="payable-kpis">
-        <StatKpi
-          v-for="item in columns"
-          :key="item.key"
-          :label="item.label"
-          :value="data.totals[item.key]"
-        />
-      </div>
+      <section class="chiffre-geant avec-photo">
+        <div class="chiffre-texte">
+          <p>
+            {{
+              admin && !agent
+                ? 'Toute l’équipe'
+                : data.rows[0]?.agent_name ||
+                  agents.find((item) => String(item.id) === agent)?.name ||
+                  'Vos rendez-vous'
+            }}, du {{ long(data.from) }} au {{ long(data.to) }}
+          </p>
+          <StatKpi
+            class="geant"
+            :label="columns[columns.length - 1].label"
+            :value="data.totals.payable"
+          />
+          <div class="chiffre-suite">
+            <StatKpi
+              v-for="item in columns.slice(0, -1)"
+              :key="item.key"
+              :label="item.label"
+              :value="data.totals[item.key]"
+            />
+          </div>
+        </div>
+      </section>
       <section v-if="admin && !agent" class="iso-panel">
         <h2>Par setter</h2>
         <p v-if="!data.rows.length">Aucun rendez-vous payable sur cette période.</p>
@@ -130,7 +142,9 @@ onBeforeUnmount(() => version++);
                 <td>
                   <strong>{{ row.agent_name }}</strong>
                 </td>
-                <td v-for="item in columns" :key="item.key">{{ row[item.key] }}</td>
+                <td v-for="item in columns" :key="item.key" :data-label="item.label">
+                  {{ row[item.key] }}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -150,10 +164,10 @@ onBeforeUnmount(() => version++);
             </thead>
             <tbody>
               <tr v-for="item in data.changes" :key="item.id">
-                <td>{{ item.at.slice(0, 10) }}</td>
-                <td>#{{ item.appointment_id }}</td>
-                <td>{{ item.agent_name }}</td>
-                <td>
+                <td data-label="Date">{{ long(item.at.slice(0, 10)) }}</td>
+                <td data-label="Rendez-vous">#{{ item.appointment_id }}</td>
+                <td data-label="Setter">{{ item.agent_name }}</td>
+                <td data-label="Changement">
                   {{ item.label
                   }}<template v-if="item.before || item.after">
                     : {{ item.before }} → {{ item.after }}</template
@@ -180,18 +194,8 @@ onBeforeUnmount(() => version++);
 .payable-filters label {
   display: grid;
   gap: 8px;
-  flex: 1 1 180px;
-  font-size: 12px;
-}
-.payable-scope {
-  margin: 18px 0 10px;
-  color: var(--encre-claire);
-  font-weight: 600;
-}
-.payable-kpis {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  flex: 0 1 220px;
+  font-size: 14px;
 }
 .payable-table {
   overflow-x: auto;
@@ -207,16 +211,34 @@ onBeforeUnmount(() => version++);
   border-bottom: 1px solid var(--trait);
 }
 .payable-late {
-  color: #b3261e;
+  color: var(--rouge-fonce);
 }
 .payable-definition {
-  font-size: 12px;
+  max-width: 80ch;
+  font-size: 14px;
   color: var(--encre-claire);
   line-height: 1.7;
 }
 @media (max-width: 760px) {
-  .payable-kpis {
-    grid-template-columns: 1fr;
+  .payable-table thead {
+    display: none;
+  }
+  .payable-table :is(table, tbody, tr, td) {
+    display: block;
+    min-width: 0;
+  }
+  .payable-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--trait);
+  }
+  .payable-table td {
+    padding: 4px 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .payable-table td[data-label]::before {
+    content: attr(data-label) ' : ';
+    color: var(--encre-claire);
   }
   .payable-filters button {
     width: 100%;

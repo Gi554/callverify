@@ -61,42 +61,37 @@ const path = computed(() => {
 
 <style scoped>
 .kpi-card {
-  margin: 0;
-  display: grid;
-  gap: 10px;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   min-width: 0;
-  padding: 16px 18px;
-  border: 1px solid var(--trait);
-  border-radius: 14px;
-  background: white;
+  margin: 0;
+  padding: 14px 0 6px;
+  border-top: 2px solid var(--encre);
 }
 .kpi-card header {
   display: flex;
+  order: 1;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--encre-claire);
-  font-size: 13px;
-  font-weight: 600;
+  gap: 4px 10px;
+  color: var(--encre);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
 }
 .kpi-trend {
-  padding: 2px 7px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 750;
   white-space: nowrap;
 }
 .kpi-trend.good {
-  background: #e3f7ec;
-  color: #12804a;
+  color: #12703f;
 }
 .kpi-trend.bad {
-  background: #fde8e8;
-  color: #c0362c;
+  color: var(--rouge-fonce);
 }
 .kpi-trend.flat {
-  background: var(--fond-fonce);
   color: var(--encre-claire);
 }
 .kpi-body {
@@ -107,31 +102,25 @@ const path = computed(() => {
 }
 .kpi-body strong {
   color: var(--encre);
-  font-size: 26px;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  font: 800 56px/0.95 var(--police-titre);
+  overflow-wrap: break-word;
 }
 .kpi-spark {
   flex: 0 1 96px;
   height: 32px;
-  min-width: 56px;
+  min-width: 0;
 }
 .kpi-spark path {
-  stroke-width: 2;
+  stroke: var(--rouge);
+  stroke-width: 3;
   stroke-linejoin: round;
   stroke-linecap: round;
-  stroke: var(--encre);
-}
-.kpi-spark.good path {
-  stroke: #12a05c;
-}
-.kpi-spark.bad path {
-  stroke: #e0483d;
 }
 .kpi-card p {
+  order: 2;
   margin: 0;
   color: var(--encre-claire);
-  font-size: 12px;
+  font-size: 14px;
+  line-height: 1.45;
 }
 </style>

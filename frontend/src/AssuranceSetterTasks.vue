@@ -25,6 +25,8 @@ const props = defineProps<{
   role?: string;
   portal?: (path: string, body?: any) => Promise<any>;
 }>();
+// On phones each column starts with five tasks; the rest opens on demand.
+const unfolded = ref<Record<string, boolean>>({});
 const adminEditor = ref<any>(null),
   adminBusy = ref(false),
   policyOpen = ref(false),
@@ -378,7 +380,10 @@ onBeforeUnmount(() => {
       ><button class="tasks-refresh" type="button" :disabled="busy" @click="load">
         <RefreshCw :size="15" />Actualiser</button
       ><span class="tasks-scope"
-        >{{ filtered ? 'Vue filtrée' : 'Tous mes suivis' }} · Heures de Montréal</span
+        >{{
+          filtered ? 'Vue filtrée' : role === 'administrator' ? 'Toute l’équipe' : 'Tous mes suivis'
+        }}
+        · Heures de Montréal</span
       >
     </form>
     <button v-if="role === 'administrator'" class="tasks-refresh" @click="policyOpen = true">
@@ -448,7 +453,12 @@ onBeforeUnmount(() => {
                 }}
               </p>
             </div>
-            <div v-for="row in column.rows" :key="row.id" class="task-card">
+            <div
+              v-for="(row, index) in column.rows"
+              :key="row.id"
+              class="task-card"
+              :class="{ 'au-dela': index > 4 && !unfolded[column.key] }"
+            >
               <div class="task-card-top">
                 <button :disabled="opening" @click="open(row)">
                   {{ row.contact_name || 'Prospect sans nom' }}</button
@@ -487,6 +497,14 @@ onBeforeUnmount(() => {
               </footer>
             </div>
             <button
+              v-if="column.rows.length > 5 && !unfolded[column.key]"
+              type="button"
+              class="task-load-more suite-telephone"
+              @click="unfolded[column.key] = true"
+            >
+              Voir les {{ column.rows.length - 5 }} autres
+            </button>
+            <button
               v-if="column.next"
               class="task-load-more"
               :disabled="column.busy"
@@ -504,7 +522,11 @@ onBeforeUnmount(() => {
           <h2>{{ role === 'administrator' ? 'Avancement de l’équipe' : 'Mon avancement' }}</h2>
           <p>
             {{
-              filtered ? 'Sur les tâches correspondant aux filtres' : 'Sur l’ensemble de mes tâches'
+              filtered
+                ? 'Sur les tâches correspondant aux filtres'
+                : role === 'administrator'
+                  ? 'Sur l’ensemble des tâches de l’équipe'
+                  : 'Sur l’ensemble de mes tâches'
             }}
           </p>
           <p v-if="summaryBusy" role="status">Chargement…</p>
